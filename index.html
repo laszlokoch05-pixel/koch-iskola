@@ -49,7 +49,7 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 <button id="loginButton" type="button" onclick="login()">Belépés</button>
 <p id="loginError" class="small" role="status" aria-live="polite"></p>
 <p class="small">A rendszer automatikusan felismeri a fiók szerepkörét. Az új regisztrációkat az igazgató hagyja jóvá. Az igazgatói fiók első belépéséhez a jelenlegi jelszó használható, utána saját PIN állítható be.</p>
-<button type="button" onclick="showRegister()">Új fiók regisztrálása</button>
+<button id="openRegisterButton" type="button">Új fiók regisztrálása</button>
 <button type="button" onclick="showResetRequest()">Igazgatói jelszó visszaállítása</button>
 </section>
 <section id="register" class="panel hidden">
@@ -453,6 +453,8 @@ document.getElementById("gradeList").appendChild(item);
 document.getElementById("studentName").value="";
 document.getElementById("subject").value="";
 }
+
+document.getElementById("openRegisterButton")?.addEventListener("click", showRegister);
 </script>
 
 </body>
