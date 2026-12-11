@@ -116,12 +116,31 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 <div id="principal" class="hidden">
 <div class="panel">
 <h2>Igazgatói felület</h2>
+<p class="small">Mintaadatok kezelése. A hozzáadott adatok most csak ebben a böngésző-munkamenetben élnek.</p>
 <div class="grid">
-<div class="card"><h3>Diákok</h3><p>245 (minta)</p></div>
-<div class="card"><h3>Pedagógusok</h3><p>24 (minta)</p></div>
-<div class="card"><h3>Osztályok</h3><p>12 (minta)</p></div>
+<div class="card"><h3>Diákok</h3><p id="studentCount">2 (minta)</p></div>
+<div class="card"><h3>Pedagógusok</h3><p id="teacherCount">2 (minta)</p></div>
+<div class="card"><h3>Osztályok</h3><p>5 (minta)</p></div>
 <div class="card"><h3>Intézmény</h3><p>Koch Iskola</p></div>
 </div>
+</div>
+<div class="panel">
+<h2>Tanulók kezelése</h2>
+<input id="newStudentName" placeholder="Tanuló tesztneve">
+<select id="newStudentClass">
+<option value="5.A">5.A osztály</option><option value="5.B">5.B osztály</option>
+<option value="6.A">6.A osztály</option><option value="7.A">7.A osztály</option>
+<option value="8.A">8.A osztály</option>
+</select>
+<button type="button" onclick="addStudent()">Tanuló hozzáadása</button>
+<div id="studentManagementList"></div>
+</div>
+<div class="panel">
+<h2>Tanárok kezelése</h2>
+<input id="newTeacherName" placeholder="Tanár tesztneve">
+<input id="newTeacherSubject" placeholder="Tantárgy">
+<button type="button" onclick="addTeacher()">Tanár hozzáadása</button>
+<div id="teacherManagementList"></div>
 </div>
 </div>
 </section>
@@ -129,6 +148,7 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 
 <script>
 function login(){
+renderAdminLists();
 const role=document.getElementById("accountType").value;
 const pin=document.getElementById("pin").value;
 const errorBox=document.getElementById("loginError");
@@ -161,6 +181,36 @@ document.getElementById("dashboard").classList.add("hidden");
 document.getElementById("login").classList.remove("hidden");
 document.getElementById("pin").value="";
 document.getElementById("loginError").textContent="";
+}
+const demoStudents=[{name:"Teszt Elek",className:"5.A"},{name:"Minta Anna",className:"6.A"}];
+const demoTeachers=[{name:"Minta Tanár",subject:"Matematika"},{name:"Teszt Péter",subject:"Történelem"}];
+function renderAdminLists(){
+const studentBox=document.getElementById("studentManagementList");
+const teacherBox=document.getElementById("teacherManagementList");
+studentBox.replaceChildren(); teacherBox.replaceChildren();
+const studentTitle=document.createElement("h3"); studentTitle.textContent="Nyilvántartott tanulók"; studentBox.appendChild(studentTitle);
+demoStudents.forEach(s=>{const p=document.createElement("p");p.textContent=s.name+" – "+s.className+" osztály";studentBox.appendChild(p);});
+const teacherTitle=document.createElement("h3"); teacherTitle.textContent="Nyilvántartott tanárok"; teacherBox.appendChild(teacherTitle);
+demoTeachers.forEach(t=>{const p=document.createElement("p");p.textContent=t.name+" – "+t.subject;teacherBox.appendChild(p);});
+document.getElementById("studentCount").textContent=demoStudents.length+" (minta)";
+document.getElementById("teacherCount").textContent=demoTeachers.length+" (minta)";
+}
+function addStudent(){
+const name=document.getElementById("newStudentName").value.trim();
+const className=document.getElementById("newStudentClass").value;
+if(!name){alert("Írd be a tanuló tesztnevét!");return;}
+demoStudents.push({name,className});
+document.getElementById("newStudentName").value="";
+renderAdminLists();
+}
+function addTeacher(){
+const name=document.getElementById("newTeacherName").value.trim();
+const subject=document.getElementById("newTeacherSubject").value.trim();
+if(!name||!subject){alert("Add meg a tanár tesztnevét és tantárgyát!");return;}
+demoTeachers.push({name,subject});
+document.getElementById("newTeacherName").value="";
+document.getElementById("newTeacherSubject").value="";
+renderAdminLists();
 }
 function addGrade(){
 const student=document.getElementById("studentName").value.trim();
