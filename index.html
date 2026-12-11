@@ -136,7 +136,7 @@ const button=document.getElementById("loginButton");
 const pins={principal:"1243",teacher:"1324",student:"1234",parent:"0000"};
 const names={principal:"Igazgató",teacher:"Tanár",student:"Tanuló",parent:"Szülő"};
 errorBox.textContent="";
-if(!/^\\d{4}$/.test(pin)){errorBox.textContent="Négy számjegyű PIN-kódot adj meg.";return;}
+if(!/^\d{4}$/.test(pin)){errorBox.textContent="Négy számjegyű PIN-kódot adj meg.";return;}
 button.disabled=true;
 button.textContent="Ellenőrzés...";
 if(pin!==pins[role]){
