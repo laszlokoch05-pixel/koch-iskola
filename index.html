@@ -27,6 +27,7 @@ td,th{padding:10px;border-bottom:1px solid #ddd;text-align:left}
 .small{color:#66758a;font-size:13px}
 </style>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.0/dist/umd/supabase.js"></script>
 </head>
 <body>
 
@@ -50,10 +51,16 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 <option value="student">Tanuló</option>
 <option value="parent">Szülő</option>
 </select>
-<input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="4 számjegyű PIN-kód" required>
+<div id="adminCredentials" class="hidden">
+<input id="username" autocomplete="username" placeholder="Igazgatói felhasználónév">
+<input id="password" type="password" autocomplete="current-password" placeholder="Jelszó">
+</div>
+<div id="demoPinFields">
+<input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="4 számjegyű PIN-kód">
+</div>
 <button id="loginButton" type="button" onclick="login()">Belépés</button>
 <p id="loginError" class="small" role="status" aria-live="polite"></p>
-<p class="small">Teszt PIN-kódos belépés. Ne használj valódi személyes vagy iskolai adatokat.</p>
+<p class="small">Az igazgatói belépés valódi fiókot használ. A többi szerepkör PIN-kódja csak bemutató.</p>
 </section>
 
 <section id="dashboard" class="hidden">
@@ -116,7 +123,7 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 <div id="principal" class="hidden">
 <div class="panel">
 <h2>Igazgatói felület</h2>
-<p class="small">Mintaadatok kezelése. A hozzáadott adatok most csak ebben a böngésző-munkamenetben élnek.</p>
+<p class="small">A tanulók adatai a Supabase adatbázisban tárolódnak, így másik eszközről is elérhetők az igazgatói fiókkal.</p>
 <div class="grid">
 <div class="card"><h3>Diákok</h3><p id="studentCount">2 (minta)</p></div>
 <div class="card"><h3>Pedagógusok</h3><p id="teacherCount">2 (minta)</p></div>
@@ -147,61 +154,116 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 </main>
 
 <script>
-function login(){
-renderAdminLists();
+const SUPABASE_URL="https://ndunpbcpaeqdobqtkysr.supabase.co";
+const SUPABASE_KEY="sb_publishable_iiO3dkGNqguxhAN997_n6A_a-SVHZaF";
+const supabaseClient=window.supabase?.createClient
+  ? window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)
+  : null;
+
+function updateLoginFields(){
+const isPrincipal=document.getElementById("accountType").value==="principal";
+document.getElementById("adminCredentials").classList.toggle("hidden",!isPrincipal);
+document.getElementById("demoPinFields").classList.toggle("hidden",isPrincipal);
+}
+document.getElementById("accountType").addEventListener("change",updateLoginFields);
+updateLoginFields();
+
+async function login(){
 const role=document.getElementById("accountType").value;
-const pin=document.getElementById("pin").value;
 const errorBox=document.getElementById("loginError");
 const button=document.getElementById("loginButton");
-const pins={principal:"1243",teacher:"1324",student:"1234",parent:"0000"};
-const names={principal:"Igazgató",teacher:"Tanár",student:"Tanuló",parent:"Szülő"};
+const names={teacher:"Tanár",student:"Tanuló",parent:"Szülő"};
 errorBox.textContent="";
-if(!/^\d{4}$/.test(pin)){errorBox.textContent="Négy számjegyű PIN-kódot adj meg.";return;}
 button.disabled=true;
 button.textContent="Ellenőrzés...";
-if(pin!==pins[role]){
-errorBox.textContent="Hibás PIN-kód.";
+try{
+if(role==="principal"){
+if(!supabaseClient) throw new Error("A belépési könyvtár nem töltődött be. Frissítsd az oldalt.");
+const username=document.getElementById("username").value.trim();
+const password=document.getElementById("password").value;
+if(!username||!password) throw new Error("Add meg a felhasználónevet és a jelszót.");
+const response=await fetch(SUPABASE_URL+"/functions/v1/username-login",{
+method:"POST",
+headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},
+body:JSON.stringify({username,password})
+});
+const result=await response.json();
+if(!response.ok) throw new Error(result.error||"Sikertelen bejelentkezés.");
+if(result.profile?.role!=="admin") throw new Error("Ehhez a felülethez nincs igazgatói jogosultság.");
+const {error}=await supabaseClient.auth.setSession(result.session);
+if(error) throw error;
+document.getElementById("username").value="";
+document.getElementById("password").value="";
+}else{
+const pin=document.getElementById("pin").value;
+const pins={teacher:"1324",student:"1234",parent:"0000"};
+if(!/^\d{4}$/.test(pin)) throw new Error("Négy számjegyű PIN-kódot adj meg.");
+if(pin!==pins[role]) throw new Error("Hibás PIN-kód.");
 document.getElementById("pin").value="";
-button.disabled=false;
-button.textContent="Belépés";
-return;
 }
 document.getElementById("login").classList.add("hidden");
 document.getElementById("dashboard").classList.remove("hidden");
 document.getElementById("welcome").textContent="Üdvözlünk a Koch Iskolában!";
-document.getElementById("roleName").textContent="Belépett fiók: "+names[role];
+document.getElementById("roleName").textContent="Belépett fiók: "+(role==="principal"?"Igazgató":names[role]);
 ["student","teacher","parent","principal"].forEach(id=>document.getElementById(id).classList.add("hidden"));
 document.getElementById(role).classList.remove("hidden");
-document.getElementById("pin").value="";
-button.disabled=false;
-button.textContent="Belépés";
+if(role==="principal"){await loadStudents();renderTeacherList();}
+}catch(error){errorBox.textContent=error.message||"Nem sikerült belépni.";}
+finally{button.disabled=false;button.textContent="Belépés";}
 }
-function logout(){
+async function logout(){
+if(supabaseClient) await supabaseClient.auth.signOut();
 document.getElementById("dashboard").classList.add("hidden");
 document.getElementById("login").classList.remove("hidden");
 document.getElementById("pin").value="";
+document.getElementById("password").value="";
 document.getElementById("loginError").textContent="";
 }
-const demoStudents=[{name:"Teszt Elek",className:"5.A"},{name:"Minta Anna",className:"6.A"}];
+let demoStudents=[];
 const demoTeachers=[{name:"Minta Tanár",subject:"Matematika"},{name:"Teszt Péter",subject:"Történelem"}];
-function renderAdminLists(){
-const studentBox=document.getElementById("studentManagementList");
-const teacherBox=document.getElementById("teacherManagementList");
-studentBox.replaceChildren(); teacherBox.replaceChildren();
-const studentTitle=document.createElement("h3"); studentTitle.textContent="Nyilvántartott tanulók"; studentBox.appendChild(studentTitle);
-demoStudents.forEach(s=>{const p=document.createElement("p");p.textContent=s.name+" – "+s.className+" osztály";studentBox.appendChild(p);});
-const teacherTitle=document.createElement("h3"); teacherTitle.textContent="Nyilvántartott tanárok"; teacherBox.appendChild(teacherTitle);
-demoTeachers.forEach(t=>{const p=document.createElement("p");p.textContent=t.name+" – "+t.subject;teacherBox.appendChild(p);});
-document.getElementById("studentCount").textContent=demoStudents.length+" (minta)";
+async function loadStudents(){
+const box=document.getElementById("studentManagementList");
+box.textContent="Tanulók betöltése...";
+const {data,error}=await supabaseClient.from("demo_students").select("id,name,class_name,created_at").order("created_at",{ascending:true});
+if(error){box.textContent="Nem sikerült betölteni a tanulókat: "+error.message;return;}
+demoStudents=data||[];
+renderStudentList();
+}
+function renderStudentList(){
+const box=document.getElementById("studentManagementList");
+box.replaceChildren();
+const title=document.createElement("h3");title.textContent="Nyilvántartott tanulók";box.appendChild(title);
+if(!demoStudents.length){const p=document.createElement("p");p.textContent="Még nincs felvett tanuló.";box.appendChild(p);}
+demoStudents.forEach(s=>{
+const row=document.createElement("div");row.className="card";
+const label=document.createElement("span");label.textContent=s.name+" – "+s.class_name+" osztály";
+const del=document.createElement("button");del.type="button";del.className="logout";del.textContent="Törlés";
+del.addEventListener("click",()=>deleteStudent(s.id,s.name));
+row.append(label,del);box.appendChild(row);
+});
+document.getElementById("studentCount").textContent=demoStudents.length+" fő";
+}
+function renderTeacherList(){
+const box=document.getElementById("teacherManagementList");box.replaceChildren();
+const title=document.createElement("h3");title.textContent="Nyilvántartott tanárok";box.appendChild(title);
+demoTeachers.forEach(t=>{const p=document.createElement("p");p.textContent=t.name+" – "+t.subject;box.appendChild(p);});
 document.getElementById("teacherCount").textContent=demoTeachers.length+" (minta)";
 }
-function addStudent(){
+async function addStudent(){
 const name=document.getElementById("newStudentName").value.trim();
 const className=document.getElementById("newStudentClass").value;
 if(!name){alert("Írd be a tanuló tesztnevét!");return;}
-demoStudents.push({name,className});
+const {data:{user}}=await supabaseClient.auth.getUser();
+const {error}=await supabaseClient.from("demo_students").insert({name,class_name:className,created_by:user.id});
+if(error){alert("Nem sikerült menteni: "+error.message);return;}
 document.getElementById("newStudentName").value="";
-renderAdminLists();
+await loadStudents();
+}
+async function deleteStudent(id,name){
+if(!confirm("Biztosan törlöd ezt a tanulót: "+name+"?"))return;
+const {error}=await supabaseClient.from("demo_students").delete().eq("id",id);
+if(error){alert("Nem sikerült törölni: "+error.message);return;}
+await loadStudents();
 }
 function addTeacher(){
 const name=document.getElementById("newTeacherName").value.trim();
@@ -210,7 +272,7 @@ if(!name||!subject){alert("Add meg a tanár tesztnevét és tantárgyát!");retu
 demoTeachers.push({name,subject});
 document.getElementById("newTeacherName").value="";
 document.getElementById("newTeacherSubject").value="";
-renderAdminLists();
+renderTeacherList();
 }
 function addGrade(){
 const student=document.getElementById("studentName").value.trim();
