@@ -43,15 +43,11 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 <section id="login" class="panel">
 <h2>Bejelentkezés</h2>
 <p>Üdvözlünk a Koch Iskola digitális naplójában!</p>
-<input id="username" placeholder="Felhasználónév (tesztnév)">
-<select id="role">
-<option value="student">Diák</option>
-<option value="teacher">Tanár</option>
-<option value="parent">Szülő</option>
-<option value="principal">Igazgató</option>
-</select>
-<button onclick="login()">Belépés</button>
-<p class="small">Ez egy bemutató bejelentkezés, nem valódi fiók.</p>
+<input id="username" type="text" autocomplete="username" placeholder="Felhasználónév" required>
+<input id="password" type="password" autocomplete="current-password" placeholder="Jelszó" required>
+<button id="loginButton" type="button" onclick="login()">Belépés</button>
+<p id="loginError" class="small" role="status" aria-live="polite"></p>
+<p class="small">Koch Iskola tesztfelület – csak kitalált adatokkal használd.</p>
 </section>
 
 <section id="dashboard" class="hidden">
@@ -126,24 +122,54 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 </main>
 
 <script>
-function login(){
-const name=document.getElementById("username").value.trim();
-const role=document.getElementById("role").value;
-if(!name){alert("Írj be egy teszt felhasználónevet!");return;}
+async function login(){
+const username=document.getElementById("username").value.trim();
+const password=document.getElementById("password").value;
+const errorBox=document.getElementById("loginError");
+const button=document.getElementById("loginButton");
+errorBox.textContent="";
+if(!username||!password){errorBox.textContent="Add meg a felhasználónevedet és a jelszavadat.";return;}
+button.disabled=true;
+button.textContent="Belépés...";
+try{
+const response=await fetch(SUPABASE_URL+"/functions/v1/username-login",{
+method:"POST",
+headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},
+body:JSON.stringify({username,password})
+});
+const result=await response.json();
+if(!response.ok) throw new Error(result.error||"A belépés nem sikerült.");
+if(!result.session||!result.profile) throw new Error("Hiányos válasz érkezett a belépési szolgáltatástól.");
+const {error:sessionError}=await supabaseClient.auth.setSession({
+access_token:result.session.access_token,
+refresh_token:result.session.refresh_token
+});
+if(sessionError) throw sessionError;
+const role=result.profile.role;
+const panelId=role==="admin"?"principal":role;
+const names={student:"Diák",teacher:"Tanár",parent:"Szülő",admin:"Főadmin"};
+if(!names[role]||!document.getElementById(panelId)) throw new Error("Ehhez a fiókhoz még nincs felület beállítva.");
 document.getElementById("login").classList.add("hidden");
 document.getElementById("dashboard").classList.remove("hidden");
-document.getElementById("welcome").textContent="Üdvözlünk, "+name+"!";
-const names={student:"Diák",teacher:"Tanár",parent:"Szülő",principal:"Igazgató"};
+document.getElementById("welcome").textContent="Üdvözlünk, "+(result.profile.full_name||result.profile.username)+"!";
 document.getElementById("roleName").textContent="Szerepkör: "+names[role];
-["student","teacher","parent","principal"].forEach(id=>{
-document.getElementById(id).classList.add("hidden");
-});
-document.getElementById(role).classList.remove("hidden");
+["student","teacher","parent","principal"].forEach(id=>document.getElementById(id).classList.add("hidden"));
+document.getElementById(panelId).classList.remove("hidden");
+document.getElementById("password").value="";
+}catch(error){
+errorBox.textContent=error.message||"Hiba történt a belépéskor.";
+}finally{
+button.disabled=false;
+button.textContent="Belépés";
 }
-function logout(){
+}
+async function logout(){
+await supabaseClient.auth.signOut();
 document.getElementById("dashboard").classList.add("hidden");
 document.getElementById("login").classList.remove("hidden");
 document.getElementById("username").value="";
+document.getElementById("password").value="";
+document.getElementById("loginError").textContent="";
 }
 function addGrade(){
 const student=document.getElementById("studentName").value.trim();
