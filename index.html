@@ -1,0 +1,59 @@
+
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Koch Iskola – Digitális napló</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5fb;color:#24344d}
+header{background:#1769aa;color:white;padding:28px 18px;text-align:center}
+header h1{margin:0;font-size:30px}
+header p{margin-bottom:0}
+main{max-width:430px;margin:35px auto;padding:20px}
+.card{background:white;border-radius:16px;padding:25px;box-shadow:0 4px 18px #0001}
+h2{text-align:center;color:#1769aa}
+label{display:block;margin:15px 0 6px}
+input,select{width:100%;padding:13px;border:1px solid #ccd5e0;border-radius:8px;font-size:16px}
+button{width:100%;padding:14px;background:#1769aa;color:white;border:0;border-radius:8px;font-size:16px;margin-top:20px}
+#result{margin-top:20px;text-align:center}
+footer{text-align:center;color:#718096;font-size:12px;margin:25px}
+</style>
+</head>
+<body>
+<header>
+<h1>KOCH ISKOLA</h1>
+<p>Digitális iskolai napló</p>
+</header>
+<main>
+<div class="card">
+<h2>Bejelentkezés</h2>
+<label>Felhasználónév</label>
+<input id="username" placeholder="Felhasználónév">
+<label>Szerepkör</label>
+<select id="role">
+<option>Diák</option>
+<option>Tanár</option>
+<option>Szülő</option>
+<option>Igazgató</option>
+</select>
+<button onclick="login()">Belépés</button>
+<div id="result"></div>
+</div>
+<footer>KOCH ISKOLA • Játék- és tesztrendszer</footer>
+</main>
+<script>
+function login(){
+const name=document.getElementById('username').value.trim();
+const role=document.getElementById('role').value;
+if(!name){alert('Írd be a felhasználóneved!');return;}
+document.getElementById('result').innerHTML=
+'<h3>Üdvözlünk, '+escapeText(name)+'!</h3><p>Szerepkör: '+role+'</p><p>Ez egy bemutató felület.</p>';
+}
+function escapeText(s){
+return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+</script>
+</body>
+</html>
