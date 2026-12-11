@@ -48,9 +48,9 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 <input id="loginPin" type="password" autocomplete="current-password" placeholder="Saját PIN-kód">
 <button id="loginButton" type="button" onclick="login()">Belépés</button>
 <p id="loginError" class="small" role="status" aria-live="polite"></p>
-<p class="small">A rendszer automatikusan felismeri a fiók szerepkörét. Az új regisztrációkat az igazgató hagyja jóvá. Az igazgatói fiók első belépéséhez a jelenlegi jelszó használható, utána saját PIN állítható be.</p>
+<p class="small">A rendszer automatikusan felismeri a fiók szerepkörét. Az új regisztrációkat az igazgató hagyja jóvá. Ha nem tudsz belépni az igazgatói fiókba, használd a külön igazgatói helyreállítási lehetőséget.</p>
 <button id="openRegisterButton" type="button">Új fiók regisztrálása</button>
-<button type="button" onclick="showResetRequest()">Igazgatói jelszó visszaállítása</button>
+<button type="button" onclick="showResetRequest()">Igazgatói belépés / hozzáférés helyreállítása</button>
 </section>
 <section id="register" class="panel hidden">
 <h2>Új fiók regisztrálása</h2>
@@ -66,8 +66,8 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 
 
 <section id="resetRequest" class="panel hidden">
-<h2>Jelszó-visszaállítás</h2>
-<p>Add meg a fiókhoz tartozó e-mail-címet. A visszaállító linket oda küldjük.</p>
+<h2>Igazgatói fiók helyreállítása</h2>
+<p>Ez a külön igazgatói helyreállítási lehetőség. Add meg a régi igazgatói fiókhoz tartozó e-mail-címet. A biztonságos visszaállító linket oda küldjük. A belépés után beállíthatod a saját, 8 számjegyű PIN-kódodat.</p>
 <input id="resetEmail" type="email" autocomplete="email" placeholder="E-mail-cím">
 <button type="button" onclick="sendPasswordReset()">Visszaállító link küldése</button>
 <button type="button" onclick="showLogin()">Vissza a belépéshez</button>
