@@ -61,6 +61,26 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 <button id="loginButton" type="button" onclick="login()">Belépés</button>
 <p id="loginError" class="small" role="status" aria-live="polite"></p>
 <p class="small">Az igazgatói belépés valódi fiókot használ. A többi szerepkör PIN-kódja csak bemutató.</p>
+<button type="button" onclick="showResetRequest()">Elfelejtetted a jelszavad?</button>
+</section>
+
+
+<section id="resetRequest" class="panel hidden">
+<h2>Jelszó-visszaállítás</h2>
+<p>Add meg a fiókhoz tartozó e-mail-címet. A visszaállító linket oda küldjük.</p>
+<input id="resetEmail" type="email" autocomplete="email" placeholder="E-mail-cím">
+<button type="button" onclick="sendPasswordReset()">Visszaállító link küldése</button>
+<button type="button" onclick="showLogin()">Vissza a belépéshez</button>
+<p id="resetRequestMessage" class="small" role="status" aria-live="polite"></p>
+</section>
+
+<section id="passwordRecovery" class="panel hidden">
+<h2>Új jelszó megadása</h2>
+<p>Írd be az új jelszavadat, majd erősítsd meg.</p>
+<input id="newPassword" type="password" autocomplete="new-password" placeholder="Új jelszó (legalább 8 karakter)">
+<input id="confirmNewPassword" type="password" autocomplete="new-password" placeholder="Új jelszó még egyszer">
+<button type="button" onclick="saveNewPassword()">Jelszó mentése</button>
+<p id="recoveryMessage" class="small" role="status" aria-live="polite"></p>
 </section>
 
 <section id="dashboard" class="hidden">
@@ -159,6 +179,57 @@ const SUPABASE_KEY="sb_publishable_iiO3dkGNqguxhAN997_n6A_a-SVHZaF";
 const supabaseClient=window.supabase?.createClient
   ? window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)
   : null;
+
+
+function showResetRequest(){
+document.getElementById("login").classList.add("hidden");
+document.getElementById("resetRequest").classList.remove("hidden");
+document.getElementById("passwordRecovery").classList.add("hidden");
+document.getElementById("resetRequestMessage").textContent="";
+}
+function showLogin(){
+document.getElementById("resetRequest").classList.add("hidden");
+document.getElementById("passwordRecovery").classList.add("hidden");
+document.getElementById("login").classList.remove("hidden");
+}
+async function sendPasswordReset(){
+const email=document.getElementById("resetEmail").value.trim();
+const message=document.getElementById("resetRequestMessage");
+message.textContent="";
+if(!email){message.textContent="Add meg az e-mail-címedet.";return;}
+if(!supabaseClient){message.textContent="A belépési szolgáltatás nem töltődött be. Frissítsd az oldalt.";return;}
+const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{
+redirectTo:window.location.origin+window.location.pathname
+});
+if(error){message.textContent="Nem sikerült elküldeni a levelet: "+error.message;return;}
+message.textContent="Ha ehhez az e-mail-címhez tartozik fiók, elküldtük a visszaállító linket. Nézd meg a beérkező leveleket és a spam mappát is.";
+}
+async function saveNewPassword(){
+const password=document.getElementById("newPassword").value;
+const confirmPassword=document.getElementById("confirmNewPassword").value;
+const message=document.getElementById("recoveryMessage");
+message.textContent="";
+if(password.length<8){message.textContent="Az új jelszó legalább 8 karakter legyen.";return;}
+if(password!==confirmPassword){message.textContent="A két jelszó nem egyezik.";return;}
+const {error}=await supabaseClient.auth.updateUser({password});
+if(error){message.textContent="Nem sikerült menteni: "+error.message;return;}
+await supabaseClient.auth.signOut();
+document.getElementById("newPassword").value="";
+document.getElementById("confirmNewPassword").value="";
+document.getElementById("passwordRecovery").classList.add("hidden");
+document.getElementById("login").classList.remove("hidden");
+document.getElementById("loginError").textContent="A jelszavad sikeresen megváltozott. Most már beléphetsz az új jelszóval.";
+}
+if(supabaseClient){
+supabaseClient.auth.onAuthStateChange((event)=>{
+if(event==="PASSWORD_RECOVERY"){
+document.getElementById("login").classList.add("hidden");
+document.getElementById("resetRequest").classList.add("hidden");
+document.getElementById("dashboard").classList.add("hidden");
+document.getElementById("passwordRecovery").classList.remove("hidden");
+}
+});
+}
 
 function updateLoginFields(){
 const isPrincipal=document.getElementById("accountType").value==="principal";
