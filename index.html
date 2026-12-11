@@ -66,10 +66,10 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 
 
 <section id="resetRequest" class="panel hidden">
-<h2>Igazgatói fiók helyreállítása</h2>
-<p>Ez a külön igazgatói helyreállítási lehetőség. Add meg a régi igazgatói fiókhoz tartozó e-mail-címet. A biztonságos visszaállító linket oda küldjük. A belépés után beállíthatod a saját, 8 számjegyű PIN-kódodat.</p>
-<input id="resetEmail" type="email" autocomplete="email" placeholder="E-mail-cím">
-<button type="button" onclick="sendPasswordReset()">Visszaállító link küldése</button>
+<h2>Igazgatói belépés PIN nélkül</h2>
+<p>Add meg a régi igazgatói fiókhoz tartozó e-mail-címet. Egy egyszer használatos belépési linket küldünk oda. A link megnyitása után jelszó nélkül beléphetsz, majd beállíthatod a saját 8 számjegyű PIN-kódodat.</p>
+<input id="resetEmail" type="email" autocomplete="email" placeholder="Igazgatói e-mail-cím">
+<button type="button" onclick="sendPasswordReset()">Belépési link küldése</button>
 <button type="button" onclick="showLogin()">Vissza a belépéshez</button>
 <p id="resetRequestMessage" class="small" role="status" aria-live="polite"></p>
 </section>
@@ -210,13 +210,45 @@ async function sendPasswordReset(){
 const email=document.getElementById("resetEmail").value.trim();
 const message=document.getElementById("resetRequestMessage");
 message.textContent="";
-if(!email){message.textContent="Add meg az e-mail-címedet.";return;}
+if(!email){message.textContent="Add meg az igazgatói e-mail-címet.";return;}
 if(!supabaseClient){message.textContent="A belépési szolgáltatás nem töltődött be. Frissítsd az oldalt.";return;}
-const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{
-redirectTo:window.location.origin+window.location.pathname
+const {error}=await supabaseClient.auth.signInWithOtp({
+email,
+options:{
+shouldCreateUser:false,
+emailRedirectTo:window.location.origin+window.location.pathname+"?adminMagic=1"
+}
 });
-if(error){message.textContent="Nem sikerült elküldeni a levelet: "+error.message;return;}
-message.textContent="Ha ehhez az e-mail-címhez tartozik fiók, elküldtük a visszaállító linket. Nézd meg a beérkező leveleket és a spam mappát is.";
+if(error){message.textContent="Nem sikerült elküldeni a belépési linket: "+error.message;return;}
+message.textContent="Ha ez az e-mail-cím egy létező fiókhoz tartozik, elküldtük az egyszer használatos belépési linket. Nyisd meg a levelet ugyanazon az eszközön/böngészőben, ahol a Koch Iskolát használod.";
+}
+async function handleAdminMagicSignIn(){
+const message=document.getElementById("resetRequestMessage");
+try{
+const {data:{user},error:userError}=await supabaseClient.auth.getUser();
+if(userError||!user)throw new Error("A belépési link érvényességét nem sikerült ellenőrizni. Kérj új linket.");
+const {data:profile,error:profileError}=await supabaseClient.from("profiles").select("role,full_name,account_status").eq("id",user.id).single();
+if(profileError||!profile)throw new Error("Nem található ehhez a belépéshez tartozó profil.");
+if(profile.role!=="admin"||profile.account_status!=="active"){
+await supabaseClient.auth.signOut();
+throw new Error("Ez a belépési link nem aktív igazgatói fiókhoz tartozik.");
+}
+document.getElementById("login").classList.add("hidden");
+document.getElementById("register").classList.add("hidden");
+document.getElementById("resetRequest").classList.add("hidden");
+document.getElementById("dashboard").classList.remove("hidden");
+document.getElementById("welcome").textContent="Üdvözlünk"+(profile.full_name?", "+profile.full_name:"")+" a Koch Iskolában!";
+document.getElementById("roleName").textContent="Belépett fiók: Igazgató";
+["student","teacher","parent","principal"].forEach(id=>document.getElementById(id).classList.add("hidden"));
+document.getElementById("principal").classList.remove("hidden");
+await loadStudents();
+renderTeacherList();
+await loadFamilyAccounts();
+}catch(error){
+if(message)message.textContent=error.message||"Nem sikerült az igazgatói belépés.";
+document.getElementById("login").classList.remove("hidden");
+document.getElementById("resetRequest").classList.add("hidden");
+}
 }
 async function saveNewPassword(){
 const password=document.getElementById("newPassword").value;
@@ -241,6 +273,10 @@ document.getElementById("login").classList.add("hidden");
 document.getElementById("resetRequest").classList.add("hidden");
 document.getElementById("dashboard").classList.add("hidden");
 document.getElementById("passwordRecovery").classList.remove("hidden");
+}
+if(event==="SIGNED_IN"&&new URLSearchParams(window.location.search).get("adminMagic")==="1"){
+window.history.replaceState({},document.title,window.location.pathname);
+setTimeout(()=>handleAdminMagicSignIn(),0);
 }
 });
 }
