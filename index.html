@@ -75,11 +75,11 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 </section>
 
 <section id="passwordRecovery" class="panel hidden">
-<h2>Új jelszó megadása</h2>
-<p>Írd be az új jelszavadat, majd erősítsd meg.</p>
-<input id="newPassword" type="password" autocomplete="new-password" placeholder="Új jelszó (legalább 8 karakter)">
-<input id="confirmNewPassword" type="password" autocomplete="new-password" placeholder="Új jelszó még egyszer">
-<button type="button" onclick="saveNewPassword()">Jelszó mentése</button>
+<h2>Új PIN-kód beállítása</h2>
+<p>Írd be az új, 8 számjegyű PIN-kódodat, majd erősítsd meg.</p>
+<input id="newPassword" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" placeholder="Új 8 számjegyű PIN-kód">
+<input id="confirmNewPassword" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" placeholder="PIN-kód még egyszer">
+<button type="button" onclick="saveNewPin()">PIN-kód mentése</button>
 <p id="recoveryMessage" class="small" role="status" aria-live="polite"></p>
 </section>
 
@@ -236,35 +236,30 @@ throw new Error("Ez a belépési link nem aktív igazgatói fiókhoz tartozik.")
 document.getElementById("login").classList.add("hidden");
 document.getElementById("register").classList.add("hidden");
 document.getElementById("resetRequest").classList.add("hidden");
-document.getElementById("dashboard").classList.remove("hidden");
-document.getElementById("welcome").textContent="Üdvözlünk"+(profile.full_name?", "+profile.full_name:"")+" a Koch Iskolában!";
-document.getElementById("roleName").textContent="Belépett fiók: Igazgató";
-["student","teacher","parent","principal"].forEach(id=>document.getElementById(id).classList.add("hidden"));
-document.getElementById("principal").classList.remove("hidden");
-await loadStudents();
-renderTeacherList();
-await loadFamilyAccounts();
+document.getElementById("dashboard").classList.add("hidden");
+document.getElementById("passwordRecovery").classList.remove("hidden");
+document.getElementById("recoveryMessage").textContent="Az igazgatói fiók ellenőrzése sikerült. Most állíts be egy új PIN-kódot.";
 }catch(error){
 if(message)message.textContent=error.message||"Nem sikerült az igazgatói belépés.";
 document.getElementById("login").classList.remove("hidden");
 document.getElementById("resetRequest").classList.add("hidden");
 }
 }
-async function saveNewPassword(){
-const password=document.getElementById("newPassword").value;
-const confirmPassword=document.getElementById("confirmNewPassword").value;
+async function saveNewPin(){
+const pin=document.getElementById("newPassword").value;
+const confirmPin=document.getElementById("confirmNewPassword").value;
 const message=document.getElementById("recoveryMessage");
 message.textContent="";
-if(password.length<8){message.textContent="Az új jelszó legalább 8 karakter legyen.";return;}
-if(password!==confirmPassword){message.textContent="A két jelszó nem egyezik.";return;}
-const {error}=await supabaseClient.auth.updateUser({password});
+if(!/^\\d{8}$/.test(pin)){message.textContent="Pontosan 8 számjegyű PIN-kódot adj meg.";return;}
+if(pin!==confirmPin){message.textContent="A két PIN-kód nem egyezik.";return;}
+const {error}=await supabaseClient.auth.updateUser({password:pin});
 if(error){message.textContent="Nem sikerült menteni: "+error.message;return;}
 await supabaseClient.auth.signOut();
 document.getElementById("newPassword").value="";
 document.getElementById("confirmNewPassword").value="";
 document.getElementById("passwordRecovery").classList.add("hidden");
 document.getElementById("login").classList.remove("hidden");
-document.getElementById("loginError").textContent="A jelszavad sikeresen megváltozott. Most már beléphetsz az új jelszóval.";
+document.getElementById("loginError").textContent="A PIN-kódod sikeresen megváltozott. Most már az új PIN-kóddal léphetsz be.";
 }
 if(supabaseClient){
 supabaseClient.auth.onAuthStateChange((event)=>{
