@@ -7,52 +7,153 @@
 <title>Koch Iskola – Digitális napló</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f1f5fb;color:#24344d}
-header{background:#1769aa;color:white;padding:28px 18px;text-align:center}
-header h1{margin:0;font-size:30px}
-header p{margin-bottom:0}
-main{max-width:430px;margin:35px auto;padding:20px}
-.card{background:white;border-radius:16px;padding:25px;box-shadow:0 4px 18px #0001}
-h2{text-align:center;color:#1769aa}
-label{display:block;margin:15px 0 6px}
-input,select{width:100%;padding:13px;border:1px solid #ccd5e0;border-radius:8px;font-size:16px}
-button{width:100%;padding:14px;background:#1769aa;color:white;border:0;border-radius:8px;font-size:16px;margin-top:20px}
-#result{margin-top:20px;text-align:center}
-footer{text-align:center;color:#718096;font-size:12px;margin:25px}
+body{margin:0;font-family:Arial,sans-serif;background:#eef3fa;color:#172b4d}
+header{background:#1456a0;color:white;padding:22px;text-align:center}
+header h1{margin:0}
+header p{margin:7px 0 0}
+.notice{background:#fff3cd;color:#725400;padding:12px;text-align:center;font-size:13px}
+main{max-width:900px;margin:25px auto;padding:15px}
+.panel{background:white;padding:22px;border-radius:14px;margin-bottom:18px;box-shadow:0 3px 12px #00000012}
+input,select{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd5e2;border-radius:8px;font-size:16px}
+button{background:#1764b0;color:white;border:0;padding:12px 18px;border-radius:8px;font-size:15px;cursor:pointer;margin:5px 3px}
+button:hover{background:#0d4783}
+.logout{background:#bd3434}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.card{background:#f1f6fc;padding:17px;border-radius:10px}
+.card h3{margin-top:0;color:#1456a0}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+td,th{padding:10px;border-bottom:1px solid #ddd;text-align:left}
+.hidden{display:none}
+.small{color:#66758a;font-size:13px}
 </style>
 </head>
 <body>
+
 <header>
 <h1>KOCH ISKOLA</h1>
-<p>Digitális iskolai napló</p>
+<p>Digitális napló és iskolai rendszer</p>
 </header>
+
+<div class="notice">
+Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
+</div>
+
 <main>
-<div class="card">
+<section id="login" class="panel">
 <h2>Bejelentkezés</h2>
-<label>Felhasználónév</label>
-<input id="username" placeholder="Felhasználónév">
-<label>Szerepkör</label>
+<p>Üdvözlünk a Koch Iskola digitális naplójában!</p>
+<input id="username" placeholder="Felhasználónév (tesztnév)">
 <select id="role">
-<option>Diák</option>
-<option>Tanár</option>
-<option>Szülő</option>
-<option>Igazgató</option>
+<option value="student">Diák</option>
+<option value="teacher">Tanár</option>
+<option value="parent">Szülő</option>
+<option value="principal">Igazgató</option>
 </select>
 <button onclick="login()">Belépés</button>
-<div id="result"></div>
+<p class="small">Ez egy bemutató bejelentkezés, nem valódi fiók.</p>
+</section>
+
+<section id="dashboard" class="hidden">
+<div class="panel">
+<h2 id="welcome">Üdvözlünk!</h2>
+<p id="roleName"></p>
+<button class="logout" onclick="logout()">Kijelentkezés</button>
 </div>
-<footer>KOCH ISKOLA • Játék- és tesztrendszer</footer>
+
+<div id="student" class="hidden">
+<div class="panel">
+<h2>Diákfelület</h2>
+<div class="grid">
+<div class="card"><h3>Jegyek</h3><p>Matematika: 5</p><p>Magyar: 4</p><p>Történelem: 5</p><p>Angol: 4</p></div>
+<div class="card"><h3>Hiányzások</h3><p>Igazolt: 2 óra</p><p>Igazolatlan: 0 óra</p></div>
+<div class="card"><h3>Házi feladat</h3><p>Matematika: 45. oldal, 3. feladat</p><p>Angol: 10 új szó</p></div>
+</div>
+</div>
+<div class="panel">
+<h2>Heti órarend – minta</h2>
+<table>
+<tr><th>Nap</th><th>1. óra</th><th>2. óra</th><th>3. óra</th></tr>
+<tr><td>Hétfő</td><td>Magyar</td><td>Matek</td><td>Történelem</td></tr>
+<tr><td>Kedd</td><td>Angol</td><td>Biológia</td><td>Matek</td></tr>
+<tr><td>Szerda</td><td>Fizika</td><td>Magyar</td><td>Testnevelés</td></tr>
+</table>
+</div>
+</div>
+
+<div id="teacher" class="hidden">
+<div class="panel">
+<h2>Tanári felület</h2>
+<h3>Új jegy rögzítése (csak teszt)</h3>
+<input id="studentName" placeholder="Diák tesztneve">
+<input id="subject" placeholder="Tantárgy">
+<select id="grade">
+<option value="5">5 – Jeles</option>
+<option value="4">4 – Jó</option>
+<option value="3">3 – Közepes</option>
+<option value="2">2 – Elégséges</option>
+<option value="1">1 – Elégtelen</option>
+</select>
+<button onclick="addGrade()">Jegy hozzáadása</button>
+<div id="gradeList"></div>
+</div>
+</div>
+
+<div id="parent" class="hidden">
+<div class="panel">
+<h2>Szülői felület</h2>
+<p>Diák: Teszt Elek</p>
+<div class="grid">
+<div class="card"><h3>Tanulmányi átlag</h3><p>4,50</p></div>
+<div class="card"><h3>Hiányzások</h3><p>2 igazolt óra</p></div>
+<div class="card"><h3>Üzenetek</h3><p>Nincs új üzenet.</p></div>
+</div>
+</div>
+</div>
+
+<div id="principal" class="hidden">
+<div class="panel">
+<h2>Igazgatói felület</h2>
+<div class="grid">
+<div class="card"><h3>Diákok</h3><p>245 (minta)</p></div>
+<div class="card"><h3>Pedagógusok</h3><p>24 (minta)</p></div>
+<div class="card"><h3>Osztályok</h3><p>12 (minta)</p></div>
+<div class="card"><h3>Intézmény</h3><p>Koch Iskola</p></div>
+</div>
+</div>
+</div>
+</section>
 </main>
+
 <script>
 function login(){
-const name=document.getElementById('username').value.trim();
-const role=document.getElementById('role').value;
-if(!name){alert('Írd be a felhasználóneved!');return;}
-document.getElementById('result').innerHTML=
-'<h3>Üdvözlünk, '+escapeText(name)+'!</h3><p>Szerepkör: '+role+'</p><p>Ez egy bemutató felület.</p>';
+const name=document.getElementById("username").value.trim();
+const role=document.getElementById("role").value;
+if(!name){alert("Írj be egy teszt felhasználónevet!");return;}
+document.getElementById("login").classList.add("hidden");
+document.getElementById("dashboard").classList.remove("hidden");
+document.getElementById("welcome").textContent="Üdvözlünk, "+name+"!";
+const names={student:"Diák",teacher:"Tanár",parent:"Szülő",principal:"Igazgató"};
+document.getElementById("roleName").textContent="Szerepkör: "+names[role];
+["student","teacher","parent","principal"].forEach(id=>{
+document.getElementById(id).classList.add("hidden");
+});
+document.getElementById(role).classList.remove("hidden");
 }
-function escapeText(s){
-return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function logout(){
+document.getElementById("dashboard").classList.add("hidden");
+document.getElementById("login").classList.remove("hidden");
+document.getElementById("username").value="";
+}
+function addGrade(){
+const student=document.getElementById("studentName").value.trim();
+const subject=document.getElementById("subject").value.trim();
+const grade=document.getElementById("grade").value;
+if(!student||!subject){alert("Töltsd ki a mezőket!");return;}
+const item=document.createElement("p");
+item.textContent=student+" – "+subject+": "+grade;
+document.getElementById("gradeList").appendChild(item);
+document.getElementById("studentName").value="";
+document.getElementById("subject").value="";
 }
 </script>
 </body>
