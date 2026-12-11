@@ -44,24 +44,24 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 <section id="login" class="panel">
 <h2>Bejelentkezés</h2>
 <p>Üdvözlünk a Koch Iskola digitális naplójában!</p>
-<label for="accountType">Milyen fiókkal szeretnél belépni?</label>
-<select id="accountType">
-<option value="principal">Igazgató</option>
-<option value="teacher">Tanár</option>
-<option value="student">Tanuló</option>
-<option value="parent">Szülő</option>
-</select>
-<div id="adminCredentials" class="hidden">
-<input id="username" autocomplete="username" placeholder="Igazgatói felhasználónév">
-<input id="password" type="password" autocomplete="current-password" placeholder="Jelszó">
-</div>
-<div id="demoPinFields">
-<input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="4 számjegyű PIN-kód">
-</div>
+<input id="loginUsername" autocomplete="username" placeholder="Felhasználónév">
+<input id="loginPin" type="password" autocomplete="current-password" placeholder="Saját PIN-kód">
 <button id="loginButton" type="button" onclick="login()">Belépés</button>
 <p id="loginError" class="small" role="status" aria-live="polite"></p>
-<p class="small">Az igazgatói belépés valódi fiókot használ. A többi szerepkör PIN-kódja csak bemutató.</p>
-<button type="button" onclick="showResetRequest()">Elfelejtetted a jelszavad?</button>
+<p class="small">A rendszer automatikusan felismeri a fiók szerepkörét. Az új regisztrációkat az igazgató hagyja jóvá. Az igazgatói fiók első belépéséhez a jelenlegi jelszó használható, utána saját PIN állítható be.</p>
+<button type="button" onclick="showRegister()">Új fiók regisztrálása</button>
+<button type="button" onclick="showResetRequest()">Igazgatói jelszó visszaállítása</button>
+</section>
+<section id="register" class="panel hidden">
+<h2>Új fiók regisztrálása</h2>
+<p>Válassz felhasználónevet és 8 számjegyű PIN-kódot. A fiók az igazgató jóváhagyása után használható.</p>
+<input id="registerUsername" autocomplete="username" maxlength="24" placeholder="Felhasználónév (3–24 karakter)">
+<input id="registerFullName" autocomplete="name" maxlength="60" placeholder="Megjelenített név (nem kötelező)">
+<input id="registerPin" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" placeholder="8 számjegyű PIN-kód">
+<input id="registerPinConfirm" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" placeholder="PIN-kód még egyszer">
+<button id="registerButton" type="button" onclick="submitRegistration()">Regisztráció</button>
+<button type="button" onclick="showLogin()">Vissza a belépéshez</button>
+<p id="registerMessage" class="small" role="status" aria-live="polite"></p>
 </section>
 
 
@@ -169,6 +169,20 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 <button type="button" onclick="addTeacher()">Tanár hozzáadása</button>
 <div id="teacherManagementList"></div>
 </div>
+<div class="panel">
+<h2>Fiókok jóváhagyása és kezelése</h2>
+<p class="small">Itt jelennek meg a regisztrált fiókok. A függőben lévő fióknál válassz szerepkört, majd hagyd jóvá vagy utasítsd el.</p>
+<button type="button" onclick="loadFamilyAccounts()">Fiókok frissítése</button>
+<div id="familyAccountsList"></div>
+</div>
+<div class="panel">
+<h2>Igazgatói PIN beállítása</h2>
+<p class="small">Az első belépés után itt cserélheted le a jelenlegi igazgatói jelszót egy 8 számjegyű PIN-kódra.</p>
+<input id="adminNewPin" type="password" inputmode="numeric" maxlength="8" placeholder="Új 8 számjegyű PIN">
+<input id="adminNewPinConfirm" type="password" inputmode="numeric" maxlength="8" placeholder="PIN még egyszer">
+<button type="button" onclick="setAdminPin()">PIN mentése</button>
+<p id="adminPinMessage" class="small" role="status" aria-live="polite"></p>
+</div>
 </div>
 </section>
 </main>
@@ -231,64 +245,147 @@ document.getElementById("passwordRecovery").classList.remove("hidden");
 });
 }
 
-function updateLoginFields(){
-const isPrincipal=document.getElementById("accountType").value==="principal";
-document.getElementById("adminCredentials").classList.toggle("hidden",!isPrincipal);
-document.getElementById("demoPinFields").classList.toggle("hidden",isPrincipal);
+function showRegister(){
+ document.getElementById("login").classList.add("hidden");
+ document.getElementById("register").classList.remove("hidden");
+ document.getElementById("registerMessage").textContent="";
 }
-document.getElementById("accountType").addEventListener("change",updateLoginFields);
-updateLoginFields();
-
+function showLogin(){
+ document.getElementById("register").classList.add("hidden");
+ document.getElementById("resetRequest").classList.add("hidden");
+ document.getElementById("passwordRecovery").classList.add("hidden");
+ document.getElementById("login").classList.remove("hidden");
+}
+async function submitRegistration(){
+ const username=document.getElementById("registerUsername").value.trim();
+ const full_name=document.getElementById("registerFullName").value.trim();
+ const pin=document.getElementById("registerPin").value;
+ const confirmPin=document.getElementById("registerPinConfirm").value;
+ const message=document.getElementById("registerMessage");
+ const button=document.getElementById("registerButton");
+ message.textContent="";
+ if(!/^[A-Za-z0-9_]{3,24}$/.test(username)){message.textContent="A felhasználónév 3–24 karakter legyen; betűt, számot és _ jelet tartalmazhat.";return;}
+ if(!/^\\d{8}$/.test(pin)){message.textContent="Pontosan 8 számjegyű PIN-kódot adj meg.";return;}
+ if(pin!==confirmPin){message.textContent="A két PIN-kód nem egyezik.";return;}
+ button.disabled=true;button.textContent="Regisztráció...";
+ try{
+  const response=await fetch(SUPABASE_URL+"/functions/v1/register-family-account",{
+   method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},
+   body:JSON.stringify({username,pin,full_name})
+  });
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.error||"A regisztráció nem sikerült.");
+  message.textContent="Sikeres regisztráció! A fiók az igazgató jóváhagyása után használható.";
+  document.getElementById("registerUsername").value="";
+  document.getElementById("registerFullName").value="";
+  document.getElementById("registerPin").value="";
+  document.getElementById("registerPinConfirm").value="";
+ }catch(error){message.textContent=error.message||"Hiba történt.";}
+ finally{button.disabled=false;button.textContent="Regisztráció";}
+}
 async function login(){
-const role=document.getElementById("accountType").value;
-const errorBox=document.getElementById("loginError");
-const button=document.getElementById("loginButton");
-const names={teacher:"Tanár",student:"Tanuló",parent:"Szülő"};
-errorBox.textContent="";
-button.disabled=true;
-button.textContent="Ellenőrzés...";
-try{
-if(role==="principal"){
-if(!supabaseClient) throw new Error("A belépési könyvtár nem töltődött be. Frissítsd az oldalt.");
-const username=document.getElementById("username").value.trim();
-const password=document.getElementById("password").value;
-if(!username||!password) throw new Error("Add meg a felhasználónevet és a jelszót.");
-const response=await fetch(SUPABASE_URL+"/functions/v1/username-login",{
-method:"POST",
-headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},
-body:JSON.stringify({username,password})
-});
-const result=await response.json();
-if(!response.ok) throw new Error(result.error||"Sikertelen bejelentkezés.");
-if(result.profile?.role!=="admin") throw new Error("Ehhez a felülethez nincs igazgatói jogosultság.");
-const {error}=await supabaseClient.auth.setSession(result.session);
-if(error) throw error;
-document.getElementById("username").value="";
-document.getElementById("password").value="";
-}else{
-const pin=document.getElementById("pin").value;
-const pins={teacher:"1324",student:"1234",parent:"0000"};
-if(!/^\d{4}$/.test(pin)) throw new Error("Négy számjegyű PIN-kódot adj meg.");
-if(pin!==pins[role]) throw new Error("Hibás PIN-kód.");
-document.getElementById("pin").value="";
+ const username=document.getElementById("loginUsername").value.trim();
+ const password=document.getElementById("loginPin").value;
+ const errorBox=document.getElementById("loginError");
+ const button=document.getElementById("loginButton");
+ errorBox.textContent="";
+ if(!username||!password){errorBox.textContent="Add meg a felhasználónevet és a PIN-kódot.";return;}
+ if(!supabaseClient){errorBox.textContent="A belépési szolgáltatás nem töltődött be. Frissítsd az oldalt.";return;}
+ button.disabled=true;button.textContent="Ellenőrzés...";
+ try{
+  const response=await fetch(SUPABASE_URL+"/functions/v1/username-login",{
+   method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},
+   body:JSON.stringify({username,password})
+  });
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.error||"Sikertelen bejelentkezés.");
+  const {error}=await supabaseClient.auth.setSession(result.session);
+  if(error)throw error;
+  const role=result.profile?.role;
+  const roleId=role==="admin"?"principal":role;
+  const names={admin:"Igazgató",teacher:"Tanár",student:"Tanuló",parent:"Szülő"};
+  if(!["principal","teacher","student","parent"].includes(roleId))throw new Error("Ehhez a fiókhoz nincs megfelelő szerepkör.");
+  document.getElementById("loginUsername").value="";
+  document.getElementById("loginPin").value="";
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("register").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+  document.getElementById("welcome").textContent="Üdvözlünk"+(result.profile.full_name?", "+result.profile.full_name:"")+" a Koch Iskolában!";
+  document.getElementById("roleName").textContent="Belépett fiók: "+names[role];
+  ["student","teacher","parent","principal"].forEach(id=>document.getElementById(id).classList.add("hidden"));
+  document.getElementById(roleId).classList.remove("hidden");
+  if(roleId==="principal"){await loadStudents();renderTeacherList();await loadFamilyAccounts();}
+ }catch(error){errorBox.textContent=error.message||"Nem sikerült belépni.";}
+ finally{button.disabled=false;button.textContent="Belépés";}
 }
-document.getElementById("login").classList.add("hidden");
-document.getElementById("dashboard").classList.remove("hidden");
-document.getElementById("welcome").textContent="Üdvözlünk a Koch Iskolában!";
-document.getElementById("roleName").textContent="Belépett fiók: "+(role==="principal"?"Igazgató":names[role]);
-["student","teacher","parent","principal"].forEach(id=>document.getElementById(id).classList.add("hidden"));
-document.getElementById(role).classList.remove("hidden");
-if(role==="principal"){await loadStudents();renderTeacherList();}
-}catch(error){errorBox.textContent=error.message||"Nem sikerült belépni.";}
-finally{button.disabled=false;button.textContent="Belépés";}
+async function callFamilyManager(payload){
+ const {data:{session}}=await supabaseClient.auth.getSession();
+ if(!session?.access_token)throw new Error("Jelentkezz be újra az igazgatói fiókkal.");
+ const response=await fetch(SUPABASE_URL+"/functions/v1/manage-family-accounts",{
+  method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+session.access_token},
+  body:JSON.stringify(payload)
+ });
+ const result=await response.json();
+ if(!response.ok)throw new Error(result.error||"A művelet nem sikerült.");
+ return result;
+}
+async function loadFamilyAccounts(){
+ const box=document.getElementById("familyAccountsList");
+ if(!box)return;
+ box.textContent="Fiókok betöltése...";
+ try{
+  const result=await callFamilyManager({action:"list"});
+  box.replaceChildren();
+  if(!result.accounts.length){box.textContent="Még nincs regisztrált fiók.";return;}
+  const roleNames={pending:"Jóváhagyásra vár",student:"Tanuló",teacher:"Tanár",parent:"Szülő"};
+  const statusNames={pending:"Függőben",active:"Aktív",rejected:"Elutasítva"};
+  result.accounts.forEach(account=>{
+   const card=document.createElement("div");card.className="card";
+   const title=document.createElement("h3");title.textContent=account.username;card.appendChild(title);
+   const info=document.createElement("p");info.textContent=(account.full_name||"Nincs megadott név")+" • "+(roleNames[account.role]||account.role)+" • "+(statusNames[account.account_status]||account.account_status);card.appendChild(info);
+   if(account.account_status==="pending"&&account.role==="pending"){
+    const select=document.createElement("select");
+    [["student","Tanuló"],["teacher","Tanár"],["parent","Szülő"]].forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;select.appendChild(option);});
+    const approve=document.createElement("button");approve.type="button";approve.textContent="Jóváhagyás";
+    approve.addEventListener("click",()=>manageFamilyAccount("approve",account.id,select.value));
+    const reject=document.createElement("button");reject.type="button";reject.className="logout";reject.textContent="Elutasítás";
+    reject.addEventListener("click",()=>manageFamilyAccount("reject",account.id));
+    card.append(select,approve,reject);
+   }
+   const del=document.createElement("button");del.type="button";del.className="logout";del.textContent="Fiók törlése";
+   del.addEventListener("click",()=>manageFamilyAccount("delete",account.id));
+   card.appendChild(del);box.appendChild(card);
+  });
+ }catch(error){box.textContent=error.message||"A fiókok betöltése nem sikerült.";}
+}
+async function manageFamilyAccount(action,id,role){
+ const messages={approve:"Biztosan jóváhagyod ezt a fiókot?",reject:"Biztosan elutasítod ezt a regisztrációt?",delete:"Biztosan végleg törlöd ezt a fiókot?"};
+ if(!confirm(messages[action]||"Biztosan folytatod?"))return;
+ const box=document.getElementById("familyAccountsList");
+ try{await callFamilyManager({action,id,role});await loadFamilyAccounts();}
+ catch(error){box.textContent=error.message||"A művelet nem sikerült.";}
+}
+async function setAdminPin(){
+ const pin=document.getElementById("adminNewPin").value;
+ const confirmPin=document.getElementById("adminNewPinConfirm").value;
+ const message=document.getElementById("adminPinMessage");
+ message.textContent="";
+ if(!/^\\d{8}$/.test(pin)){message.textContent="Pontosan 8 számjegyű PIN-kódot adj meg.";return;}
+ if(pin!==confirmPin){message.textContent="A két PIN-kód nem egyezik.";return;}
+ const {error}=await supabaseClient.auth.updateUser({password:pin});
+ if(error){message.textContent="Nem sikerült menteni: "+error.message;return;}
+ document.getElementById("adminNewPin").value="";
+ document.getElementById("adminNewPinConfirm").value="";
+ message.textContent="Az igazgatói PIN sikeresen megváltozott. A következő belépésnél már ezt használd.";
 }
 async function logout(){
-if(supabaseClient) await supabaseClient.auth.signOut();
-document.getElementById("dashboard").classList.add("hidden");
-document.getElementById("login").classList.remove("hidden");
-document.getElementById("pin").value="";
-document.getElementById("password").value="";
-document.getElementById("loginError").textContent="";
+ if(supabaseClient)await supabaseClient.auth.signOut();
+ document.getElementById("dashboard").classList.add("hidden");
+ document.getElementById("login").classList.remove("hidden");
+ document.getElementById("register").classList.add("hidden");
+ document.getElementById("loginPin").value="";
+ document.getElementById("loginUsername").value="";
+ document.getElementById("loginError").textContent="";
 }
 let demoStudents=[];
 const demoTeachers=[{name:"Minta Tanár",subject:"Matematika"},{name:"Teszt Péter",subject:"Történelem"}];
