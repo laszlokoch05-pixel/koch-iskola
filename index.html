@@ -140,7 +140,7 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 </div>
 </div>
 
-<div id="principal" class="hidden"><div class="panel"><h2>Igazgatói bemutató</h2><p>Ez egy mintaoldal, nem kezel valódi iskolai adatokat.</p><div class="grid"><div class="card"><h3>Diákok</h3><p>160+ (minta)</p></div><div class="card"><h3>Pedagógusok</h3><p>12 (minta)</p></div><div class="card"><h3>Osztályok</h3><p>16 (minta)</p></div><div class="card"><h3>Intézmény</h3><p>Koch Iskola</p></div></div></div><div class="panel"><h2>Iskolai dolgozók</h2><div class="grid"><div class="card"><h3>Koch Szabó Dániel</h3><p>Igazgató</p></div><div class="card"><h3>Koch László</h3><p>Igazgatóhelyettes</p></div><div class="card"><h3>Koch Szabó Lili</h3><p>Matematikatanár</p></div><div class="card"><h3>Koch Szabó Bendegúz</h3><p>Iskolatitkár · Adminisztrátor</p></div>
+<div id="principal" class="hidden"><div class="panel"><h2>Igazgatói bemutató</h2><p>Ez egy mintaoldal, nem kezel valódi iskolai adatokat.</p><div class="grid"><div class="card"><h3>Diákok</h3><p>160+ (minta)</p></div><div class="card"><h3>Pedagógusok</h3><p>12 (minta)</p></div><div class="card"><h3>Osztályok</h3><p>16 (minta)</p></div><div class="card"><h3>Intézmény</h3><p>Koch Iskola</p></div></div></div><div class="panel"><h2>Jegytörlési kérelmek <span id="gradeRequestCount"></span></h2><p class="small">Az igazgató és az igazgatóhelyettes itt fogadhatja el vagy utasíthatja el a tanárok jegytörlési kérelmeit.</p><div id="gradeRequestList"></div></div><div class="panel"><h2>Iskolai dolgozók</h2><div class="grid"><div class="card"><h3>Koch Szabó Dániel</h3><p>Igazgató</p></div><div class="card"><h3>Koch László</h3><p>Igazgatóhelyettes</p></div><div class="card"><h3>Koch Szabó Lili</h3><p>Matematikatanár</p></div><div class="card"><h3>Koch Szabó Bendegúz</h3><p>Iskolatitkár · Adminisztrátor</p></div>
 <div class="card"><h3>Farkas Andrea</h3><p>Magyar nyelv és irodalom</p></div>
 <div class="card"><h3>Németh Péter</h3><p>Történelem</p></div>
 <div class="card"><h3>Varga Eszter</h3><p>Angol nyelv</p></div>
@@ -236,17 +236,47 @@ function getDemoGrades(){
  try{return JSON.parse(localStorage.getItem("kochIskolaDemoGrades")||"[]");}
  catch(e){return [];}
 }
+function getGradeRequests(){try{return JSON.parse(localStorage.getItem("kochIskolaGradeRequests")||"[]");}catch(e){return [];}}
+function saveGradeRequests(items){localStorage.setItem("kochIskolaGradeRequests",JSON.stringify(items));}
+function renderGradeRequests(){
+ const box=document.getElementById("gradeRequestList"),count=document.getElementById("gradeRequestCount");
+ if(!box)return;
+ const requests=getGradeRequests(),pending=requests.filter(r=>r.status==="pending");
+ if(count)count.textContent=pending.length?"("+pending.length+" új)":"";
+ box.innerHTML=requests.length?requests.slice().reverse().map(r=>"<div class='card'><b>"+escapeText(r.className)+" · "+escapeText(r.student)+"</b><p>"+escapeText(r.subject)+": "+escapeText(r.grade)+" – törlést kérte: "+escapeText(r.requestedBy)+"</p><p class='small'>Állapot: "+(r.status==="pending"?"Elbírálásra vár":r.status==="approved"?"Elfogadva":"Elutasítva")+(r.decidedBy?" · Döntött: "+escapeText(r.decidedBy):"")+"</p>"+(r.status==="pending"?"<button type='button' onclick='decideGradeRequest("+r.id+",true)'>Elfogadás – jegy törlése</button><button type='button' class='logout' onclick='decideGradeRequest("+r.id+",false)'>Elutasítás</button>":"")+"</div>").join(""):"<p class='small'>Nincs jegytörlési kérelem.</p>";
+}
+function requestGradeDeletion(index){
+ const grades=getDemoGrades(),g=grades[index];if(!g)return;
+ const requests=getGradeRequests();
+ if(requests.some(r=>r.gradeId===g.id&&r.status==="pending")){alert("Ehhez a jegyhez már van függőben lévő törlési kérelem.");return;}
+ requests.push({id:Date.now()+Math.floor(Math.random()*1000),gradeId:g.id,className:g.className,student:g.student,subject:g.subject,grade:g.grade,requestedBy:window.currentDemoUser||"Tanár",status:"pending",createdAt:new Date().toISOString()});
+ saveGradeRequests(requests);renderDemoGrades();renderGradeRequests();alert("A törlési kérelem elküldve az igazgatónak és az igazgatóhelyettesnek.");
+}
+function decideGradeRequest(id,approved){
+ const requests=getGradeRequests(),request=requests.find(r=>r.id===id&&r.status==="pending");if(!request)return;
+ if(approved){
+  const grades=getDemoGrades(),index=grades.findIndex(g=>g.id===request.gradeId);
+  if(index>=0){grades.splice(index,1);localStorage.setItem("kochIskolaDemoGrades",JSON.stringify(grades));}
+  else {alert("A jegy már nem található. A kérelmet elutasítottként jelöltem.");approved=false;}
+ }
+ request.status=approved?"approved":"rejected";
+ request.decidedBy=window.currentDemoUser||"Iskolavezetés";
+ request.decidedAt=new Date().toISOString();
+ saveGradeRequests(requests);renderDemoGrades();renderGradeRequests();
+}
 function renderDemoGrades(){
  const grades=getDemoGrades();
  const teacherList=document.getElementById("gradeList");
  const studentList=document.getElementById("studentGradeList");
- if(teacherList) teacherList.innerHTML=grades.length?grades.map(g=>"<p>"+escapeText(g.className||"")+(g.className?" · ":"")+escapeText(g.student)+" – "+escapeText(g.subject)+": "+g.grade+"</p>").join(""):"<p class='small'>Még nincs rögzített tesztjegy.</p>";
+ if(teacherList) teacherList.innerHTML=grades.length?grades.map((g,i)=>"<div class='card'><p>"+escapeText(g.className||"")+(g.className?" · ":"")+escapeText(g.student)+" – "+escapeText(g.subject)+": "+g.grade+"</p><button type='button' class='logout' onclick='requestGradeDeletion("+i+")'>Törlés kérése</button></div>").join(""):"<p class='small'>Még nincs rögzített tesztjegy.</p>";
  if(studentList) studentList.innerHTML=grades.length?grades.map(g=>"<p>"+escapeText(g.student)+" – "+escapeText(g.subject)+": "+g.grade+"</p>").join(""):"<p class='small'>Még nincs rögzített tesztjegy.</p>";
+ renderGradeRequests();
 }
 function escapeText(value){
  return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 }
 function startDemoRole(role,name){
+ window.currentDemoUser=name;
  const ids={admin:"principal",deputy:"principal",secretary:"principal",teacher:"teacher",student:"student",parent:"parent"};
  const labels={admin:"Igazgató",deputy:"Igazgatóhelyettes",secretary:"Iskolatitkár / adminisztrátor",teacher:"Tanár",student:"Diák",parent:"Szülő"};
  document.getElementById("login").classList.add("hidden");
@@ -280,7 +310,7 @@ const subject=document.getElementById("subject").value.trim();
 const grade=document.getElementById("grade").value;
 if(!className||!student||!subject){alert("Válassz osztályt, diákot és tantárgyat!");return;}
 const grades=getDemoGrades();
-grades.push({className,student,subject,grade});
+grades.push({id:Date.now()+Math.floor(Math.random()*1000),className,student,subject,grade});
 localStorage.setItem("kochIskolaDemoGrades",JSON.stringify(grades));
 renderDemoGrades();
 document.getElementById("subject").value="";
