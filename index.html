@@ -45,7 +45,7 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 <p>Add meg a neved, majd válaszd ki a szerepkörödet!</p>
 <input id="loginName" autocomplete="name" maxlength="60" placeholder="Név">
 <select id="loginRole">
-<option value="student">Diák</option><option value="teacher">Tanár</option><option value="parent">Szülő</option><option value="admin">Igazgató</option>
+<option value="student">Diák</option><option value="teacher">Tanár</option><option value="parent">Szülő</option><option value="admin">Igazgató</option><option value="deputy">Igazgatóhelyettes</option>
 </select>
 <button type="button" onclick="login()">Belépés</button>
 <p class="small">Bemutató mód: a szerepkör szabadon választható, ezért csak kitalált adatokkal használd.</p>
@@ -68,13 +68,7 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 </div>
 </div>
 <div class="panel">
-<h2>Heti órarend – minta</h2>
-<table>
-<tr><th>Nap</th><th>1. óra</th><th>2. óra</th><th>3. óra</th></tr>
-<tr><td>Hétfő</td><td>Magyar</td><td>Matek</td><td>Történelem</td></tr>
-<tr><td>Kedd</td><td>Angol</td><td>Biológia</td><td>Matek</td></tr>
-<tr><td>Szerda</td><td>Fizika</td><td>Magyar</td><td>Testnevelés</td></tr>
-</table>
+<h2>Heti órarend – 1.B osztály</h2><div id="studentTimetable"></div>
 </div>
 </div>
 
@@ -139,7 +133,14 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 </div>
 </div>
 
-<div id="principal" class="hidden"><div class="panel"><h2>Igazgatói bemutató</h2><p>Ez egy mintaoldal, nem kezel valódi iskolai adatokat.</p><div class="grid"><div class="card"><h3>Diákok</h3><p>160+ (minta)</p></div><div class="card"><h3>Pedagógusok</h3><p>2 (minta)</p></div><div class="card"><h3>Osztályok</h3><p>16 (minta)</p></div><div class="card"><h3>Intézmény</h3><p>Koch Iskola</p></div></div></div><div class="panel"><h2>Iskolai dolgozók</h2><div class="grid"><div class="card"><h3>Koch Szabó Dániel</h3><p>Igazgató</p></div><div class="card"><h3>Koch László</h3><p>Igazgatóhelyettes</p></div><div class="card"><h3>Koch Szabó Lili</h3><p>Matematikatanár</p></div></div></div></div>
+<div id="principal" class="hidden"><div class="panel"><h2>Igazgatói bemutató</h2><p>Ez egy mintaoldal, nem kezel valódi iskolai adatokat.</p><div class="grid"><div class="card"><h3>Diákok</h3><p>160+ (minta)</p></div><div class="card"><h3>Pedagógusok</h3><p>2 (minta)</p></div><div class="card"><h3>Osztályok</h3><p>16 (minta)</p></div><div class="card"><h3>Intézmény</h3><p>Koch Iskola</p></div></div></div><div class="panel"><h2>Iskolai dolgozók</h2><div class="grid"><div class="card"><h3>Koch Szabó Dániel</h3><p>Igazgató</p></div><div class="card"><h3>Koch László</h3><p>Igazgatóhelyettes</p></div><div class="card"><h3>Koch Szabó Lili</h3><p>Matematikatanár</p></div></div><div class="panel"><h2>Órarend kezelése</h2><p class="small">Az igazgató és az igazgatóhelyettes itt adhat hozzá, módosíthat vagy törölhet órákat a bemutató rendszerben.</p>
+<select id="ttClass"><option>1.A</option><option>1.B</option><option>2.A</option><option>2.B</option><option>3.A</option><option>3.B</option><option>4.A</option><option>4.B</option><option>5.A</option><option>5.B</option><option>6.A</option><option>6.B</option><option>7.A</option><option>7.B</option><option>8.A</option><option>8.B</option></select>
+<select id="ttDay"><option>Hétfő</option><option>Kedd</option><option>Szerda</option><option>Csütörtök</option><option>Péntek</option></select>
+<select id="ttLesson"><option value="1">1. óra</option><option value="2">2. óra</option><option value="3">3. óra</option><option value="4">4. óra</option><option value="5">5. óra</option><option value="6">6. óra</option><option value="7">7. óra</option><option value="8">8. óra</option></select>
+<select id="ttSubject"><option>Magyar nyelv és irodalom</option><option>Matematika</option><option>Történelem</option><option>Angol nyelv</option><option>Német nyelv</option><option>Biológia</option><option>Fizika</option><option>Kémia</option><option>Földrajz</option><option>Digitális kultúra</option><option>Testnevelés</option><option>Ének-zene</option></select>
+<select id="ttTeacher"><option>Koch Szabó Lili</option><option>Koch László</option><option>Koch Szabó Dániel</option></select>
+<button onclick="addTimetableEntry()">Óra hozzáadása</button>
+<div id="timetableManageList"></div></div></div>
 </main>
 
 <script>
@@ -168,6 +169,17 @@ function updateStudentOptions(){
  (demoStudents[className]||[]).forEach(name=>{const option=document.createElement("option");option.value=name;option.textContent=name;studentSelect.appendChild(option);});
  studentSelect.disabled=!className;
 }
+function getTimetable(){try{return JSON.parse(localStorage.getItem("kochIskolaTimetable")||"[]");}catch(e){return [];}}
+function renderTimetableViews(){
+ const entries=getTimetable();
+ const days=["Hétfő","Kedd","Szerda","Csütörtök","Péntek"];
+ const render=(className)=>{const rows=entries.filter(x=>x.className===className).sort((a,b)=>days.indexOf(a.day)-days.indexOf(b.day)||Number(a.lesson)-Number(b.lesson));if(!rows.length)return "<p class='small'>Ehhez az osztályhoz még nincs órarend rögzítve.</p>";return "<table><tr><th>Nap</th><th>Óra</th><th>Tantárgy</th><th>Tanár</th></tr>"+rows.map(x=>"<tr><td>"+escapeText(x.day)+"</td><td>"+escapeText(x.lesson)+". óra</td><td>"+escapeText(x.subject)+"</td><td>"+escapeText(x.teacher)+"</td></tr>").join("")+"</table>";};
+ const student=document.getElementById("studentTimetable");if(student)student.innerHTML=render("1.B");
+ const manage=document.getElementById("timetableManageList");if(manage){const chosen=document.getElementById("ttClass").value;const filtered=entries.map((x,i)=>({...x,index:i})).filter(x=>x.className===chosen);manage.innerHTML=filtered.length?filtered.map(x=>"<div class='card'><b>"+escapeText(x.day)+" – "+escapeText(x.lesson)+". óra</b><p>"+escapeText(x.subject)+" · "+escapeText(x.teacher)+"</p><button onclick='editTimetableEntry("+x.index+")'>Módosítás</button><button class='logout' onclick='deleteTimetableEntry("+x.index+")'>Törlés</button></div>").join(""):"<p class='small'>Ebben az osztályban még nincs rögzített óra.</p>";}
+}
+function addTimetableEntry(){const className=document.getElementById("ttClass").value,day=document.getElementById("ttDay").value,lesson=document.getElementById("ttLesson").value,subject=document.getElementById("ttSubject").value,teacher=document.getElementById("ttTeacher").value;const entries=getTimetable();const existing=entries.findIndex(x=>x.className===className&&x.day===day&&x.lesson===lesson);const item={className,day,lesson,subject,teacher};if(existing>=0){if(!confirm("Ezen az időponton már van óra. Lecseréled?"))return;entries[existing]=item;}else entries.push(item);localStorage.setItem("kochIskolaTimetable",JSON.stringify(entries));renderTimetableViews();}
+function editTimetableEntry(i){const entries=getTimetable(),x=entries[i];if(!x)return;document.getElementById("ttClass").value=x.className;document.getElementById("ttDay").value=x.day;document.getElementById("ttLesson").value=x.lesson;document.getElementById("ttSubject").value=x.subject;document.getElementById("ttTeacher").value=x.teacher;entries.splice(i,1);localStorage.setItem("kochIskolaTimetable",JSON.stringify(entries));renderTimetableViews();}
+function deleteTimetableEntry(i){const entries=getTimetable();if(!entries[i]||!confirm("Biztosan törlöd ezt az órát?"))return;entries.splice(i,1);localStorage.setItem("kochIskolaTimetable",JSON.stringify(entries));renderTimetableViews();}
 function getDemoGrades(){
  try{return JSON.parse(localStorage.getItem("kochIskolaDemoGrades")||"[]");}
  catch(e){return [];}
@@ -183,8 +195,8 @@ function escapeText(value){
  return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 }
 function startDemoRole(role,name){
- const ids={admin:"principal",teacher:"teacher",student:"student",parent:"parent"};
- const labels={admin:"Igazgató",teacher:"Tanár",student:"Diák",parent:"Szülő"};
+ const ids={admin:"principal",deputy:"principal",teacher:"teacher",student:"student",parent:"parent"};
+ const labels={admin:"Igazgató",deputy:"Igazgatóhelyettes",teacher:"Tanár",student:"Diák",parent:"Szülő"};
  document.getElementById("login").classList.add("hidden");
  document.getElementById("dashboard").classList.remove("hidden");
  document.getElementById("welcome").textContent="Üdvözlünk, "+name+"!";
@@ -192,6 +204,7 @@ function startDemoRole(role,name){
  ["student","teacher","parent","principal"].forEach(id=>document.getElementById(id)?.classList.add("hidden"));
  document.getElementById(ids[role]).classList.remove("hidden");
  renderDemoGrades();
+ renderTimetableViews();
 }
 function login(){
  const name=document.getElementById("loginName").value.trim();
@@ -199,7 +212,7 @@ function login(){
  const errorBox=document.getElementById("loginError");
  errorBox.textContent="";
  if(!name){errorBox.textContent="Kérlek, add meg a neved!";return;}
- if(!["student","teacher","parent","admin"].includes(role)){errorBox.textContent="Válassz szerepkört.";return;}
+ if(!["student","teacher","parent","admin","deputy"].includes(role)){errorBox.textContent="Válassz szerepkört.";return;}
  startDemoRole(role,name);
 }
 function demoLogout(){
