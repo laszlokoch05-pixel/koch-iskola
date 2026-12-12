@@ -1068,7 +1068,7 @@ function openPortalSection(keyword){
  const heading=p=>[...p.querySelectorAll("h2,h3")].map(x=>x.textContent.toLocaleLowerCase("hu")).join(" ");
  const rules={
   "elektronikus napló":{
-   student:["diákfelület"],teacher:["tanári felület"],parent:["szülői felület"],principal:["igazgatói bemutató"]
+   student:["diákfelület"],teacher:["tanári felület"],parent:["szülői felület"],principal:["elektronikus napló – összes rögzített jegy"]
   },
   "órarend":{
    student:["heti órarend"],teacher:["saját órarendem"],parent:["heti órarend"],principal:["saját órarendem","órarend kezelése"]
@@ -1087,11 +1087,12 @@ function openPortalSection(keyword){
   }
  };
  const wanted=rules[key]?.[id]||[];
+ if(key==="elektronikus napló"&&id==="principal")renderPrincipalGrades();
  let matches=panels.filter(p=>wanted.some(term=>heading(p).includes(term)));
  if(key==="e-ügyintézés"&&id==="teacher")matches=panels.filter(p=>heading(p).includes("tanári felület"));
  if(key==="e-ügyintézés"&&id==="student")matches=panels.filter(p=>heading(p).includes("diákfelület"));
  if(key==="e-ügyintézés"&&id==="principal")matches=panels.filter(p=>heading(p).includes("szülői hiányzásigazolási kérelmek")||heading(p).includes("jegytörlési kérelmek"));
- if(key==="elektronikus napló"&&id==="principal")matches=panels.filter(p=>heading(p).includes("igazgatói bemutató"));
+ if(key==="elektronikus napló"&&id==="principal")matches=panels.filter(p=>heading(p).includes("elektronikus napló – összes rögzített jegy"));
  // Rejtsük el az összes panelt, majd a kiválasztott panelt és a szükséges szülőpaneljeit mutassuk.
  panels.forEach(p=>p.classList.add("portal-section-hidden"));
  const show=new Set();
