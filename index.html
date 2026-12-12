@@ -212,6 +212,7 @@ const message=document.getElementById("resetRequestMessage");
 message.textContent="";
 if(!email){message.textContent="Add meg az igazgatói e-mail-címet.";return;}
 if(!supabaseClient){message.textContent="A belépési szolgáltatás nem töltődött be. Frissítsd az oldalt.";return;}
+try{localStorage.setItem("kochAdminMagicPending","1");}catch(e){}
 const {error}=await supabaseClient.auth.signInWithOtp({
 email,
 options:{
@@ -219,11 +220,15 @@ shouldCreateUser:false,
 emailRedirectTo:window.location.origin+window.location.pathname+"?adminMagic=1"
 }
 });
-if(error){message.textContent="Nem sikerült elküldeni a belépési linket: "+error.message;return;}
+if(error){
+try{localStorage.removeItem("kochAdminMagicPending");}catch(e){}
+message.textContent="Nem sikerült elküldeni a belépési linket: "+error.message;return;
+}
 message.textContent="Ha ez az e-mail-cím egy létező fiókhoz tartozik, elküldtük az egyszer használatos belépési linket. Nyisd meg a levelet ugyanazon az eszközön/böngészőben, ahol a Koch Iskolát használod.";
 }
 async function handleAdminMagicSignIn(){
 const message=document.getElementById("resetRequestMessage");
+try{localStorage.removeItem("kochAdminMagicPending");}catch(e){}
 try{
 const {data:{user},error:userError}=await supabaseClient.auth.getUser();
 if(userError||!user)throw new Error("A belépési link érvényességét nem sikerült ellenőrizni. Kérj új linket.");
@@ -269,7 +274,7 @@ document.getElementById("resetRequest").classList.add("hidden");
 document.getElementById("dashboard").classList.add("hidden");
 document.getElementById("passwordRecovery").classList.remove("hidden");
 }
-if(event==="SIGNED_IN"&&new URLSearchParams(window.location.search).get("adminMagic")==="1"){
+if(event==="SIGNED_IN"&&(new URLSearchParams(window.location.search).get("adminMagic")==="1"||(()=>{try{return localStorage.getItem("kochAdminMagicPending")==="1";}catch(e){return false;}})())){
 window.history.replaceState({},document.title,window.location.pathname);
 setTimeout(()=>handleAdminMagicSignIn(),0);
 }
