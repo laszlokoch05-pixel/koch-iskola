@@ -1001,7 +1001,7 @@ async function login(){
  errorBox.textContent="";
  if(!profiles[profile]){errorBox.textContent="Kérlek, válassz egy felhasználót!";return;}
  try{
-  await window.kochCloudSyncReady;
+  // A felület megnyitását ne blokkolja a lassú vagy elérhetetlen felhőkapcsolat.
   startDemoRole(profiles[profile].role,profiles[profile].name,profiles[profile].studentName,profiles[profile].className,profiles[profile].parentChild);
  }catch(error){
   console.error("Belépési hiba:",error);
