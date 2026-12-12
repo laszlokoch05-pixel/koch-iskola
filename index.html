@@ -372,18 +372,20 @@ function initializeClassTimetables(){
  });
  // Az igazgató és az igazgatóhelyettes is rendszeresen tart tanórát a heti mintarendben.
  const leadership=[
-  {teacher:"Koch Szabó Dániel",className:"5.A",day:"Hétfő",lesson:"4"},
-  {teacher:"Koch Szabó Dániel",className:"3.A",day:"Szerda",lesson:"4"},
-  {teacher:"Koch Szabó Dániel",className:"7.A",day:"Péntek",lesson:"4"},
-  {teacher:"Koch László",className:"4.B",day:"Péntek",lesson:"5"},
-  {teacher:"Koch László",className:"2.B",day:"Péntek",lesson:"5"},
-  {teacher:"Koch László",className:"6.B",day:"Péntek",lesson:"5"}
+  {teacher:"Koch Szabó Dániel",subject:"Történelem",className:"5.A",day:"Hétfő",lesson:"4"},
+  {teacher:"Koch Szabó Dániel",subject:"Történelem",className:"3.A",day:"Szerda",lesson:"4"},
+  {teacher:"Koch Szabó Dániel",subject:"Történelem",className:"7.A",day:"Péntek",lesson:"4"},
+  {teacher:"Koch László",subject:"Etika",className:"4.B",day:"Péntek",lesson:"5"},
+  {teacher:"Koch László",subject:"Etika",className:"2.B",day:"Hétfő",lesson:"6"},
+  {teacher:"Koch László",subject:"Etika",className:"6.B",day:"Szerda",lesson:"6"}
  ];
  leadership.forEach(slot=>{
   const item=entries.find(x=>x.className===slot.className&&x.day===slot.day&&x.lesson===slot.lesson);
   if(!item)return;
-  const conflict=entries.some(x=>x!==item&&x.teacher===slot.teacher&&x.day===slot.day&&x.lesson===slot.lesson);
-  if(!conflict)item.teacher=slot.teacher;
+  const conflict=entries.find(x=>x!==item&&x.teacher===slot.teacher&&x.day===slot.day&&x.lesson===slot.lesson);
+  if(conflict)conflict.teacher=item.teacher;
+  item.teacher=slot.teacher;
+  item.subject=slot.subject;
  });
  localStorage.setItem("kochIskolaTimetable",JSON.stringify(entries));
  localStorage.setItem("kochIskolaTimetableVersion","4");
