@@ -315,9 +315,9 @@ function initializeClassTimetables(){
   "Etika":["Koch László","Koch Szabó Dániel"],
   "Biológia":["Balogh Katalin","Kiss Júlia"]
  };
- const oldSubjects=[
-  ["Matematika","Koch Szabó Lili"],["Magyar nyelv és irodalom","Farkas Andrea"],["Angol nyelv","Varga Eszter"],["Történelem","Németh Péter"],["Testnevelés","Szabó Márton"],["Természettudomány","Balogh Katalin"],["Digitális kultúra","Horváth Zoltán"],["Földrajz","Tóth Réka"],["Fizika","Molnár Gábor"],["Kémia","Kiss Júlia"],["Német nyelv","Oláh Bence"],["Ének-zene","Koch Szabó Dániel"]
- ];
+ const defaultTeachers={
+  "Matematika":"Koch Szabó Lili","Magyar nyelv és irodalom":"Farkas Andrea","Angol nyelv":"Varga Eszter","Történelem":"Németh Péter","Testnevelés":"Szabó Márton","Természettudomány":"Balogh Katalin","Vizuális kultúra":"Farkas Andrea","Technika és tervezés":"Horváth Zoltán","Digitális kultúra":"Horváth Zoltán","Ének-zene":"Koch Szabó Dániel","Földrajz":"Tóth Réka","Fizika":"Molnár Gábor","Kémia":"Kiss Júlia","Német nyelv":"Oláh Bence","Biológia":"Balogh Katalin","Etika":"Koch László"
+ };
  const lower12=[
   ["Magyar nyelv és irodalom","Matematika","Testnevelés","Ének-zene"],
   ["Matematika","Magyar nyelv és irodalom","Vizuális kultúra","Természettudomány"],
@@ -349,15 +349,16 @@ function initializeClassTimetables(){
    const ci=classIndex[x.className],di=dayIndex[x.day],lesson=Number(x.lesson);
    if(ci===undefined||di===undefined||lesson<1||lesson>8)return true;
    const grade=Number(String(x.className).split(".")[0]);
-   const old=oldSubjects[(ci+di*2+lesson-1)%oldSubjects.length];
    const expected=oldPlanFor(grade,di)[lesson-1];
-   return !(expected&&x.subject===expected&&x.teacher===old[1]);
+   return !(expected&&x.subject===expected&&x.teacher===defaultTeachers[expected]);
   });
   entries.splice(0,entries.length,...kept);
   localStorage.setItem("kochIskolaTimetableVersion","3");
  }
  // Az új órarendben egy pedagógus egy időpontban legfeljebb egy osztályban tanít.
  const teacherBusy=new Set();
+ // A megmaradó, kézzel felvitt órák időpontjai is foglaltak.
+ entries.forEach(x=>{if(x.teacher&&x.day&&x.lesson)teacherBusy.add(x.teacher+"|"+x.day+"|"+Number(x.lesson));});
  classes.forEach((className,ci)=>{
   const grade=Number(className.split(".")[0]);
   const plan=grade<=2?lower12:grade<=4?lower34:upper;
@@ -380,8 +381,6 @@ function initializeClassTimetables(){
    });
   });
  });
- // A meglévő kézi órák tanári foglaltságát is figyelembe vesszük.
- entries.forEach(x=>{if(x.teacher&&x.day&&x.lesson)teacherBusy.add(x.teacher+"|"+x.day+"|"+Number(x.lesson));});
  localStorage.setItem("kochIskolaTimetable",JSON.stringify(entries));
 }
 function renderTimetableViews(){
