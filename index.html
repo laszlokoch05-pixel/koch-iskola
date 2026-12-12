@@ -71,6 +71,7 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 <div class="card"><h3>Házi feladat</h3><p>Matematika: 45. oldal, 3. feladat</p><p>Angol: 10 új szó</p></div>
 </div>
 </div>
+<div class="panel"><h2>Feljegyzések</h2><div id="studentNotes"></div></div>
 <div class="panel">
 <h2>Heti órarend – 1.B osztály</h2><div id="studentTimetable"></div>
 </div>
@@ -129,6 +130,12 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 <button type="button" onclick="backToRoster()">Vissza az osztály névsorához</button>
 </div>
 <div id="gradeList"></div>
+<hr><h3>Új feljegyzés készítése</h3>
+<label for="noteClass">Osztály</label><select id="noteClass" onchange="updateNoteStudents()"><option value="">Válassz osztályt</option><option>1.A</option><option>1.B</option><option>2.A</option><option>2.B</option><option>3.A</option><option>3.B</option><option>4.A</option><option>4.B</option><option>5.A</option><option>5.B</option><option>6.A</option><option>6.B</option><option>7.A</option><option>7.B</option><option>8.A</option><option>8.B</option></select>
+<label for="noteStudent">Tanuló</label><select id="noteStudent"><option value="">Előbb válassz osztályt</option></select>
+<label for="noteType">Feljegyzés típusa</label><select id="noteType"><option>Tanulmányi</option><option>Magatartási</option><option>Szorgalmi</option><option>Általános</option></select>
+<label for="noteText">Feljegyzés szövege</label><textarea id="noteText" rows="4" maxlength="500" placeholder="Írd ide a feljegyzést..." style="width:100%;padding:12px;border:1px solid #ccd5e2;border-radius:8px;font:16px Arial"></textarea>
+<button type="button" onclick="addNote()">Feljegyzés mentése</button>
 </div>
 </div>
 
@@ -141,10 +148,10 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 <div class="card"><h3>Hiányzások</h3><p>2 igazolt óra</p></div>
 <div class="card"><h3>Üzenetek</h3><p>Nincs új üzenet.</p></div>
 </div>
-</div>
+<div class="panel"><h2>Feljegyzések</h2><div id="parentNotes"></div></div>
 </div>
 
-<div id="principal" class="hidden"><div class="panel"><h2>Igazgatói bemutató</h2><p>Ez egy mintaoldal, nem kezel valódi iskolai adatokat.</p><div class="grid"><div class="card"><h3>Diákok</h3><p>160+ (minta)</p></div><div class="card"><h3>Pedagógusok</h3><p>12 (minta)</p></div><div class="card"><h3>Osztályok</h3><p>16 (minta)</p></div><div class="card"><h3>Intézmény</h3><p>Koch Iskola</p></div></div></div><div class="panel"><h2>Jegytörlési kérelmek <span id="gradeRequestCount"></span></h2><p class="small">Az igazgató és az igazgatóhelyettes itt fogadhatja el vagy utasíthatja el a tanárok jegytörlési kérelmeit.</p><div id="gradeRequestList"></div></div><div class="panel"><h2>Iskolai dolgozók</h2><div class="grid"><div class="card"><h3>Koch Szabó Dániel</h3><p>Igazgató</p></div><div class="card"><h3>Koch László</h3><p>Igazgatóhelyettes</p></div><div class="card"><h3>Koch Szabó Lili</h3><p>Matematikatanár</p></div><div class="card"><h3>Koch Szabó Bendegúz</h3><p>Iskolatitkár · Adminisztrátor</p></div>
+<div id="principal" class="hidden"><div class="panel"><h2>Igazgatói bemutató</h2><p>Ez egy mintaoldal, nem kezel valódi iskolai adatokat.</p><div class="grid"><div class="card"><h3>Diákok</h3><p>160+ (minta)</p></div><div class="card"><h3>Pedagógusok</h3><p>12 (minta)</p></div><div class="card"><h3>Osztályok</h3><p>16 (minta)</p></div><div class="card"><h3>Intézmény</h3><p>Koch Iskola</p></div></div></div><div class="panel"><h2>Feljegyzések kezelése</h2><p class="small">Az iskolavezetés megtekintheti és törölheti a feljegyzéseket.</p><div id="adminNotes"></div></div><div class="panel"><h2>Jegytörlési kérelmek <span id="gradeRequestCount"></span></h2><p class="small">Az igazgató és az igazgatóhelyettes itt fogadhatja el vagy utasíthatja el a tanárok jegytörlési kérelmeit.</p><div id="gradeRequestList"></div></div><div class="panel"><h2>Iskolai dolgozók</h2><div class="grid"><div class="card"><h3>Koch Szabó Dániel</h3><p>Igazgató</p></div><div class="card"><h3>Koch László</h3><p>Igazgatóhelyettes</p></div><div class="card"><h3>Koch Szabó Lili</h3><p>Matematikatanár</p></div><div class="card"><h3>Koch Szabó Bendegúz</h3><p>Iskolatitkár · Adminisztrátor</p></div>
 <div class="card"><h3>Farkas Andrea</h3><p>Magyar nyelv és irodalom</p></div>
 <div class="card"><h3>Németh Péter</h3><p>Történelem</p></div>
 <div class="card"><h3>Varga Eszter</h3><p>Angol nyelv</p></div>
@@ -236,6 +243,30 @@ function renderTimetableViews(){
 function addTimetableEntry(){const className=document.getElementById("ttClass").value,day=document.getElementById("ttDay").value,lesson=document.getElementById("ttLesson").value,subject=document.getElementById("ttSubject").value,teacher=document.getElementById("ttTeacher").value;const entries=getTimetable();const existing=entries.findIndex(x=>x.className===className&&x.day===day&&x.lesson===lesson);const item={className,day,lesson,subject,teacher};if(existing>=0){if(!confirm("Ezen az időponton már van óra. Lecseréled?"))return;entries[existing]=item;}else entries.push(item);localStorage.setItem("kochIskolaTimetable",JSON.stringify(entries));renderTimetableViews();}
 function editTimetableEntry(i){const entries=getTimetable(),x=entries[i];if(!x)return;document.getElementById("ttClass").value=x.className;document.getElementById("ttDay").value=x.day;document.getElementById("ttLesson").value=x.lesson;document.getElementById("ttSubject").value=x.subject;document.getElementById("ttTeacher").value=x.teacher;entries.splice(i,1);localStorage.setItem("kochIskolaTimetable",JSON.stringify(entries));renderTimetableViews();}
 function deleteTimetableEntry(i){const entries=getTimetable();if(!entries[i]||!confirm("Biztosan törlöd ezt az órát?"))return;entries.splice(i,1);localStorage.setItem("kochIskolaTimetable",JSON.stringify(entries));renderTimetableViews();}
+function getNotes(){try{return JSON.parse(localStorage.getItem("kochIskolaNotes")||"[]");}catch(e){return [];}}
+function saveNotes(items){localStorage.setItem("kochIskolaNotes",JSON.stringify(items));}
+function updateNoteStudents(){
+ const cls=document.getElementById("noteClass").value,sel=document.getElementById("noteStudent");
+ sel.innerHTML='<option value="">Válassz tanulót</option>';
+ (demoStudents[cls]||[]).forEach(n=>{const o=document.createElement("option");o.value=n;o.textContent=n;sel.appendChild(o);});
+}
+function addNote(){
+ const className=document.getElementById("noteClass").value,student=document.getElementById("noteStudent").value,type=document.getElementById("noteType").value,note=document.getElementById("noteText").value.trim();
+ if(!className||!student||!note){alert("Válassz osztályt, tanulót, és írd be a feljegyzést!");return;}
+ const items=getNotes();items.push({id:Date.now()+Math.floor(Math.random()*1000),className,student,type,note,author:window.currentDemoUser||"Tanár",createdAt:new Date().toISOString()});saveNotes(items);
+ document.getElementById("noteText").value="";renderNotes();alert("A feljegyzés elmentve.");
+}
+function deleteNote(id){
+ if(!confirm("Biztosan törlöd ezt a feljegyzést?"))return;
+ saveNotes(getNotes().filter(n=>n.id!==id));renderNotes();
+}
+function renderNotes(){
+ const notes=getNotes();
+ const render=(list,admin)=>list.length?list.slice().reverse().map(n=>"<div class='card'><b>"+escapeText(n.className)+" · "+escapeText(n.student)+"</b><p><b>"+escapeText(n.type)+"</b> – "+escapeText(n.note)+"</p><p class='small'>Rögzítette: "+escapeText(n.author)+" · "+new Date(n.createdAt).toLocaleDateString("hu-HU")+"</p>"+(admin?"<button class='logout' type='button' onclick='deleteNote("+n.id+")'>Törlés</button>":"")+"</div>").join(""):"<p class='small'>Nincs feljegyzés.</p>";
+ const adminBox=document.getElementById("adminNotes");if(adminBox)adminBox.innerHTML=render(notes,true);
+ const studentBox=document.getElementById("studentNotes");if(studentBox)studentBox.innerHTML=render(notes.filter(n=>n.student==="Koch Viktorka"||n.student==="Koch Viktor"),false);
+ const parentBox=document.getElementById("parentNotes");if(parentBox)parentBox.innerHTML=render(notes.filter(n=>n.student==="Koch Viktorka"||n.student==="Koch Viktor"),false);
+}
 function getDemoGrades(){
  try{return JSON.parse(localStorage.getItem("kochIskolaDemoGrades")||"[]");}
  catch(e){return [];}
@@ -298,6 +329,7 @@ function startDemoRole(role,name){
  ["student","teacher","parent","principal"].forEach(id=>document.getElementById(id)?.classList.add("hidden"));
  document.getElementById(ids[role]).classList.remove("hidden");
  renderDemoGrades();
+ renderNotes();
  renderTimetableViews();
 }
 function login(){
