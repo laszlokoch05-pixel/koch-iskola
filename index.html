@@ -45,7 +45,7 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 <p>Add meg a neved, majd válaszd ki a szerepkörödet!</p>
 <input id="loginName" autocomplete="name" maxlength="60" placeholder="Név">
 <select id="loginRole">
-<option value="student">Diák</option><option value="teacher">Tanár</option><option value="parent">Szülő</option><option value="admin">Igazgató</option><option value="deputy">Igazgatóhelyettes</option>
+<option value="student">Diák</option><option value="teacher">Tanár</option><option value="parent">Szülő</option><option value="admin">Igazgató</option><option value="deputy">Igazgatóhelyettes</option><option value="secretary">Iskolatitkár / adminisztrátor</option>
 </select>
 <button type="button" onclick="login()">Belépés</button>
 <p class="small">Bemutató mód: a szerepkör szabadon választható, ezért csak kitalált adatokkal használd.</p>
@@ -133,7 +133,7 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 </div>
 </div>
 
-<div id="principal" class="hidden"><div class="panel"><h2>Igazgatói bemutató</h2><p>Ez egy mintaoldal, nem kezel valódi iskolai adatokat.</p><div class="grid"><div class="card"><h3>Diákok</h3><p>160+ (minta)</p></div><div class="card"><h3>Pedagógusok</h3><p>12 (minta)</p></div><div class="card"><h3>Osztályok</h3><p>16 (minta)</p></div><div class="card"><h3>Intézmény</h3><p>Koch Iskola</p></div></div></div><div class="panel"><h2>Iskolai dolgozók</h2><div class="grid"><div class="card"><h3>Koch Szabó Dániel</h3><p>Igazgató</p></div><div class="card"><h3>Koch László</h3><p>Igazgatóhelyettes</p></div><div class="card"><h3>Koch Szabó Lili</h3><p>Matematikatanár</p></div>
+<div id="principal" class="hidden"><div class="panel"><h2>Igazgatói bemutató</h2><p>Ez egy mintaoldal, nem kezel valódi iskolai adatokat.</p><div class="grid"><div class="card"><h3>Diákok</h3><p>160+ (minta)</p></div><div class="card"><h3>Pedagógusok</h3><p>12 (minta)</p></div><div class="card"><h3>Osztályok</h3><p>16 (minta)</p></div><div class="card"><h3>Intézmény</h3><p>Koch Iskola</p></div></div></div><div class="panel"><h2>Iskolai dolgozók</h2><div class="grid"><div class="card"><h3>Koch Szabó Dániel</h3><p>Igazgató</p></div><div class="card"><h3>Koch László</h3><p>Igazgatóhelyettes</p></div><div class="card"><h3>Koch Szabó Lili</h3><p>Matematikatanár</p></div><div class="card"><h3>Koch Szabó Bendegúz</h3><p>Iskolatitkár · Adminisztrátor</p></div>
 <div class="card"><h3>Farkas Andrea</h3><p>Magyar nyelv és irodalom</p></div>
 <div class="card"><h3>Németh Péter</h3><p>Történelem</p></div>
 <div class="card"><h3>Varga Eszter</h3><p>Angol nyelv</p></div>
@@ -217,8 +217,8 @@ function escapeText(value){
  return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 }
 function startDemoRole(role,name){
- const ids={admin:"principal",deputy:"principal",teacher:"teacher",student:"student",parent:"parent"};
- const labels={admin:"Igazgató",deputy:"Igazgatóhelyettes",teacher:"Tanár",student:"Diák",parent:"Szülő"};
+ const ids={admin:"principal",deputy:"principal",secretary:"principal",teacher:"teacher",student:"student",parent:"parent"};
+ const labels={admin:"Igazgató",deputy:"Igazgatóhelyettes",secretary:"Iskolatitkár / adminisztrátor",teacher:"Tanár",student:"Diák",parent:"Szülő"};
  document.getElementById("login").classList.add("hidden");
  document.getElementById("dashboard").classList.remove("hidden");
  document.getElementById("welcome").textContent="Üdvözlünk, "+name+"!";
@@ -234,7 +234,7 @@ function login(){
  const errorBox=document.getElementById("loginError");
  errorBox.textContent="";
  if(!name){errorBox.textContent="Kérlek, add meg a neved!";return;}
- if(!["student","teacher","parent","admin","deputy"].includes(role)){errorBox.textContent="Válassz szerepkört.";return;}
+ if(!["student","teacher","parent","admin","deputy","secretary"].includes(role)){errorBox.textContent="Válassz szerepkört.";return;}
  startDemoRole(role,name);
 }
 function demoLogout(){
