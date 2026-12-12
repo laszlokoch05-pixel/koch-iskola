@@ -835,7 +835,7 @@ function decideAbsenceJustification(id,approved){
  const requests=getAbsenceJustificationRequests(),request=requests.find(r=>r.id===id&&r.status==="pending");if(!request)return;
  if(approved){
   const attendance=getAttendance(),existing=attendance.find(x=>x.student===request.student&&x.className===request.className&&x.date===request.date&&String(x.lesson)===String(request.lesson));
-  if(existing){existing.status="Igazolt hiányzás";existing.reason=request.reason;existing.justificationRequestId=request.id;existing.previousStatus=existing.previousStatus||existing.status;existing.author=(existing.author||"Pedagógus")+" · Szülői igazolás elfogadva";}
+  if(existing){existing.previousStatus=existing.previousStatus||existing.status;existing.status="Igazolt hiányzás";existing.reason=request.reason;existing.justificationRequestId=request.id;existing.author=(existing.author||"Pedagógus")+" · Szülői igazolás elfogadva";}
   else attendance.push({id:Date.now()+Math.floor(Math.random()*1000),justificationRequestId:request.id,className:request.className,student:request.student,date:request.date,lesson:request.lesson,status:"Igazolt hiányzás",reason:request.reason,author:"Szülői igazolás – "+request.parent});
   localStorage.setItem("kochIskolaAttendance",JSON.stringify(attendance));request.status="approved";
  }else request.status="rejected";
