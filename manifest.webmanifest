@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "Koch Iskola – Digitális napló",
+  "short_name": "Koch Iskola",
+  "description": "A Koch Iskola digitális naplója.",
+  "lang": "hu",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f6fb",
+  "theme_color": "#102a56",
+  "icons": [
+    {
+      "src": "./icons/koch-iskola.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
