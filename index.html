@@ -643,7 +643,8 @@ function getRolePanels(role){
 }
 function openPortalSection(keyword){
  const {id,el}=getActivePortal();if(!el)return;
- const key=String(keyword||"").toLocaleLowerCase("hu");
+ const rawKey=String(keyword||"").toLocaleLowerCase("hu");
+ const key=rawKey==="napló"?"elektronikus napló":rawKey==="kérelmek"?"e-ügyintézés":rawKey;
  const panels=getRolePanels(el);
  const heading=p=>[...p.querySelectorAll("h2,h3")].map(x=>x.textContent.toLocaleLowerCase("hu")).join(" ");
  const rules={
