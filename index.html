@@ -4,6 +4,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#102a56">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/koch-iskola.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icons/koch-iskola.svg">
 <title>Koch Iskola – Digitális napló</title>
 <style>
 *{box-sizing:border-box}
@@ -1074,5 +1078,8 @@ function renderLessonRegisterHistory(){if(!activeTeacherLesson)return;const x=ac
    </main>
   </div>
  </div>
-</div></body>
+</div><script>
+if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(error => console.warn("Koch Iskola offline mód:", error))); }
+</script>
+</body>
 </html>
