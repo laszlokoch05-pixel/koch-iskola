@@ -50,9 +50,8 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 <input id="loginPin" type="password" autocomplete="current-password" placeholder="Saját PIN-kód">
 <button id="loginButton" type="button" onclick="login()">Belépés</button>
 <p id="loginError" class="small" role="status" aria-live="polite"></p>
-<p class="small">A rendszer automatikusan felismeri a fiók szerepkörét. Az új regisztrációkat az igazgató hagyja jóvá. Ha nem tudsz belépni az igazgatói fiókba, használd a külön igazgatói helyreállítási lehetőséget.</p>
+<p class="small">A rendszer automatikusan felismeri a fiók szerepkörét. Az új regisztrációkat az igazgató hagyja jóvá. </p>
 <button id="openRegisterButton" type="button">Új fiók regisztrálása</button>
-<button type="button" onclick="showResetRequest()">Igazgatói belépés / hozzáférés helyreállítása</button>
 <button type="button" onclick="backToDemoStartFromLogin()">Vissza a kezdőképernyőre</button>
 </section>
 <section id="register" class="panel hidden">
@@ -67,24 +66,6 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 <p id="registerMessage" class="small" role="status" aria-live="polite"></p>
 </section>
 
-
-<section id="resetRequest" class="panel hidden">
-<h2>Igazgatói belépés PIN nélkül</h2>
-<p>Add meg a régi igazgatói fiókhoz tartozó e-mail-címet. Egy egyszer használatos belépési linket küldünk oda. A link megnyitása után jelszó nélkül beléphetsz, majd beállíthatod a saját 8 számjegyű PIN-kódodat.</p>
-<input id="resetEmail" type="email" autocomplete="email" placeholder="Igazgatói e-mail-cím">
-<button type="button" onclick="sendPasswordReset()">Belépési link küldése</button>
-<button type="button" onclick="showLogin()">Vissza a belépéshez</button>
-<p id="resetRequestMessage" class="small" role="status" aria-live="polite"></p>
-</section>
-
-<section id="passwordRecovery" class="panel hidden">
-<h2>Új PIN-kód beállítása</h2>
-<p>Írd be az új, 8 számjegyű PIN-kódodat, majd erősítsd meg.</p>
-<input id="newPassword" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" placeholder="Új 8 számjegyű PIN-kód">
-<input id="confirmNewPassword" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" placeholder="PIN-kód még egyszer">
-<button type="button" onclick="saveNewPin()">PIN-kód mentése</button>
-<p id="recoveryMessage" class="small" role="status" aria-live="polite"></p>
-</section>
 
 <section id="dashboard" class="hidden">
 <div class="panel">
@@ -143,7 +124,7 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 </div>
 </div>
 
-<div id="demoPrincipal" class="hidden"><div class="panel"><h2>Igazgatói tesztfelület</h2><p>Állíts be 8 számjegyű próba-PIN-t tesztfiókokhoz. Ez nem változtatja meg a valódi fiókok PIN-kódját.</p><input id="demoPinUsername" maxlength="24" placeholder="Tesztfiók neve"><select id="demoPinRole"><option value="student">Diák</option><option value="teacher">Tanár</option><option value="parent">Szülő</option><option value="admin">Igazgató</option></select><input id="demoPinValue" type="password" inputmode="numeric" maxlength="8" placeholder="Új 8 számjegyű próba-PIN"><input id="demoPinConfirm" type="password" inputmode="numeric" maxlength="8" placeholder="Próba-PIN még egyszer"><button type="button" onclick="saveDemoPin()">Próba-PIN mentése</button><p id="demoPinMessage" class="small" role="status" aria-live="polite"></p><h3>Beállított teszt-PIN-ek</h3><div id="demoPinList"></div></div></div>
+<div id="demoPrincipal" class="hidden"><div class="panel"><h2>Igazgatói tesztfelület</h2><p>Állíts be 8 számjegyű próba-PIN-t tesztfiókokhoz. Ez nem változtatja meg a valódi fiókok PIN-kódját.</p><input id="demoPinUsername" maxlength="24" placeholder="Tesztfiók neve"><input id="demoPinValue" type="password" inputmode="numeric" maxlength="8" placeholder="Új 8 számjegyű próba-PIN"><input id="demoPinConfirm" type="password" inputmode="numeric" maxlength="8" placeholder="Próba-PIN még egyszer"><button type="button" onclick="saveDemoPin()">Próba-PIN mentése</button><p id="demoPinMessage" class="small" role="status" aria-live="polite"></p><h3>Beállított teszt-PIN-ek</h3><div id="demoPinList"></div></div></div>
 <div id="principal" class="hidden">
 <div class="panel">
 <h2>Igazgatói felület</h2>
@@ -249,7 +230,7 @@ async function saveDemoPin(){
  if(pin!==confirmPin){message.textContent="A két PIN-kód nem egyezik.";return;}
  const pins=getDemoPins();
  try{
-  pins[username]={hash:await hashDemoPin(pin),role:document.getElementById("demoPinRole").value};
+  pins[username]={hash:await hashDemoPin(pin),role:pins[username]?.role||"student"};
   localStorage.setItem("kochDemoPins",JSON.stringify(pins));
  }catch(e){message.textContent="Nem sikerült menteni ezen az eszközön.";return;}
  document.getElementById("demoPinValue").value="";document.getElementById("demoPinConfirm").value="";
@@ -261,103 +242,15 @@ function renderDemoPins(){
  if(!names.length){box.textContent="Még nincs beállított próba-PIN.";return;}
  names.forEach(name=>{const entry=pins[name];const role=typeof entry==="string"?"korábbi tesztfiók":({student:"Diák",teacher:"Tanár",parent:"Szülő",admin:"Igazgató"}[entry?.role]||"Ismeretlen szerepkör");const row=document.createElement("p");row.className="small";row.textContent=name+" – "+role+" – PIN beállítva";box.appendChild(row);});
 }
-function showResetRequest(){
-document.getElementById("login").classList.add("hidden");
-document.getElementById("resetRequest").classList.remove("hidden");
-document.getElementById("passwordRecovery").classList.add("hidden");
-document.getElementById("resetRequestMessage").textContent="";
-}
-function showLogin(){
-document.getElementById("resetRequest").classList.add("hidden");
-document.getElementById("passwordRecovery").classList.add("hidden");
-document.getElementById("login").classList.remove("hidden");
-}
-async function sendPasswordReset(){
-const email=document.getElementById("resetEmail").value.trim();
-const message=document.getElementById("resetRequestMessage");
-message.textContent="";
-if(!email){message.textContent="Add meg az igazgatói e-mail-címet.";return;}
-if(!supabaseClient){message.textContent="A belépési szolgáltatás nem töltődött be. Frissítsd az oldalt.";return;}
-try{localStorage.setItem("kochAdminMagicPending","1");}catch(e){}
-const {error}=await supabaseClient.auth.signInWithOtp({
-email,
-options:{
-shouldCreateUser:false,
-emailRedirectTo:window.location.origin+window.location.pathname+"?adminMagic=1"
-}
-});
-if(error){
-try{localStorage.removeItem("kochAdminMagicPending");}catch(e){}
-message.textContent="Nem sikerült elküldeni a belépési linket: "+error.message;return;
-}
-message.textContent="Ha ez az e-mail-cím egy létező fiókhoz tartozik, elküldtük az egyszer használatos belépési linket. Nyisd meg a levelet ugyanazon az eszközön/böngészőben, ahol a Koch Iskolát használod.";
-}
-async function handleAdminMagicSignIn(){
-const message=document.getElementById("resetRequestMessage");
-try{localStorage.removeItem("kochAdminMagicPending");}catch(e){}
-try{
-const {data:{user},error:userError}=await supabaseClient.auth.getUser();
-if(userError||!user)throw new Error("A belépési link érvényességét nem sikerült ellenőrizni. Kérj új linket.");
-const {data:profile,error:profileError}=await supabaseClient.from("profiles").select("role,full_name,account_status").eq("id",user.id).single();
-if(profileError||!profile)throw new Error("Nem található ehhez a belépéshez tartozó profil.");
-if(profile.role!=="admin"||profile.account_status!=="active"){
-await supabaseClient.auth.signOut();
-throw new Error("Ez a belépési link nem aktív igazgatói fiókhoz tartozik.");
-}
-document.getElementById("login").classList.add("hidden");
-document.getElementById("register").classList.add("hidden");
-document.getElementById("resetRequest").classList.add("hidden");
-document.getElementById("dashboard").classList.add("hidden");
-document.getElementById("passwordRecovery").classList.remove("hidden");
-document.getElementById("recoveryMessage").textContent="Az igazgatói fiók ellenőrzése sikerült. Most állíts be egy új PIN-kódot.";
-}catch(error){
-if(message)message.textContent=error.message||"Nem sikerült az igazgatói belépés.";
-document.getElementById("login").classList.remove("hidden");
-document.getElementById("resetRequest").classList.add("hidden");
-}
-}
-async function saveNewPin(){
-const pin=document.getElementById("newPassword").value;
-const confirmPin=document.getElementById("confirmNewPassword").value;
-const message=document.getElementById("recoveryMessage");
-message.textContent="";
-if(!/^\\d{8}$/.test(pin)){message.textContent="Pontosan 8 számjegyű PIN-kódot adj meg.";return;}
-if(pin!==confirmPin){message.textContent="A két PIN-kód nem egyezik.";return;}
-const {error}=await supabaseClient.auth.updateUser({password:pin});
-if(error){message.textContent="Nem sikerült menteni: "+error.message;return;}
-await supabaseClient.auth.signOut();
-document.getElementById("newPassword").value="";
-document.getElementById("confirmNewPassword").value="";
-document.getElementById("passwordRecovery").classList.add("hidden");
-document.getElementById("login").classList.remove("hidden");
-document.getElementById("loginError").textContent="A PIN-kódod sikeresen megváltozott. Most már az új PIN-kóddal léphetsz be.";
-}
-if(supabaseClient){
-supabaseClient.auth.onAuthStateChange((event)=>{
-if(event==="PASSWORD_RECOVERY"){
-document.getElementById("login").classList.add("hidden");
-document.getElementById("resetRequest").classList.add("hidden");
-document.getElementById("dashboard").classList.add("hidden");
-document.getElementById("passwordRecovery").classList.remove("hidden");
-}
-if(event==="SIGNED_IN"&&(new URLSearchParams(window.location.search).get("adminMagic")==="1"||(()=>{try{return localStorage.getItem("kochAdminMagicPending")==="1";}catch(e){return false;}})())){
-window.history.replaceState({},document.title,window.location.pathname);
-setTimeout(()=>handleAdminMagicSignIn(),0);
-}
-});
-}
-
 function showRegister(){
  document.getElementById("login").classList.add("hidden");
  document.getElementById("register").classList.remove("hidden");
  document.getElementById("registerMessage").textContent="";
 }
 function showLogin(){
- document.getElementById("register").classList.add("hidden");
- document.getElementById("resetRequest").classList.add("hidden");
- document.getElementById("passwordRecovery").classList.add("hidden");
- document.getElementById("login").classList.remove("hidden");
-}
+  document.getElementById("register").classList.add("hidden");
+  document.getElementById("login").classList.remove("hidden");
+ }
 async function submitRegistration(){
  const username=document.getElementById("registerUsername").value.trim();
  const full_name=document.getElementById("registerFullName").value.trim();
