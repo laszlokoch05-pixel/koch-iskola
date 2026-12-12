@@ -36,6 +36,8 @@ td,th{padding:10px;border-bottom:1px solid #e5ebf2;text-align:left}
 .timetable-toolbar{max-width:360px;margin:12px 0 20px}
 
 .teacher-lesson-card{width:100%;text-align:left;cursor:pointer;font-family:inherit}.teacher-lesson-card:hover{filter:brightness(.97);transform:translateY(-1px)}.teacher-lesson-card small{font-weight:700;color:#205d83;margin-top:3px}
+
+.lesson-register-window{width:min(1120px,98vw);padding:0;max-height:92vh;border-radius:4px;overflow:hidden}.lesson-register-top{display:flex;justify-content:space-between;align-items:center;background:#426f80;color:white;padding:13px 18px}.lesson-register-title{font-size:17px;font-weight:650}.lesson-register-top .small{color:#e4edf1;margin-top:5px}.lesson-close{border:0;background:transparent;color:#fff;font-size:23px;cursor:pointer}.lesson-register-layout{display:grid;grid-template-columns:190px minmax(0,1fr);max-height:calc(92vh - 60px);min-height:450px}.lesson-register-nav{background:#4b7c8e;display:flex;flex-direction:column;padding-top:12px}.lesson-register-nav button{border:0;border-bottom:1px solid rgba(255,255,255,.15);background:transparent;color:white;text-align:left;padding:15px 14px;cursor:pointer}.lesson-register-nav button.active,.lesson-register-nav button:hover{background:#315f72}.lesson-register-main{padding:18px;overflow:auto;background:white}.lesson-topic{display:flex;align-items:center;gap:15px;margin-bottom:16px}.lesson-topic input{flex:1}.lesson-rollcall{width:100%;border-collapse:collapse;font-size:13px}.lesson-rollcall th,.lesson-rollcall td{padding:8px 6px;border-bottom:1px solid #d9e0e5;text-align:left}.lesson-rollcall thead{background:#eef3f6}.lesson-rollcall tbody tr:nth-child(even){background:#f0f2f4}.rollcall-choice{padding:7px 9px;border:1px solid #c6d1d9;background:#fff;color:#536879;border-radius:3px;cursor:pointer}.rollcall-choice.selected{background:#5b9fc2;color:#fff;border-color:#5b9fc2}.late-input{width:65px!important}.lesson-register-main label{display:block;font-weight:650;margin:12px 0 5px}.lesson-register-main input,.lesson-register-main select,.lesson-register-main textarea{max-width:100%;padding:9px;border:1px solid #cbd6df;border-radius:3px}.lesson-register-main>section>button{margin-top:14px;padding:10px 16px}.lesson-history-item{padding:10px;border-bottom:1px solid #e1e6eb}.lesson-history-item p{margin:5px 0}.lesson-register-main h3{margin-top:0;color:#315f72}@media(max-width:650px){.lesson-register-layout{grid-template-columns:1fr;max-height:calc(92vh - 60px)}.lesson-register-nav{flex-direction:row;overflow-x:auto;padding:0}.lesson-register-nav button{white-space:nowrap;padding:12px 10px}.lesson-register-main{padding:12px}.lesson-rollcall{min-width:730px}.lesson-register-main #lessonTab-rollcall{overflow-x:auto}.lesson-topic{align-items:flex-start;flex-direction:column}.lesson-topic input{width:100%}}
 .lesson-modal{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px}.lesson-modal.hidden{display:none}.lesson-modal-backdrop{position:absolute;inset:0;background:rgba(15,35,55,.55)}.lesson-modal-window{position:relative;width:min(680px,100%);max-height:88vh;overflow:auto;background:#fff;border-radius:16px;padding:20px;box-shadow:0 18px 60px rgba(0,0,0,.25)}.lesson-modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:1px solid #e3eaf1;padding-bottom:12px;margin-bottom:16px}.lesson-modal-head h2{margin:0}.lesson-modal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.lesson-action{display:flex;flex-direction:column;gap:7px;text-align:left;padding:17px;background:#f1f6fb;border:1px solid #d5e3ef;border-radius:12px;color:#174f7b;cursor:pointer}.lesson-action span{font-size:13px;color:#61778a}.lesson-modal-window label{display:block;margin:12px 0 5px;font-weight:650}.lesson-modal-window input,.lesson-modal-window select,.lesson-modal-window textarea{width:100%;margin-bottom:8px}.lesson-modal-window>div>button{margin:8px 8px 0 0}@media(max-width:520px){.lesson-modal{padding:8px}.lesson-modal-window{padding:15px;max-height:92vh}.lesson-modal-grid{grid-template-columns:1fr}.lesson-modal-head{flex-direction:column}}
 .teacher-week-wrap{width:100%;margin:12px 0;overflow:hidden;border:1px solid #d5e0eb;border-radius:10px;background:#fff}.teacher-week-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.teacher-week-table{width:100%;min-width:760px;border-collapse:separate;border-spacing:0;table-layout:fixed}.teacher-week-table th,.teacher-week-table td{border-right:1px solid #dce4ec;border-bottom:1px solid #dce4ec;padding:7px;vertical-align:top}.teacher-week-table thead th{background:#4f9bc5;color:#fff;text-align:center;font-weight:700}.teacher-week-table thead th:first-child,.teacher-week-table tbody th{background:#edf3f8;color:#315b7b;width:82px;text-align:center}.teacher-week-table tbody td{height:78px;background:#fff}.teacher-lesson-card{display:flex;flex-direction:column;gap:3px;min-height:60px;padding:8px;background:#d9ebf7;border:1px solid #9fc5dc;border-bottom:4px solid #5b9fc2;border-radius:4px;color:#183a52;font-size:12px;line-height:1.3;margin:2px 0}.teacher-lesson-card span{font-size:11px;color:#48647a}.teacher-empty{color:#c3ccd5;font-size:12px}
 .timetable-week{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:13px;margin:14px 0}
@@ -697,59 +699,57 @@ document.getElementById("parentAbsenceDate").value=new Date().toISOString().slic
 let activeTeacherLesson=null;
 function openTeacherLesson(className,day,lesson,subject,room){
  activeTeacherLesson={className,day,lesson,subject,room};
- document.getElementById("teacherLessonTitle").textContent=subject;
- document.getElementById("teacherLessonMeta").textContent=className+" · "+day+" · "+lesson+". óra · "+room;
- document.getElementById("teacherLessonHome").classList.remove("hidden");
- document.getElementById("teacherLessonTool").classList.add("hidden");
+ document.getElementById("teacherLessonTitle").textContent="Tanóra naplózása · "+subject;
+ document.getElementById("teacherLessonMeta").textContent=className+" · "+day+" · "+lesson+". óra";
+ const names=demoStudents[className]||[];
+ ["lessonGradeStudent","lessonNoteStudent"].forEach(id=>{const el=document.getElementById(id);el.innerHTML=names.map(n=>"<option>"+escapeText(n)+"</option>").join("");});
+ const topic=document.getElementById("lessonTopic");if(topic)topic.value="";
+ document.getElementById("lessonDetailsContent").innerHTML="<p><b>Osztály:</b> "+escapeText(className)+"</p><p><b>Tantárgy:</b> "+escapeText(subject)+"</p><p><b>Nap:</b> "+escapeText(day)+"</p><p><b>Óra:</b> "+escapeText(lesson)+".</p><p><b>Terem:</b> "+escapeText(room)+"</p><p><b>Pedagógus:</b> "+escapeText(window.currentDemoUser||"")+"</p>";
+ renderLessonRegisterHistory();
+ showLessonTab("rollcall",document.querySelector(".lesson-register-nav button"));
  document.getElementById("teacherLessonModal").classList.remove("hidden");
+ renderLessonRollcall();
 }
 function closeTeacherLesson(){document.getElementById("teacherLessonModal")?.classList.add("hidden");activeTeacherLesson=null;}
-function showTeacherLessonTool(kind){
+function showLessonTab(tab,btn){
+ ["rollcall","grades","notes","homework","details"].forEach(k=>document.getElementById("lessonTab-"+k).classList.toggle("hidden",k!==tab));
+ document.querySelectorAll(".lesson-register-nav button").forEach(b=>b.classList.remove("active"));
+ if(btn)btn.classList.add("active");else{const b=[...document.querySelectorAll(".lesson-register-nav button")].find(x=>x.getAttribute("onclick").includes("'"+tab+"'"));if(b)b.classList.add("active");}
+ if(tab==="rollcall")renderLessonRollcall();
+ if(tab==="notes"||tab==="homework")renderLessonRegisterHistory();
+}
+function lessonKey(){const x=activeTeacherLesson;return [x.className,x.day,x.lesson,x.subject].join("|");}
+function renderLessonRollcall(){
  if(!activeTeacherLesson)return;
- const x=activeTeacherLesson,home=document.getElementById("teacherLessonHome"),tool=document.getElementById("teacherLessonTool");
- home.classList.add("hidden");tool.classList.remove("hidden");
- const back="<button type='button' class='secondary' onclick=\"document.getElementById('teacherLessonTool').classList.add('hidden');document.getElementById('teacherLessonHome').classList.remove('hidden')\">← Vissza</button>";
- const students=demoStudents[x.className]||[];
- const studentSelect="<label>Tanuló</label><select id='lessonStudent'><option value=''>Válassz tanulót</option>"+students.map(n=>"<option>"+escapeText(n)+"</option>").join("")+"</select>";
- if(kind==="homework"){
-  tool.innerHTML="<h3>Házi feladat</h3><label>Határidő</label><input id='lessonHwDue' type='date'><label>Feladat leírása</label><textarea id='lessonHwText' rows='4' placeholder='Írd ide a házi feladatot'></textarea><button type='button' onclick='saveLessonHomework()'>Házi feladat mentése</button>"+back;
- }else if(kind==="equipment"){
-  tool.innerHTML="<h3>Felszerelés hiánya</h3>"+studentSelect+"<label>Hiányzó felszerelés</label><input id='lessonEquipmentText' placeholder='Pl. füzet, tankönyv, tornaruha'><button type='button' onclick='saveLessonNote("Felszerelés hiánya","lessonEquipmentText")'>Rögzítés</button>"+back;
- }else if(kind==="note"){
-  tool.innerHTML="<h3>Órai feljegyzés</h3>"+studentSelect+"<label>Feljegyzés típusa</label><select id='lessonNoteType'><option>Órai munka</option><option>Dicséret</option><option>Figyelmeztetés</option><option>Fegyelmezés</option><option>Szorgalom</option><option>Magatartási</option><option>Általános</option></select><label>Feljegyzés</label><textarea id='lessonNoteText' rows='4' placeholder='Feljegyzés szövege'></textarea><button type='button' onclick='saveLessonNote(document.getElementById("lessonNoteType").value,"lessonNoteText")'>Feljegyzés mentése</button>"+back;
- }else{
-  const hw=getHomework().filter(h=>h.className===x.className&&h.subject===x.subject);
-  const notes=getNotes().filter(n=>n.className===x.className);
-  tool.innerHTML="<h3>Órához tartozó bejegyzések</h3><h4>Házi feladatok</h4>"+(hw.length?hw.map(h=>"<div class='card'><b>Határidő: "+escapeText(h.due)+"</b><p>"+escapeText(h.note)+"</p></div>").join(""):"<p class='small'>Nincs házi feladat.</p>")+"<h4>Feljegyzések az osztályban</h4>"+(notes.length?notes.slice().reverse().map(n=>"<div class='card'><b>"+escapeText(n.student)+" · "+escapeText(n.type)+"</b><p>"+escapeText(n.note)+"</p></div>").join(""):"<p class='small'>Nincs feljegyzés.</p>")+back;
- }
+ const x=activeTeacherLesson,names=demoStudents[x.className]||[],all=JSON.parse(localStorage.getItem("kochIskolaLessonLog")||"{}"),saved=all[lessonKey()]||{};
+ document.getElementById("lessonRollcallRows").innerHTML="<table class='lesson-rollcall'><thead><tr><th>#</th><th>Tanuló neve</th><th>Jelenlét</th><th>Üres</th><th>Hiányzás</th><th>Késés (perc)</th></tr></thead><tbody>"+names.map((n,i)=>{const v=saved[n]||{status:"Jelenlét",late:""};return "<tr><td>"+(i+1)+"</td><td>"+escapeText(n)+"</td><td><button class='rollcall-choice "+(v.status==="Jelenlét"?"selected":"")+"' onclick='setLessonStatus("+i+",\"Jelenlét\")'>Jelenlét</button></td><td><button class='rollcall-choice "+(v.status==="Üres"?"selected":"")+"' onclick='setLessonStatus("+i+",\"Üres\")'>Üres</button></td><td><button class='rollcall-choice "+(v.status==="Hiányzás"?"selected":"")+"' onclick='setLessonStatus("+i+",\"Hiányzás\")'>Hiányzás</button></td><td><input class='late-input' type='number' min='0' max='240' value='"+escapeText(v.late||"")+"' onchange='setLessonLate("+i+",this.value)'></td></tr>";}).join("")+"</tbody></table>";
 }
-function saveLessonHomework(){
- const due=document.getElementById("lessonHwDue").value,note=document.getElementById("lessonHwText").value.trim(),x=activeTeacherLesson;
- if(!due||!note){alert("Add meg a határidőt és a feladatot!");return;}
- const items=getHomework();items.push({id:Date.now(),className:x.className,subject:x.subject,due,note,author:window.currentDemoUser||"Pedagógus",createdAt:new Date().toISOString(),lessonDay:x.day,lesson:x.lesson});
- localStorage.setItem("kochIskolaHomework",JSON.stringify(items));renderHomework();alert("A házi feladat elmentve.");showTeacherLessonTool("overview");
-}
-function saveLessonNote(type,inputId){
- const student=document.getElementById("lessonStudent").value,note=document.getElementById(inputId).value.trim(),x=activeTeacherLesson;
- if(!student||!note){alert("Válassz tanulót és írd be a bejegyzést!");return;}
- const items=getNotes();items.push({id:Date.now(),className:x.className,student,type,note,author:window.currentDemoUser||"Tanár",createdAt:new Date().toISOString(),subject:x.subject,lessonDay:x.day,lesson:x.lesson});saveNotes(items);renderNotes();alert("A feljegyzés elmentve.");showTeacherLessonTool("overview");
-}
-
+function setLessonStatus(index,status){const names=demoStudents[activeTeacherLesson.className]||[],all=JSON.parse(localStorage.getItem("kochIskolaLessonLog")||"{}"),key=lessonKey();all[key]=all[key]||{};all[key][names[index]]=all[key][names[index]]||{};all[key][names[index]].status=status;localStorage.setItem("kochIskolaLessonLog",JSON.stringify(all));renderLessonRollcall();}
+function setLessonLate(index,late){const names=demoStudents[activeTeacherLesson.className]||[],all=JSON.parse(localStorage.getItem("kochIskolaLessonLog")||"{}"),key=lessonKey();all[key]=all[key]||{};all[key][names[index]]=all[key][names[index]]||{status:"Jelenlét"};all[key][names[index]].late=late;localStorage.setItem("kochIskolaLessonLog",JSON.stringify(all));}
+function saveLessonRollcall(){if(!activeTeacherLesson)return;const topic=document.getElementById("lessonTopic").value.trim();const all=JSON.parse(localStorage.getItem("kochIskolaLessonTopics")||"{}");all[lessonKey()]=topic;localStorage.setItem("kochIskolaLessonTopics",JSON.stringify(all));alert("A tanóra naplózása elmentve.");}
+function saveLessonGrade(){const x=activeTeacherLesson,student=document.getElementById("lessonGradeStudent").value,grade=document.getElementById("lessonGradeValue").value,comment=document.getElementById("lessonGradeComment").value.trim();if(!student){alert("Válassz tanulót!");return;}const items=getDemoGrades();items.push({id:Date.now(),className:x.className,student,subject:x.subject,grade:Number(grade),comment,author:window.currentDemoUser||"Tanár",createdAt:new Date().toISOString()});localStorage.setItem("kochIskolaDemoGrades",JSON.stringify(items));renderDemoGrades();document.getElementById("lessonGradeComment").value="";alert("Az értékelés elmentve.");}
+function saveLessonRegisterNote(){const x=activeTeacherLesson,student=document.getElementById("lessonNoteStudent").value,type=document.getElementById("lessonNoteType").value,note=document.getElementById("lessonNoteText").value.trim();if(!student||!note){alert("Válassz tanulót és írd be a feljegyzést!");return;}const items=getNotes();items.push({id:Date.now(),className:x.className,student,type,note,author:window.currentDemoUser||"Tanár",createdAt:new Date().toISOString(),subject:x.subject,lessonDay:x.day,lesson:x.lesson});saveNotes(items);renderNotes();document.getElementById("lessonNoteText").value="";renderLessonRegisterHistory();alert("A feljegyzés elmentve.");}
+function saveLessonHomework(){const due=document.getElementById("lessonHwDue").value,note=document.getElementById("lessonHwText").value.trim(),x=activeTeacherLesson;if(!due||!note){alert("Add meg a határidőt és a feladatot!");return;}const items=getHomework();items.push({id:Date.now(),className:x.className,subject:x.subject,due,note,author:window.currentDemoUser||"Tanár",createdAt:new Date().toISOString(),lessonDay:x.day,lesson:x.lesson});localStorage.setItem("kochIskolaHomework",JSON.stringify(items));renderHomework();document.getElementById("lessonHwText").value="";renderLessonRegisterHistory();alert("A házi feladat elmentve.");}
+function renderLessonRegisterHistory(){if(!activeTeacherLesson)return;const x=activeTeacherLesson,hw=getHomework().filter(h=>h.className===x.className&&h.subject===x.subject),notes=getNotes().filter(n=>n.className===x.className&&(!n.subject||n.subject===x.subject));const hb=document.getElementById("lessonHomeworkHistory"),nb=document.getElementById("lessonNotesHistory");if(hb)hb.innerHTML=hw.length?"<h4>Korábbi házi feladatok</h4>"+hw.map(h=>"<div class='lesson-history-item'><b>"+escapeText(h.due)+"</b><p>"+escapeText(h.note)+"</p></div>").join(""):"<p class='small'>Még nincs házi feladat.</p>";if(nb)nb.innerHTML=notes.length?"<h4>Korábbi feljegyzések</h4>"+notes.slice().reverse().map(n=>"<div class='lesson-history-item'><b>"+escapeText(n.student)+" · "+escapeText(n.type)+"</b><p>"+escapeText(n.note)+"</p></div>").join(""):"<p class='small'>Még nincs feljegyzés.</p>";}
 </script>
 
 
 <div id="teacherLessonModal" class="lesson-modal hidden" role="dialog" aria-modal="true" aria-labelledby="teacherLessonTitle">
  <div class="lesson-modal-backdrop" onclick="closeTeacherLesson()"></div>
- <div class="lesson-modal-window">
-  <div class="lesson-modal-head"><div><h2 id="teacherLessonTitle">Tanóra</h2><p id="teacherLessonMeta" class="small"></p></div><button type="button" class="logout" onclick="closeTeacherLesson()">Bezárás ✕</button></div>
-  <div id="teacherLessonHome" class="lesson-modal-grid">
-   <button type="button" class="lesson-action" onclick="showTeacherLessonTool('homework')"><b>Házi feladat</b><span>Feladat és határidő megadása</span></button>
-   <button type="button" class="lesson-action" onclick="showTeacherLessonTool('equipment')"><b>Felszerelés hiánya</b><span>Tanuló és hiányzó felszerelés rögzítése</span></button>
-   <button type="button" class="lesson-action" onclick="showTeacherLessonTool('note')"><b>Órai feljegyzés</b><span>Dicséret, figyelmeztetés vagy egyéb bejegyzés</span></button>
-   <button type="button" class="lesson-action" onclick="showTeacherLessonTool('overview')"><b>Órához tartozó bejegyzések</b><span>Az adott osztály és tantárgy feladatai</span></button>
+ <div class="lesson-modal-window lesson-register-window">
+  <div class="lesson-register-top"><div><div class="lesson-register-title" id="teacherLessonTitle">Tanóra naplózása</div><div id="teacherLessonMeta" class="small"></div></div><button type="button" class="lesson-close" onclick="closeTeacherLesson()">✕</button></div>
+  <div class="lesson-register-layout">
+   <nav class="lesson-register-nav">
+    <button class="active" onclick="showLessonTab('rollcall',this)">Naplózás</button><button onclick="showLessonTab('grades',this)">Értékelések</button><button onclick="showLessonTab('notes',this)">Feljegyzések</button><button onclick="showLessonTab('homework',this)">Házi feladat</button><button onclick="showLessonTab('details',this)">Tanóra adatai</button>
+   </nav>
+   <main class="lesson-register-main">
+    <section id="lessonTab-rollcall"><div class="lesson-topic"><label>Téma</label><input id="lessonTopic" placeholder="Az óra témája"></div><div id="lessonRollcallRows"></div><button type="button" onclick="saveLessonRollcall()">Naplózás mentése</button></section>
+    <section id="lessonTab-grades" class="hidden"><h3>Értékelések</h3><label>Tanuló</label><select id="lessonGradeStudent"></select><label>Értékelés</label><select id="lessonGradeValue"><option value="5">Jeles (5)</option><option value="4">Jó (4)</option><option value="3">Közepes (3)</option><option value="2">Elégséges (2)</option><option value="1">Elégtelen (1)</option></select><label>Megjegyzés</label><textarea id="lessonGradeComment" rows="3"></textarea><button type="button" onclick="saveLessonGrade()">Értékelés mentése</button></section>
+    <section id="lessonTab-notes" class="hidden"><h3>Feljegyzés</h3><label>Tanuló</label><select id="lessonNoteStudent"></select><label>Típus</label><select id="lessonNoteType"><option>Órai munka</option><option>Dicséret</option><option>Figyelmeztetés</option><option>Fegyelmezés</option><option>Felszerelés hiánya</option><option>Szorgalom</option><option>Magatartási</option><option>Általános</option></select><label>Feljegyzés</label><textarea id="lessonNoteText" rows="4" placeholder="Írd ide a feljegyzést..."></textarea><button type="button" onclick="saveLessonRegisterNote()">Feljegyzés mentése</button><div id="lessonNotesHistory"></div></section>
+    <section id="lessonTab-homework" class="hidden"><h3>Házi feladat</h3><label>Határidő</label><input id="lessonHwDue" type="date"><label>Feladat leírása</label><textarea id="lessonHwText" rows="4" placeholder="Írd ide a házi feladatot..."></textarea><button type="button" onclick="saveLessonHomework()">Házi feladat mentése</button><div id="lessonHomeworkHistory"></div></section>
+    <section id="lessonTab-details" class="hidden"><h3>Tanóra adatai</h3><div id="lessonDetailsContent"></div></section>
+   </main>
   </div>
-  <div id="teacherLessonTool" class="hidden"></div>
  </div>
-</div>
-</body>
+</div></body>
 </html>
