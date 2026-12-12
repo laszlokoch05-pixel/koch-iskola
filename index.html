@@ -161,12 +161,12 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 <div class="card"><h3>Házi feladatok</h3><div id="parentHomeworkList"></div></div>
 </div>
 </div>
-<div class="panel"><h2>Jegyek</h2><div id="parentGradeList"></div></div>
+<div class="panel"><h2>Hiányzás igazolása</h2><p class="small">A szülő igazolási kérelmet küldhet a gondviselt tanuló hiányzásához. A kérelmet az iskolavezetés bírálja el.</p><label for="parentAbsenceDate">Hiányzás dátuma</label><input id="parentAbsenceDate" type="date"><label for="parentAbsenceLesson">Érintett óra</label><select id="parentAbsenceLesson"><option value="1">1. óra</option><option value="2">2. óra</option><option value="3">3. óra</option><option value="4">4. óra</option><option value="5">5. óra</option><option value="6">6. óra</option><option value="7">7. óra</option><option value="8">8. óra</option></select><label for="parentAbsenceReason">Igazolás megjegyzése</label><textarea id="parentAbsenceReason" rows="3" maxlength="300" placeholder="Írd ide az igazolás rövid indoklását." style="width:100%;padding:12px;border:1px solid #ccd5e2;border-radius:8px;font:16px Arial"></textarea><button type="button" onclick="submitAbsenceJustification()">Igazolási kérelem küldése</button><h3>Elküldött kérelmek</h3><div id="parentAbsenceRequests"></div></div><div class="panel"><h2>Jegyek</h2><div id="parentGradeList"></div></div>
 <div class="panel"><h2>Feljegyzések</h2><div id="parentNotes"></div></div>
 <div class="panel"><h2>Heti órarend – 1.B osztály</h2><div id="parentTimetable"></div></div>
 </div>
 
-<div id="principal" class="hidden"><div class="panel"><h2>Igazgatói bemutató</h2><p>Ez egy mintaoldal, nem kezel valódi iskolai adatokat.</p><div class="grid"><div class="card"><h3>Diákok</h3><p>160+ (minta)</p></div><div class="card"><h3>Pedagógusok</h3><p>12 (minta)</p></div><div class="card"><h3>Osztályok</h3><p>16 (minta)</p></div><div class="card"><h3>Intézmény</h3><p>Koch Iskola</p></div></div></div><div class="panel"><h2>Feljegyzések</h2><p class="small">Az igazgató és az igazgatóhelyettes is írhat feljegyzést, mivel ők is tanítanak.</p><h3>Új feljegyzés készítése</h3><label for="adminNoteClass">Osztály</label><select id="adminNoteClass" onchange="updateAdminNoteStudents()"><option value="">Válassz osztályt</option><option>1.A</option><option>1.B</option><option>2.A</option><option>2.B</option><option>3.A</option><option>3.B</option><option>4.A</option><option>4.B</option><option>5.A</option><option>5.B</option><option>6.A</option><option>6.B</option><option>7.A</option><option>7.B</option><option>8.A</option><option>8.B</option></select><label for="adminNoteStudent">Tanuló</label><select id="adminNoteStudent"><option value="">Előbb válassz osztályt</option></select><label for="adminNoteType">Feljegyzés típusa</label><select id="adminNoteType"><option>Számtanóra</option><option>Fegyelmezés</option><option>Dicséret</option><option>Figyelmeztetés</option><option>Órai munka</option><option>Házi feladat</option><option>Felszerelés hiánya</option><option>Szorgalom</option><option>Tanulmányi</option><option>Magatartási</option><option>Általános</option></select><label for="adminNoteText">Feljegyzés szövege</label><textarea id="adminNoteText" rows="4" maxlength="500" placeholder="Írd ide a feljegyzést..." style="width:100%;padding:12px;border:1px solid #ccd5e2;border-radius:8px;font:16px Arial"></textarea><button type="button" onclick="addAdminNote()">Feljegyzés mentése</button><hr><h3>Rögzített feljegyzések</h3><div id="adminNotes"></div></div><div class="panel"><h2>Jegytörlési kérelmek <span id="gradeRequestCount"></span></h2><p class="small">Az igazgató és az igazgatóhelyettes itt fogadhatja el vagy utasíthatja el a tanárok jegytörlési kérelmeit.</p><div id="gradeRequestList"></div></div><div class="panel"><h2>Házi feladatok áttekintése</h2><div id="adminHomeworkList"></div></div><div class="panel"><h2>Iskolai dolgozók</h2><div class="grid"><div class="card"><h3>Koch Szabó Dániel</h3><p>Igazgató</p></div><div class="card"><h3>Koch László</h3><p>Igazgatóhelyettes</p></div><div class="card"><h3>Koch Szabó Lili</h3><p>Matematikatanár</p></div><div class="card"><h3>Koch Szabó Bendegúz</h3><p>Iskolatitkár · Adminisztrátor</p></div>
+<div id="principal" class="hidden"><div class="panel"><h2>Igazgatói bemutató</h2><p>Ez egy mintaoldal, nem kezel valódi iskolai adatokat.</p><div class="grid"><div class="card"><h3>Diákok</h3><p>160+ (minta)</p></div><div class="card"><h3>Pedagógusok</h3><p>12 (minta)</p></div><div class="card"><h3>Osztályok</h3><p>16 (minta)</p></div><div class="card"><h3>Intézmény</h3><p>Koch Iskola</p></div></div></div><div class="panel"><h2>Feljegyzések</h2><p class="small">Az igazgató és az igazgatóhelyettes is írhat feljegyzést, mivel ők is tanítanak.</p><h3>Új feljegyzés készítése</h3><label for="adminNoteClass">Osztály</label><select id="adminNoteClass" onchange="updateAdminNoteStudents()"><option value="">Válassz osztályt</option><option>1.A</option><option>1.B</option><option>2.A</option><option>2.B</option><option>3.A</option><option>3.B</option><option>4.A</option><option>4.B</option><option>5.A</option><option>5.B</option><option>6.A</option><option>6.B</option><option>7.A</option><option>7.B</option><option>8.A</option><option>8.B</option></select><label for="adminNoteStudent">Tanuló</label><select id="adminNoteStudent"><option value="">Előbb válassz osztályt</option></select><label for="adminNoteType">Feljegyzés típusa</label><select id="adminNoteType"><option>Számtanóra</option><option>Fegyelmezés</option><option>Dicséret</option><option>Figyelmeztetés</option><option>Órai munka</option><option>Házi feladat</option><option>Felszerelés hiánya</option><option>Szorgalom</option><option>Tanulmányi</option><option>Magatartási</option><option>Általános</option></select><label for="adminNoteText">Feljegyzés szövege</label><textarea id="adminNoteText" rows="4" maxlength="500" placeholder="Írd ide a feljegyzést..." style="width:100%;padding:12px;border:1px solid #ccd5e2;border-radius:8px;font:16px Arial"></textarea><button type="button" onclick="addAdminNote()">Feljegyzés mentése</button><hr><h3>Rögzített feljegyzések</h3><div id="adminNotes"></div></div><div class="panel"><h2>Jegytörlési kérelmek <span id="gradeRequestCount"></span></h2><p class="small">Az igazgató és az igazgatóhelyettes itt fogadhatja el vagy utasíthatja el a tanárok jegytörlési kérelmeit.</p><div id="gradeRequestList"></div></div><div class="panel"><h2>Szülői hiányzásigazolási kérelmek</h2><div id="absenceJustificationRequests"></div></div><div class="panel"><h2>Házi feladatok áttekintése</h2><div id="adminHomeworkList"></div></div><div class="panel"><h2>Iskolai dolgozók</h2><div class="grid"><div class="card"><h3>Koch Szabó Dániel</h3><p>Igazgató</p></div><div class="card"><h3>Koch László</h3><p>Igazgatóhelyettes</p></div><div class="card"><h3>Koch Szabó Lili</h3><p>Matematikatanár</p></div><div class="card"><h3>Koch Szabó Bendegúz</h3><p>Iskolatitkár · Adminisztrátor</p></div>
 <div class="card"><h3>Farkas Andrea</h3><p>Magyar nyelv és irodalom</p></div>
 <div class="card"><h3>Németh Péter</h3><p>Történelem</p></div>
 <div class="card"><h3>Varga Eszter</h3><p>Angol nyelv</p></div>
@@ -314,6 +314,32 @@ function renderAttendance(){
  const parentAttendance=document.getElementById("parentAttendanceSummary");
  if(parentAttendance){const count=status=>mine.filter(x=>x.status===status).length;parentAttendance.innerHTML="<p>Igazolt: <b>"+count("Igazolt hiányzás")+"</b></p><p>Igazolatlan: <b>"+count("Igazolatlan hiányzás")+"</b></p><p>Késés: <b>"+count("Késés")+"</b></p>";}
 }
+function getAbsenceJustificationRequests(){try{return JSON.parse(localStorage.getItem("kochIskolaAbsenceRequests")||"[]");}catch(e){return [];}}
+function saveAbsenceJustificationRequests(items){localStorage.setItem("kochIskolaAbsenceRequests",JSON.stringify(items));}
+function submitAbsenceJustification(){
+ const date=document.getElementById("parentAbsenceDate").value,lesson=document.getElementById("parentAbsenceLesson").value,reason=document.getElementById("parentAbsenceReason").value.trim();
+ if(!date||!reason){alert("Add meg a hiányzás dátumát és az igazolás megjegyzését!");return;}
+ const student=window.currentDemoChild||"Koch Viktor",className=window.currentDemoClass||"1.B",requests=getAbsenceJustificationRequests();
+ if(requests.some(r=>r.student===student&&r.className===className&&r.date===date&&String(r.lesson)===String(lesson)&&r.status==="pending")){alert("Erre a hiányzásra már van függőben lévő kérelem.");return;}
+ requests.push({id:Date.now()+Math.floor(Math.random()*1000),student,className,date,lesson,reason,parent:window.currentDemoUser||"Szülő",status:"pending",createdAt:new Date().toISOString()});
+ saveAbsenceJustificationRequests(requests);document.getElementById("parentAbsenceReason").value="";renderAbsenceJustificationRequests();alert("Az igazolási kérelem elküldve az iskolavezetésnek.");
+}
+function decideAbsenceJustification(id,approved){
+ const requests=getAbsenceJustificationRequests(),request=requests.find(r=>r.id===id&&r.status==="pending");if(!request)return;
+ if(approved){
+  const attendance=getAttendance(),existing=attendance.find(x=>x.student===request.student&&x.className===request.className&&x.date===request.date&&String(x.lesson)===String(request.lesson));
+  if(existing){existing.status="Igazolt hiányzás";existing.reason=request.reason;existing.author=(existing.author||"Pedagógus")+" · Szülői igazolás elfogadva";}
+  else attendance.push({id:Date.now()+Math.floor(Math.random()*1000),className:request.className,student:request.student,date:request.date,lesson:request.lesson,status:"Igazolt hiányzás",reason:request.reason,author:"Szülői igazolás – "+request.parent});
+  localStorage.setItem("kochIskolaAttendance",JSON.stringify(attendance));request.status="approved";
+ }else request.status="rejected";
+ request.decidedBy=window.currentDemoUser||"Iskolavezetés";request.decidedAt=new Date().toISOString();saveAbsenceJustificationRequests(requests);renderAbsenceJustificationRequests();renderAttendance();
+}
+function renderAbsenceJustificationRequests(){
+ const requests=getAbsenceJustificationRequests(),admin=document.getElementById("absenceJustificationRequests"),parent=document.getElementById("parentAbsenceRequests");
+ const statusText=r=>r.status==="pending"?"Elbírálásra vár":r.status==="approved"?"Elfogadva":"Elutasítva";
+ if(admin)admin.innerHTML=requests.length?requests.slice().reverse().map(r=>"<div class='card'><b>"+escapeText(r.date)+" · "+escapeText(r.className)+" · "+escapeText(r.student)+"</b><p>"+escapeText(r.lesson)+". óra – "+escapeText(r.reason)+"</p><p class='small'>Kérelmező: "+escapeText(r.parent)+" · "+statusText(r)+"</p>"+(r.status==="pending"?"<button type='button' onclick='decideAbsenceJustification("+r.id+",true)'>Elfogadás – igazolt hiányzás</button><button type='button' class='logout' onclick='decideAbsenceJustification("+r.id+",false)'>Elutasítás</button>":"")+"</div>").join(""):"<p class='small'>Nincs igazolási kérelem.</p>";
+ if(parent){const mine=requests.filter(r=>r.student===(window.currentDemoChild||"Koch Viktor")&&r.className===(window.currentDemoClass||"1.B"));parent.innerHTML=mine.length?mine.slice().reverse().map(r=>"<div class='card'><b>"+escapeText(r.date)+" · "+escapeText(r.lesson)+". óra</b><p>"+escapeText(r.reason)+"</p><p class='small'>Állapot: "+statusText(r)+(r.decidedBy?" · Elbírálta: "+escapeText(r.decidedBy):"")+"</p></div>").join(""):"<p class='small'>Még nem küldtél igazolási kérelmet.</p>";}
+}
 function getHomework(){try{return JSON.parse(localStorage.getItem("kochIskolaHomework")||"[]");}catch(e){return [];}}
 function addHomework(){
  const className=document.getElementById("hwClass").value,subject=document.getElementById("hwSubject").value,due=document.getElementById("hwDue").value,note=document.getElementById("hwText").value.trim();
@@ -446,6 +472,7 @@ function startDemoRole(role,name,studentName,className,parentChild){
  renderAttendance();
  renderHomework();
  renderTimetableViews();
+ renderAbsenceJustificationRequests();
 }
 function login(){
  const profile=document.getElementById("loginProfile").value;
@@ -491,6 +518,7 @@ renderTimetableViews();
 renderHomework();
 document.getElementById("attendanceDate").value=new Date().toISOString().slice(0,10);
 document.getElementById("hwDue").min=new Date().toISOString().slice(0,10);
+document.getElementById("parentAbsenceDate").value=new Date().toISOString().slice(0,10);
 </script>
 
 </body>
