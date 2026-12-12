@@ -127,6 +127,7 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 <button class="portal-tile" type="button" onclick="openPortalSection('házi feladat')"><span class="tile-icon">▤</span><span class="tile-label">Házi feladat</span></button>
 <button class="portal-tile" type="button" onclick="openPortalSection('kérelmek')"><span class="tile-icon">@</span><span class="tile-label">e-Ügyintézés</span></button>
 <button class="portal-tile" type="button" onclick="openPortalSection('fókusz')"><span class="tile-icon">◔</span><span class="tile-label">Fókusz</span></button>
+<button id="homeroomTile" class="portal-tile hidden" type="button" onclick="openPortalSection('osztályfőnöki óra')"><span class="tile-icon">🏫</span><span class="tile-label">Osztályfőnöki óra</span></button>
 </nav>
 <button id="portalBackButton" class="hidden" type="button" onclick="showPortalTiles()">← Vissza a főmenühöz</button>
 
@@ -145,7 +146,7 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 </div>
 
 <div id="teacher" class="hidden">
-<div class="panel homeroom-panel"><h2>Osztályfőnöki feladatok</h2><p class="small">A saját osztályod tanulóinak hiányzását itt tudod igazoltként rögzíteni.</p><div id="teacherHomeroomControls"></div><div id="teacherHomeroomAttendanceList"></div></div>
+<div class="panel homeroom-panel"><h2>Osztályfőnöki óra és feladatok</h2><p class="small">A saját osztályod tanulóinak hiányzását itt tudod igazoltként rögzíteni.</p><div id="teacherHomeroomControls"></div><div id="teacherHomeroomAttendanceList"></div></div>
 <div class="panel" id="teacherTimetablePanel">
 <h2>Saját órarendem</h2>
 <p class="small">Itt kizárólag a belépett pedagógus órái jelennek meg, osztály és tantárgy szerint.</p>
@@ -750,6 +751,13 @@ function openPortalSection(keyword){
  const rawKey=String(keyword||"").toLocaleLowerCase("hu");
  const key=rawKey==="napló"?"elektronikus napló":rawKey==="kérelmek"?"e-ügyintézés":rawKey;
  const panels=getRolePanels(el);
+ if(key==="osztályfőnöki óra"){
+  panels.forEach(p=>p.classList.add("portal-section-hidden"));
+  const p=panels.find(p=>p.classList.contains("homeroom-panel"));
+  if(p){p.classList.remove("portal-section-hidden");document.getElementById("portalBackButton")?.classList.remove("hidden");document.querySelectorAll(".portal-tile").forEach(tile=>tile.setAttribute("aria-pressed",String(tile.id==="homeroomTile")));p.scrollIntoView({behavior:"smooth",block:"start"});}
+  else alert("Ehhez a szerepkörhöz nincs osztályfőnöki feladat.");
+  return;
+ }
  const heading=p=>[...p.querySelectorAll("h2,h3")].map(x=>x.textContent.toLocaleLowerCase("hu")).join(" ");
  const rules={
   "elektronikus napló":{
@@ -816,6 +824,7 @@ function startDemoRole(role,name,studentName,className,parentChild){
  renderTimetableViews();
  renderAbsenceJustificationRequests();
  renderHomeroomTools();
+ const homeroomTile=document.getElementById("homeroomTile");if(homeroomTile)homeroomTile.classList.toggle("hidden",getHomeroomClasses().length===0);
 }
 function login(){
  const profile=document.getElementById("loginProfile")?.value||"";
