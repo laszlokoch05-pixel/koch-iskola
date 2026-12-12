@@ -49,7 +49,10 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 <option value="admin">Koch Szabó Dániel | Igazgató</option>
 <option value="teacher">Koch Szabó Lili | Tanár</option>
 <option value="secretary">Koch Szabó Bendegúz | Iskolatitkár</option>
-<option value="student">Koch Viktor | Tanuló</option>
+<option value="student">Koch Viktor | Tanuló – 1.B</option>
+<option value="student_luca">Papp Luca | Tanuló – 1.B</option>
+<option value="student_noel">Takács Noel | Tanuló – 1.B</option>
+<option value="parent">Koch Szülő | Szülő – Koch Viktor gondviselője</option>
 </select>
 <button type="button" onclick="login()">Belépés</button>
 <p class="small">Bemutató mód: a szerepkör szabadon választható, ezért csak kitalált adatokkal használd.</p>
@@ -65,16 +68,15 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 <div id="student" class="hidden">
 <div class="panel">
 <h2>Diákfelület</h2>
+<p id="studentIdentity" class="small">Saját tanulói adatok – 1.B osztály</p>
 <div class="grid">
-<div class="card"><h3>Jegyek</h3><p>Matematika: 5</p><p>Magyar: 4</p><p>Történelem: 5</p><p>Angol: 4</p><div id="studentGradeList"><p class="small">A tanár által rögzített tesztjegyek itt jelennek meg.</p></div></div>
+<div class="card"><h3>Jegyek</h3><div id="studentGradeList"><p class="small">A tanár által rögzített tesztjegyek itt jelennek meg.</p></div></div>
 <div class="card"><h3>Hiányzások</h3><div id="studentAttendanceSummary"><p class="small">A rögzített hiányzások itt jelennek meg.</p></div></div>
 <div class="card"><h3>Házi feladat</h3><div id="studentHomeworkList"><p class="small">A tanárok által feladott házi feladatok itt jelennek meg.</p></div></div>
 </div>
 </div>
-<div class="panel"><h2>Hiányzások kezelése</h2><p class="small">Az összes osztály rögzített hiányzásai és késései.</p><div id="adminAttendanceList"></div></div><div class="panel"><h2>Feljegyzések</h2><div id="studentNotes"></div></div>
-<div class="panel">
-<h2>Heti órarend – 1.B osztály</h2><div id="studentTimetable"></div>
-</div>
+<div class="panel"><h2>Feljegyzések</h2><div id="studentNotes"></div></div>
+<div class="panel"><h2>Heti órarend – 1.B osztály</h2><div id="studentTimetable"></div></div>
 </div>
 
 <div id="teacher" class="hidden">
@@ -152,14 +154,16 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 <div id="parent" class="hidden">
 <div class="panel">
 <h2>Szülői felület</h2>
-<p>Diák: Teszt Elek</p>
+<p id="parentChildIdentity">Gondviselt tanuló: Koch Viktor · 1.B osztály</p>
 <div class="grid">
-<div class="card"><h3>Tanulmányi átlag</h3><p>4,50</p></div>
-<div class="card"><h3>Hiányzások</h3><p>2 igazolt óra</p></div>
-<div class="card"><h3>Üzenetek</h3><p>Nincs új üzenet.</p></div>
+<div class="card"><h3>Tanulmányi átlag</h3><div id="parentAverage">Még nincs elég jegy.</div></div>
+<div class="card"><h3>Hiányzások</h3><div id="parentAttendanceSummary"></div></div>
+<div class="card"><h3>Házi feladatok</h3><div id="parentHomeworkList"></div></div>
 </div>
+</div>
+<div class="panel"><h2>Jegyek</h2><div id="parentGradeList"></div></div>
 <div class="panel"><h2>Feljegyzések</h2><div id="parentNotes"></div></div>
-</div>
+<div class="panel"><h2>Heti órarend – 1.B osztály</h2><div id="parentTimetable"></div></div>
 </div>
 
 <div id="principal" class="hidden"><div class="panel"><h2>Igazgatói bemutató</h2><p>Ez egy mintaoldal, nem kezel valódi iskolai adatokat.</p><div class="grid"><div class="card"><h3>Diákok</h3><p>160+ (minta)</p></div><div class="card"><h3>Pedagógusok</h3><p>12 (minta)</p></div><div class="card"><h3>Osztályok</h3><p>16 (minta)</p></div><div class="card"><h3>Intézmény</h3><p>Koch Iskola</p></div></div></div><div class="panel"><h2>Feljegyzések</h2><p class="small">Az igazgató és az igazgatóhelyettes is írhat feljegyzést, mivel ők is tanítanak.</p><h3>Új feljegyzés készítése</h3><label for="adminNoteClass">Osztály</label><select id="adminNoteClass" onchange="updateAdminNoteStudents()"><option value="">Válassz osztályt</option><option>1.A</option><option>1.B</option><option>2.A</option><option>2.B</option><option>3.A</option><option>3.B</option><option>4.A</option><option>4.B</option><option>5.A</option><option>5.B</option><option>6.A</option><option>6.B</option><option>7.A</option><option>7.B</option><option>8.A</option><option>8.B</option></select><label for="adminNoteStudent">Tanuló</label><select id="adminNoteStudent"><option value="">Előbb válassz osztályt</option></select><label for="adminNoteType">Feljegyzés típusa</label><select id="adminNoteType"><option>Számtanóra</option><option>Fegyelmezés</option><option>Dicséret</option><option>Figyelmeztetés</option><option>Órai munka</option><option>Házi feladat</option><option>Felszerelés hiánya</option><option>Szorgalom</option><option>Tanulmányi</option><option>Magatartási</option><option>Általános</option></select><label for="adminNoteText">Feljegyzés szövege</label><textarea id="adminNoteText" rows="4" maxlength="500" placeholder="Írd ide a feljegyzést..." style="width:100%;padding:12px;border:1px solid #ccd5e2;border-radius:8px;font:16px Arial"></textarea><button type="button" onclick="addAdminNote()">Feljegyzés mentése</button><hr><h3>Rögzített feljegyzések</h3><div id="adminNotes"></div></div><div class="panel"><h2>Jegytörlési kérelmek <span id="gradeRequestCount"></span></h2><p class="small">Az igazgató és az igazgatóhelyettes itt fogadhatja el vagy utasíthatja el a tanárok jegytörlési kérelmeit.</p><div id="gradeRequestList"></div></div><div class="panel"><h2>Házi feladatok áttekintése</h2><div id="adminHomeworkList"></div></div><div class="panel"><h2>Iskolai dolgozók</h2><div class="grid"><div class="card"><h3>Koch Szabó Dániel</h3><p>Igazgató</p></div><div class="card"><h3>Koch László</h3><p>Igazgatóhelyettes</p></div><div class="card"><h3>Koch Szabó Lili</h3><p>Matematikatanár</p></div><div class="card"><h3>Koch Szabó Bendegúz</h3><p>Iskolatitkár · Adminisztrátor</p></div>
@@ -187,7 +191,7 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 <script>
 const demoStudents={
  "1.A":["Kiss Anna","Nagy Bence","Tóth Emma","Szabó Levente","Varga Lili","Kovács Máté","Horváth Dóra","Molnár Ádám","Farkas Zsófi","Balogh Milán"],
- "1.B":["Koch Viktorka","Papp Luca","Takács Noel","Simon Márk","Fekete Nóra","Lakatos Áron","Bíró Eszter","Juhász Dániel","Somogyi Réka","Veres Zoltán","Sipos Mira"],
+ "1.B":["Koch Viktorka","Koch Viktor","Papp Luca","Takács Noel","Simon Márk","Fekete Nóra","Lakatos Áron","Bíró Eszter","Juhász Dániel","Somogyi Réka","Veres Zoltán","Sipos Mira"],
  "2.A":["Barta Péter","Kerekes Bálint","Oláh Hanna","Kiss Dominik","Németh Zoé","Rácz Marcell","Fodor Lilla","Gál Mór","Antal Sára","Boros Ákos"],
  "2.B":["Lukács Gréta","Szalai Botond","Katona Jázmin","Fehér Kristóf","Major Flóra","Bálint Zétény","Király Nóra","Bognár Milán","Pál Zsombor","Vincze Lotti"],
  "3.A":["Kerekes Bálint","Oláh Hanna","Kiss Dóra","Nagy Patrik","Tóth Zsófia","Szűcs Ábel","László Mira","Kovács Noel","Farkas Luca"],
@@ -267,7 +271,7 @@ function renderTimetableViews(){
  }
  const manage=document.getElementById("timetableManageList");
  if(manage){const filtered=entries.map((x,i)=>({...x,index:i})).filter(x=>x.className===chosen).sort((a,b)=>days.indexOf(a.day)-days.indexOf(b.day)||Number(a.lesson)-Number(b.lesson));manage.innerHTML=filtered.length?filtered.map(x=>"<div class='card'><b>"+escapeText(x.day)+" – "+escapeText(x.lesson)+". óra</b><p>"+escapeText(x.subject)+" · "+escapeText(x.teacher)+"</p><button onclick='editTimetableEntry("+x.index+")'>Módosítás</button><button class='logout' onclick='deleteTimetableEntry("+x.index+")'>Törlés</button></div>").join(""):"<p class='small'>Ebben az osztályban még nincs rögzített óra.</p>";}
- const student=document.getElementById("studentTimetable");if(student){const rows=entries.filter(x=>x.className==="1.B").sort((a,b)=>days.indexOf(a.day)-days.indexOf(b.day)||Number(a.lesson)-Number(b.lesson));student.innerHTML=rows.length?"<table><tr><th>Nap</th><th>Óra</th><th>Tantárgy</th><th>Tanár</th></tr>"+rows.map(x=>"<tr><td>"+escapeText(x.day)+"</td><td>"+escapeText(x.lesson)+". óra</td><td>"+escapeText(x.subject)+"</td><td>"+escapeText(x.teacher)+"</td></tr>").join("")+"</table>":"<p class='small'>Az 1.B órarendje még nincs feltöltve.</p>";}
+ const student=document.getElementById("studentTimetable");if(student){const rows=entries.filter(x=>x.className===(window.currentDemoClass||"1.B")).sort((a,b)=>days.indexOf(a.day)-days.indexOf(b.day)||Number(a.lesson)-Number(b.lesson));student.innerHTML=rows.length?"<table><tr><th>Nap</th><th>Óra</th><th>Tantárgy</th><th>Tanár</th></tr>"+rows.map(x=>"<tr><td>"+escapeText(x.day)+"</td><td>"+escapeText(x.lesson)+". óra</td><td>"+escapeText(x.subject)+"</td><td>"+escapeText(x.teacher)+"</td></tr>").join("")+"</table>":"<p class='small'>Az 1.B órarendje még nincs feltöltve.</p>";}
 }
 function addTimetableEntry(){const className=document.getElementById("ttClass").value,day=document.getElementById("ttDay").value,lesson=document.getElementById("ttLesson").value,subject=document.getElementById("ttSubject").value,teacher=document.getElementById("ttTeacher").value;const entries=getTimetable();const existing=entries.findIndex(x=>x.className===className&&x.day===day&&x.lesson===lesson);const item={className,day,lesson,subject,teacher};if(existing>=0){if(!confirm("Ezen az időponton már van óra. Lecseréled?"))return;entries[existing]=item;}else entries.push(item);localStorage.setItem("kochIskolaTimetable",JSON.stringify(entries));renderTimetableViews();}
 function editTimetableEntry(i){const entries=getTimetable(),x=entries[i];if(!x)return;document.getElementById("ttClass").value=x.className;document.getElementById("ttDay").value=x.day;document.getElementById("ttLesson").value=x.lesson;document.getElementById("ttSubject").value=x.subject;document.getElementById("ttTeacher").value=x.teacher;entries.splice(i,1);localStorage.setItem("kochIskolaTimetable",JSON.stringify(entries));renderTimetableViews();}
@@ -298,12 +302,16 @@ function renderAttendance(){
  const card=x=>"<div class='card'><b>"+escapeText(x.date)+" · "+escapeText(x.className)+" · "+escapeText(x.student)+"</b><p>"+escapeText(x.lesson)+". óra – "+escapeText(x.status)+"</p>"+(x.reason?"<p>"+escapeText(x.reason)+"</p>":"")+"<p class='small'>Rögzítette: "+escapeText(x.author||"Pedagógus")+"</p><button class='logout' type='button' onclick='deleteAttendance("+x.id+")'>Törlés</button></div>";
  const teacher=document.getElementById("teacherAttendanceList");if(teacher)teacher.innerHTML=items.length?items.map(card).join(""):"<p class='small'>Még nincs rögzített hiányzás.</p>";
  const admin=document.getElementById("adminAttendanceList");if(admin)admin.innerHTML=items.length?items.map(card).join(""):"<p class='small'>Még nincs rögzített hiányzás.</p>";
+ const selectedStudent=window.currentDemoStudent||"Koch Viktor";
+ const selectedClass=window.currentDemoClass||"1.B";
+ const mine=items.filter(x=>x.student===selectedStudent&&x.className===selectedClass);
  const student=document.getElementById("studentAttendanceSummary");
  if(student){
-  const mine=items.filter(x=>x.student==="Koch Viktorka"||x.student==="Koch Viktor");
   const count=(status)=>mine.filter(x=>x.status===status).length;
   student.innerHTML="<p>Igazolt hiányzás: <b>"+count("Igazolt hiányzás")+" óra</b></p><p>Igazolatlan hiányzás: <b>"+count("Igazolatlan hiányzás")+" óra</b></p><p>Késés: <b>"+count("Késés")+" alkalom</b></p><p>Órai felmentés: <b>"+count("Órai felmentés")+" óra</b></p>"+(mine.length?mine.map(x=>"<p class='small'>"+escapeText(x.date)+" · "+escapeText(x.lesson)+". óra · "+escapeText(x.status)+(x.reason?" · "+escapeText(x.reason):"")+"</p>").join(""):"<p class='small'>Nincs rögzített hiányzás.</p>");
  }
+ const parentAttendance=document.getElementById("parentAttendanceSummary");
+ if(parentAttendance){const count=status=>mine.filter(x=>x.status===status).length;parentAttendance.innerHTML="<p>Igazolt: <b>"+count("Igazolt hiányzás")+"</b></p><p>Igazolatlan: <b>"+count("Igazolatlan hiányzás")+"</b></p><p>Késés: <b>"+count("Késés")+"</b></p>";}
 }
 function getHomework(){try{return JSON.parse(localStorage.getItem("kochIskolaHomework")||"[]");}catch(e){return [];}}
 function addHomework(){
@@ -322,7 +330,8 @@ function renderHomework(){
  const teacher=document.getElementById("teacherHomeworkList");if(teacher)teacher.innerHTML=items.length?items.map(card).join(""):"<p class='small'>Még nincs feladott házi feladat.</p>";
  const admin=document.getElementById("adminHomeworkList");if(admin)admin.innerHTML=items.length?items.map(card).join(""):"<p class='small'>Még nincs feladott házi feladat.</p>";
  const student=document.getElementById("studentHomeworkList");
- if(student){const mine=items.filter(x=>x.className==="1.B");student.innerHTML=mine.length?mine.map(x=>"<div class='card'><b>"+escapeText(x.subject)+"</b><p>"+escapeText(x.note)+"</p><p class='small'>Határidő: "+escapeText(x.due)+"</p></div>").join(""):"<p class='small'>Az 1.B osztálynak jelenleg nincs feladott házi feladata.</p>";}
+ if(student){const mine=items.filter(x=>x.className===(window.currentDemoClass||"1.B"));student.innerHTML=mine.length?mine.map(x=>"<div class='card'><b>"+escapeText(x.subject)+"</b><p>"+escapeText(x.note)+"</p><p class='small'>Határidő: "+escapeText(x.due)+"</p></div>").join(""):"<p class='small'>Az osztálynak jelenleg nincs feladott házi feladata.</p>";}
+ const parent=document.getElementById("parentHomeworkList");if(parent){const mine=items.filter(x=>x.className===(window.currentDemoClass||"1.B"));parent.innerHTML=mine.length?mine.map(x=>"<p><b>"+escapeText(x.subject)+"</b>: "+escapeText(x.note)+" <span class='small'>(Határidő: "+escapeText(x.due)+")</span></p>").join(""):"<p class='small'>Nincs feladott házi feladat.</p>";}
 }
 function getNotes(){try{return JSON.parse(localStorage.getItem("kochIskolaNotes")||"[]");}catch(e){return [];}}
 function saveNotes(items){localStorage.setItem("kochIskolaNotes",JSON.stringify(items));}
@@ -356,8 +365,10 @@ function renderNotes(){
  const notes=getNotes();
  const render=(list,admin)=>list.length?list.slice().reverse().map(n=>"<div class='card'><b>"+escapeText(n.className)+" · "+escapeText(n.student)+"</b><p><b>"+escapeText(n.type)+"</b> – "+escapeText(n.note)+"</p><p class='small'>Rögzítette: "+escapeText(n.author)+" · "+new Date(n.createdAt).toLocaleDateString("hu-HU")+"</p>"+(admin?"<button class='logout' type='button' onclick='deleteNote("+n.id+")'>Törlés</button>":"")+"</div>").join(""):"<p class='small'>Nincs feljegyzés.</p>";
  const adminBox=document.getElementById("adminNotes");if(adminBox)adminBox.innerHTML=render(notes,true);
- const studentBox=document.getElementById("studentNotes");if(studentBox)studentBox.innerHTML=render(notes.filter(n=>n.student==="Koch Viktorka"||n.student==="Koch Viktor"),false);
- const parentBox=document.getElementById("parentNotes");if(parentBox)parentBox.innerHTML=render(notes.filter(n=>n.student==="Koch Viktorka"||n.student==="Koch Viktor"),false);
+ const selectedStudent=window.currentDemoStudent||"Koch Viktor",selectedClass=window.currentDemoClass||"1.B";
+ const ownNotes=notes.filter(n=>n.student===selectedStudent&&n.className===selectedClass);
+ const studentBox=document.getElementById("studentNotes");if(studentBox)studentBox.innerHTML=render(ownNotes,false);
+ const parentBox=document.getElementById("parentNotes");if(parentBox)parentBox.innerHTML=render(ownNotes,false);
 }
 function getDemoGrades(){
  try{return JSON.parse(localStorage.getItem("kochIskolaDemoGrades")||"[]");}
@@ -404,14 +415,23 @@ function renderDemoGrades(){
  const teacherList=document.getElementById("gradeList");
  const studentList=document.getElementById("studentGradeList");
  if(teacherList) teacherList.innerHTML=grades.length?grades.map((g,i)=>"<div class='card'><p>"+escapeText(g.className||"")+(g.className?" · ":"")+escapeText(g.student)+" – "+escapeText(g.subject)+": "+g.grade+"</p><button type='button' class='logout' onclick='requestGradeDeletion("+i+")'>Törlés kérése</button></div>").join(""):"<p class='small'>Még nincs rögzített tesztjegy.</p>";
- if(studentList) studentList.innerHTML=grades.length?grades.map(g=>"<p>"+escapeText(g.student)+" – "+escapeText(g.subject)+": "+g.grade+"</p>").join(""):"<p class='small'>Még nincs rögzített tesztjegy.</p>";
+ const selectedStudent=window.currentDemoStudent||"Koch Viktor",selectedClass=window.currentDemoClass||"1.B";
+ const mine=grades.filter(g=>g.student===selectedStudent&&g.className===selectedClass);
+ if(studentList) studentList.innerHTML=mine.length?mine.map(g=>"<p>"+escapeText(g.subject)+": <b>"+g.grade+"</b></p>").join(""):"<p class='small'>Még nincs rögzített tesztjegy.</p>";
+ const parentList=document.getElementById("parentGradeList");if(parentList)parentList.innerHTML=mine.length?mine.map(g=>"<p>"+escapeText(g.subject)+": <b>"+g.grade+"</b></p>").join(""):"<p class='small'>Még nincs rögzített tesztjegy.</p>";
+ const average=document.getElementById("parentAverage");if(average){const avg=mine.length?mine.reduce((sum,g)=>sum+Number(g.grade),0)/mine.length:0;average.textContent=mine.length?avg.toFixed(2).replace(".",","):"Még nincs elég jegy.";}
  renderGradeRequests();
 }
 function escapeText(value){
  return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 }
-function startDemoRole(role,name){
+function startDemoRole(role,name,studentName,className,parentChild){
  window.currentDemoUser=name;
+ window.currentDemoStudent=studentName||"Koch Viktor";
+ window.currentDemoClass=className||"1.B";
+ window.currentDemoChild=parentChild||"Koch Viktor";
+ const studentIdentity=document.getElementById("studentIdentity");if(studentIdentity)studentIdentity.textContent="Tanuló: "+window.currentDemoStudent+" · "+window.currentDemoClass+" osztály";
+ const parentIdentity=document.getElementById("parentChildIdentity");if(parentIdentity)parentIdentity.textContent="Gondviselt tanuló: "+window.currentDemoChild+" · "+window.currentDemoClass+" osztály";
  const ids={admin:"principal",deputy:"principal",secretary:"principal",teacher:"teacher",student:"student",parent:"parent"};
  const labels={admin:"Igazgató",deputy:"Igazgatóhelyettes",secretary:"Iskolatitkár / adminisztrátor",teacher:"Tanár",student:"Diák",parent:"Szülő"};
  document.getElementById("login").classList.add("hidden");
@@ -434,13 +454,17 @@ function login(){
   admin:{name:"Koch Szabó Dániel",role:"admin"},
   teacher:{name:"Koch Szabó Lili",role:"teacher"},
   secretary:{name:"Koch Szabó Bendegúz",role:"secretary"},
-  student:{name:"Koch Viktor",role:"student"}
+  student:{name:"Koch Viktor",role:"student",studentName:"Koch Viktor",className:"1.B"},
+  student_luca:{name:"Papp Luca",role:"student",studentName:"Papp Luca",className:"1.B"},
+  student_noel:{name:"Takács Noel",role:"student",studentName:"Takács Noel",className:"1.B"},
+  parent:{name:"Koch Szülő",role:"parent",studentName:"Koch Viktor",className:"1.B",parentChild:"Koch Viktor"}
  };
  errorBox.textContent="";
  if(!profiles[profile]){errorBox.textContent="Kérlek, válassz egy felhasználót!";return;}
- startDemoRole(profiles[profile].role,profiles[profile].name);
+ startDemoRole(profiles[profile].role,profiles[profile].name,profiles[profile].studentName,profiles[profile].className,profiles[profile].parentChild);
 }
 function demoLogout(){
+ window.currentDemoUser=null;window.currentDemoStudent=null;window.currentDemoClass=null;window.currentDemoChild=null;
  document.getElementById("dashboard").classList.add("hidden");
  document.getElementById("login").classList.remove("hidden");
  ["student","teacher","parent","principal"].forEach(id=>document.getElementById(id)?.classList.add("hidden"));
