@@ -112,13 +112,6 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 </main>
 
 <script>
-const SUPABASE_URL="https://ndunpbcpaeqdobqtkysr.supabase.co";
-const SUPABASE_KEY="sb_publishable_iiO3dkGNqguxhAN997_n6A_a-SVHZaF";
-const supabaseClient=window.supabase?.createClient
-  ? window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)
-  : null;
-
-
 function startDemoRole(role,name){
  const ids={admin:"principal",teacher:"teacher",student:"student",parent:"parent"};
  const labels={admin:"Igazgató",teacher:"Tanár",student:"Diák",parent:"Szülő"};
@@ -156,8 +149,7 @@ document.getElementById("studentName").value="";
 document.getElementById("subject").value="";
 }
 
-document.getElementById("openRegisterButton")?.addEventListener("click", showRegister);
-</script>>
+</script>
 
 </body>
 </html>
