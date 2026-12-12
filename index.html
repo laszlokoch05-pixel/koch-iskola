@@ -260,13 +260,21 @@ function decideGradeRequest(id,approved){
  const requests=getGradeRequests(),request=requests.find(r=>r.id===id&&r.status==="pending");if(!request)return;
  if(approved){
   const grades=getDemoGrades(),index=grades.findIndex(g=>g.id===request.gradeId);
-  if(index>=0){grades.splice(index,1);localStorage.setItem("kochIskolaDemoGrades",JSON.stringify(grades));}
-  else {alert("A jegy már nem található. A kérelmet elutasítottként jelöltem.");approved=false;}
+  if(index>=0){
+   grades.splice(index,1);
+   localStorage.setItem("kochIskolaDemoGrades",JSON.stringify(grades));
+  } else {
+   alert("A jegy már nem található.");
+  }
+  // Az elfogadott törlési kérelem is eltűnik a listából.
+  saveGradeRequests(requests.filter(r=>r.id!==id));
+ } else {
+  request.status="rejected";
+  request.decidedBy=window.currentDemoUser||"Iskolavezetés";
+  request.decidedAt=new Date().toISOString();
+  saveGradeRequests(requests);
  }
- request.status=approved?"approved":"rejected";
- request.decidedBy=window.currentDemoUser||"Iskolavezetés";
- request.decidedAt=new Date().toISOString();
- saveGradeRequests(requests);renderDemoGrades();renderGradeRequests();
+ renderDemoGrades();renderGradeRequests();
 }
 function renderDemoGrades(){
  const grades=getDemoGrades();
