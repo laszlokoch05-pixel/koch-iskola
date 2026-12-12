@@ -72,6 +72,26 @@ hr{border:0;border-top:1px solid #e7edf4;margin:22px 0}
 .teacher-quick-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}.teacher-stat{background:#f1f6fa;border:1px solid #dce7ef;border-radius:9px;padding:12px 14px;display:flex;flex-direction:column}.teacher-stat b{font-size:23px;color:#245b7d}.teacher-stat span{font-size:12px;color:#607588}.teacher-status-legend{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0 12px;color:#63788a;font-size:12px}.teacher-status-legend span{display:inline-flex;align-items:center;gap:6px}.status-dot{width:9px;height:9px;border-radius:50%;display:inline-block}.status-dot.pending{background:#d66b6b}.status-dot.logged{background:#50a978}.teacher-lesson-card.is-pending{background:#fbe8e8;border-color:#efc5c5;border-bottom-color:#cf6666}.teacher-lesson-card.is-pending small{color:#9e4444}.teacher-lesson-card.is-logged{background:#e2f3e8;border-color:#b9dfc5;border-bottom-color:#55a575}.teacher-lesson-card.is-logged small{color:#287348}@media(max-width:600px){.teacher-quick-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.teacher-stat{padding:9px 7px}.teacher-stat b{font-size:19px}.teacher-stat span{font-size:11px}}
 .portal-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:22px;margin:22px 0 28px}.portal-tile{padding:0!important;border:0;border-radius:0!important;overflow:hidden;background:#2ea6c7!important;box-shadow:6px 7px 5px #0003!important;min-height:132px;display:flex;flex-direction:column;justify-content:space-between;color:white!important}.portal-tile:nth-child(3n+2){background:#87008d!important}.portal-tile:nth-child(3n){background:#ed967c!important}.portal-tile .tile-icon{font-size:35px;font-weight:800;padding:25px 10px 12px;text-align:center}.portal-tile .tile-label{background:#f4f4f4;color:#59636b;text-align:center;padding:8px 5px;font-size:13px;font-weight:600}.portal-tile:hover{filter:brightness(1.07);transform:translateY(-2px)}.principal-own-timetable{margin-bottom:18px}.principal-own-timetable .teacher-week-table{min-width:700px}@media(max-width:600px){.portal-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.portal-tile{min-height:112px}.portal-tile .tile-icon{padding:18px 6px 8px;font-size:29px}}
 .portal-section-hidden{display:none!important}.portal-tile-view{display:block}.portal-back{display:block;margin:10px 0 18px;padding:12px 18px;border:0;border-radius:8px;background:#315d91;color:white;font-weight:700;font-size:15px}.portal-tiles.portal-tiles-active{display:grid}.portal-tile[aria-pressed="true"]{outline:4px solid #f0b34b;outline-offset:3px}
+
+/* KOCH ISKOLA 2.0 – új főoldal és admin központ */
+.dashboard-welcome{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:24px 26px!important;background:linear-gradient(120deg,#102a56,#1767b2)!important;color:#fff;border:0!important;border-radius:18px!important;box-shadow:0 12px 30px #102a5622!important}
+.dashboard-welcome h2{color:#fff!important;font-size:clamp(22px,4vw,30px)!important;margin:0 0 5px!important;border:0!important;padding:0!important}
+.dashboard-welcome p{color:#dcecff;margin:0}.welcome-mark{font-size:42px;line-height:1;opacity:.95}
+.dashboard-section-title{margin:24px 0 8px;color:#102a56;font-size:18px;font-weight:800}
+.portal-tiles{gap:15px!important;margin:15px 0 24px!important}
+.portal-tile{min-height:120px!important;border-radius:14px!important;box-shadow:0 5px 14px #18375b18!important;transition:transform .18s ease,box-shadow .18s ease}
+.portal-tile .tile-icon{padding:21px 10px 10px!important}.portal-tile .tile-label{background:#fff!important;color:#29435f!important;font-size:13px!important}
+.portal-tile:hover{transform:translateY(-3px);box-shadow:0 9px 20px #18375b24!important}
+.portal-tile.admin-tile{background:linear-gradient(140deg,#172f59,#3169a5)!important}
+.admin-overview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:16px 0}
+.admin-metric{background:#f2f6fc;border:1px solid #dfe8f3;border-radius:12px;padding:15px}
+.admin-metric strong{display:block;color:#164f89;font-size:26px;line-height:1.2}.admin-metric span{font-size:12px;color:#66788f}
+.admin-shortcuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:14px}
+.admin-shortcuts button{min-height:48px;text-align:left;background:#edf4fc;color:#174f85;border:1px solid #d6e5f5;box-shadow:none}
+.admin-shortcuts button:hover{background:#dceafa}
+.admin-safety-note{padding:12px 14px;background:#fff7e4;border:1px solid #f0dfb2;border-radius:10px;color:#755600;font-size:13px;margin-top:14px}
+@media(max-width:600px){.dashboard-welcome{padding:19px!important}.welcome-mark{font-size:32px}.portal-tiles{gap:11px!important}.portal-tile{min-height:108px!important}}
+
 </style>
 
 </head>
@@ -119,11 +139,10 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokat használj! A kö
 <p id="loginError" class="small" role="status" aria-live="polite"></p>
 </section>
 <section id="dashboard" class="hidden">
-<div class="panel">
-<h2 id="welcome">Üdvözlünk!</h2>
-<p id="roleName"></p>
-<button class="logout" onclick="demoLogout()">Kilépés</button>
+<div class="panel dashboard-welcome">
+<div><h2 id="welcome">Üdvözlünk!</h2><p id="roleName"></p><button class="logout" onclick="demoLogout()">Kilépés</button></div><div class="welcome-mark" aria-hidden="true">✦</div>
 </div>
+<div class="dashboard-section-title">Gyors elérés</div>
 <nav class="portal-tiles" aria-label="Főmenü">
 <button class="portal-tile" type="button" onclick="openPortalSection('napló')"><span class="tile-icon">▣</span><span class="tile-label">Elektronikus napló</span></button>
 <button class="portal-tile" type="button" onclick="openPortalSection('órarend')"><span class="tile-icon">▦</span><span class="tile-label">Órarend</span></button>
@@ -133,6 +152,7 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokat használj! A kö
 <button class="portal-tile" type="button" onclick="openPortalSection('fókusz')"><span class="tile-icon">◔</span><span class="tile-label">Fókusz</span></button>
 <button id="homeroomTile" class="portal-tile hidden" type="button" onclick="openPortalSection('osztályfőnöki óra')"><span class="tile-icon">🏫</span><span class="tile-label">Osztályfőnöki óra</span></button>
 <button id="disciplineTile" class="portal-tile hidden" type="button" onclick="openPortalSection('fegyelmi beírások')"><span class="tile-icon">📋</span><span class="tile-label">Fegyelmi beírások</span></button>
+<button id="adminCenterTile" class="portal-tile admin-tile hidden" type="button" onclick="openPortalSection('adminisztráció')"><span class="tile-icon">⚙</span><span class="tile-label">Adminisztráció</span></button>
 </nav>
 <button id="portalBackButton" class="hidden" type="button" onclick="showPortalTiles()">← Vissza a főmenühöz</button>
 
@@ -246,6 +266,7 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokat használj! A kö
 </div>
 
 <div id="principal" class="hidden">
+<div class="panel admin-center-panel"><h2>Adminisztrációs központ</h2><p class="small">A Koch Iskola bemutató rendszerének gyors áttekintése és kezelési parancsikonjai.</p><div class="admin-overview-grid"><div class="admin-metric"><strong id="adminStudentCount">0</strong><span>Bemutató tanulói profil</span></div><div class="admin-metric"><strong id="adminGradeCount">0</strong><span>Rögzített jegy</span></div><div class="admin-metric"><strong id="adminAbsenceCount">0</strong><span>Hiányzási bejegyzés</span></div><div class="admin-metric"><strong id="adminHomeworkCount">0</strong><span>Házi feladat</span></div></div><h3>Gyors műveletek</h3><div class="admin-shortcuts"><button type="button" onclick="openPortalSection('órarend')">▦ Órarend kezelése</button><button type="button" onclick="openPortalSection('e-ügyintézés')">✉ Kérelmek áttekintése</button><button type="button" onclick="openPortalSection('feljegyzések')">✎ Feljegyzések kezelése</button><button type="button" onclick="openPortalSection('házi feladat')">▤ Házi feladatok</button><button type="button" onclick="showDisciplinePanel()">⚑ Fegyelmi beírások</button></div><div class="admin-safety-note"><b>Fontos:</b> Ez továbbra is bemutató mód. A szerepkörválasztás nem valódi belépésvédelem, ezért ide csak kitalált adatokat írj. Valódi tanulói adatokhoz külön hitelesítés és adatbázis-jogosultságok szükségesek.</div></div>
 <div class="panel homeroom-panel"><h2>Osztályfőnöki feladatok</h2><p class="small">A saját osztályod tanulóinak hiányzását itt tudod igazoltként rögzíteni.</p><div id="principalHomeroomControls"></div><div id="principalHomeroomAttendanceList"></div></div><div class="panel discipline-panel"><h2>Fegyelmi beírások</h2><p class="small">Az igazgató és az igazgatóhelyettes bármelyik osztály tanulójának rögzíthet osztályfőnöki vagy igazgatói beírást. Bemutatóadatokhoz.</p><div id="principalDisciplineControls"></div><div id="principalDisciplineList"></div></div>
 <div class="panel principal-own-timetable"><h2 id="principalTimetableHeading">Saját órarendem</h2><p class="small">Az igazgató és az igazgatóhelyettes saját tanórái. A színes órakártyákra kattintva megnyitható a tanóra naplózása.</p><div id="principalQuickStats" class="teacher-quick-stats"></div><div class="teacher-status-legend"><span><i class="status-dot pending"></i> Naplózásra vár</span><span><i class="status-dot logged"></i> Naplózva</span></div><div id="principalTimetable"></div></div><div class="panel"><h2>Igazgatói bemutató</h2><p>Ez egy mintaoldal, nem kezel valódi iskolai adatokat.</p><div class="grid"><div class="card"><h3>Diákok</h3><p>160+ (minta)</p></div><div class="card"><h3>Pedagógusok</h3><p>12 (minta)</p></div><div class="card"><h3>Osztályok</h3><p>16 (minta)</p></div><div class="card"><h3>Intézmény</h3><p>Koch Iskola</p></div></div></div><div class="panel"><h2>Feljegyzések</h2><p class="small">Az igazgató és az igazgatóhelyettes is írhat feljegyzést, mivel ők is tanítanak.</p><h3>Új feljegyzés készítése</h3><label for="adminNoteClass">Osztály</label><select id="adminNoteClass" onchange="updateAdminNoteStudents()"><option value="">Válassz osztályt</option><option>1.A</option><option>1.B</option><option>2.A</option><option>2.B</option><option>3.A</option><option>3.B</option><option>4.A</option><option>4.B</option><option>5.A</option><option>5.B</option><option>6.A</option><option>6.B</option><option>7.A</option><option>7.B</option><option>8.A</option><option>8.B</option></select><label for="adminNoteStudent">Tanuló</label><select id="adminNoteStudent"><option value="">Előbb válassz osztályt</option></select><label for="adminNoteType">Feljegyzés típusa</label><select id="adminNoteType"><option>Számtanóra</option><option>Fegyelmezés</option><option>Dicséret</option><option>Figyelmeztetés</option><option>Órai munka</option><option>Házi feladat</option><option>Felszerelés hiánya</option><option>Szorgalom</option><option>Tanulmányi</option><option>Magatartási</option><option>Általános</option></select><label for="adminNoteText">Feljegyzés szövege</label><textarea id="adminNoteText" rows="4" maxlength="500" placeholder="Írd ide a feljegyzést..." style="width:100%;padding:12px;border:1px solid #ccd5e2;border-radius:8px;font:16px Arial"></textarea><button type="button" onclick="addAdminNote()">Feljegyzés mentése</button><hr><h3>Rögzített feljegyzések</h3><div id="adminNotes"></div></div><div class="panel"><h2>Jegytörlési kérelmek <span id="gradeRequestCount"></span></h2><p class="small">Az igazgató és az igazgatóhelyettes itt fogadhatja el vagy utasíthatja el a tanárok jegytörlési kérelmeit.</p><div id="gradeRequestList"></div></div><div class="panel"><h2>Szülői hiányzásigazolási kérelmek</h2><div id="absenceJustificationRequests"></div></div><div class="panel"><h2>Házi feladatok áttekintése</h2><div id="adminHomeworkList"></div></div>
 <div class="panel"><h2>Egyszeri helyettesítés rögzítése</h2><p class="small">Egy adott napra és tanórára helyettesítő pedagógust rendelhetsz. Az eredeti heti órarend nem változik meg.</p>
@@ -838,6 +859,13 @@ function renderDemoGrades(){
 }
 function escapeText(value){
  return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+
+function refreshAdminOverview(){
+ const count=(key)=>{try{const v=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(v)?v.length:0;}catch(e){return 0;}};
+ const students=Object.values(demoStudents||{}).reduce((sum,list)=>sum+(Array.isArray(list)?list.length:0),0);
+ const values={adminStudentCount:students,adminGradeCount:count("kochIskolaDemoGrades"),adminAbsenceCount:count("kochIskolaAttendance"),adminHomeworkCount:count("kochIskolaHomework")};
+ Object.entries(values).forEach(([id,value])=>{const el=document.getElementById(id);if(el)el.textContent=String(value);});
 }
 function getActivePortal(){
  const roleIds=["student","teacher","parent","principal"];
