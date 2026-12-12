@@ -82,7 +82,13 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 <div class="panel">
 <h2>Tanári felület</h2>
 <h3>Új jegy rögzítése (csak teszt)</h3>
-<input id="studentName" placeholder="Diák tesztneve">
+<select id="classSelect" onchange="updateStudentOptions()">
+<option value="">Válassz osztályt</option>
+<option>5.A</option><option>5.B</option><option>6.A</option><option>6.B</option><option>7.A</option><option>7.B</option><option>8.A</option><option>8.B</option>
+</select>
+<select id="studentName" disabled>
+<option value="">Először válassz osztályt</option>
+</select>
 <select id="subject">
 <option value="">Válassz tantárgyat</option>
 <option>Magyar nyelv és irodalom</option>
@@ -130,6 +136,19 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 </main>
 
 <script>
+const demoStudents={
+ "5.A":["Kiss Anna","Nagy Bence","Tóth Emma"],"5.B":["Szabó Levente","Varga Lili","Kovács Máté"],
+ "6.A":["Horváth Dóra","Molnár Ádám","Farkas Zsófi"],"6.B":["Balogh Milán","Papp Luca","Takács Noel"],
+ "7.A":["Koch László","Kerekes Bálint","Oláh Hanna"],"7.B":["Simon Márk","Fekete Nóra","Lakatos Áron"],
+ "8.A":["Bíró Eszter","Juhász Dániel","Somogyi Réka"],"8.B":["Veres Zoltán","Sipos Mira","Barta Péter"]
+};
+function updateStudentOptions(){
+ const className=document.getElementById("classSelect").value;
+ const studentSelect=document.getElementById("studentName");
+ studentSelect.innerHTML='<option value="">Válassz diákot</option>';
+ (demoStudents[className]||[]).forEach(name=>{const option=document.createElement("option");option.value=name;option.textContent=name;studentSelect.appendChild(option);});
+ studentSelect.disabled=!className;
+}
 function getDemoGrades(){
  try{return JSON.parse(localStorage.getItem("kochIskolaDemoGrades")||"[]");}
  catch(e){return [];}
@@ -138,7 +157,7 @@ function renderDemoGrades(){
  const grades=getDemoGrades();
  const teacherList=document.getElementById("gradeList");
  const studentList=document.getElementById("studentGradeList");
- if(teacherList) teacherList.innerHTML=grades.length?grades.map(g=>"<p>"+escapeText(g.student)+" – "+escapeText(g.subject)+": "+g.grade+"</p>").join(""):"<p class='small'>Még nincs rögzített tesztjegy.</p>";
+ if(teacherList) teacherList.innerHTML=grades.length?grades.map(g=>"<p>"+escapeText(g.className||"")+(g.className?" · ":"")+escapeText(g.student)+" – "+escapeText(g.subject)+": "+g.grade+"</p>").join(""):"<p class='small'>Még nincs rögzített tesztjegy.</p>";
  if(studentList) studentList.innerHTML=grades.length?grades.map(g=>"<p>"+escapeText(g.student)+" – "+escapeText(g.subject)+": "+g.grade+"</p>").join(""):"<p class='small'>Még nincs rögzített tesztjegy.</p>";
 }
 function escapeText(value){
@@ -171,15 +190,17 @@ function demoLogout(){
  document.getElementById("loginName").value="";
 }
 function addGrade(){
+const className=document.getElementById("classSelect").value;
 const student=document.getElementById("studentName").value.trim();
 const subject=document.getElementById("subject").value.trim();
 const grade=document.getElementById("grade").value;
-if(!student||!subject){alert("Töltsd ki a mezőket!");return;}
+if(!className||!student||!subject){alert("Válassz osztályt, diákot és tantárgyat!");return;}
 const grades=getDemoGrades();
-grades.push({student,subject,grade});
+grades.push({className,student,subject,grade});
 localStorage.setItem("kochIskolaDemoGrades",JSON.stringify(grades));
 renderDemoGrades();
-document.getElementById("studentName").value="";
+document.getElementById("classSelect").value="";
+updateStudentOptions();
 document.getElementById("subject").value="";
 }
 
