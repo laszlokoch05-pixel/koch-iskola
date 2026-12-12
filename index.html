@@ -67,6 +67,7 @@ hr{border:0;border-top:1px solid #e7edf4;margin:22px 0}
 
 .teacher-quick-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}.teacher-stat{background:#f1f6fa;border:1px solid #dce7ef;border-radius:9px;padding:12px 14px;display:flex;flex-direction:column}.teacher-stat b{font-size:23px;color:#245b7d}.teacher-stat span{font-size:12px;color:#607588}.teacher-status-legend{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0 12px;color:#63788a;font-size:12px}.teacher-status-legend span{display:inline-flex;align-items:center;gap:6px}.status-dot{width:9px;height:9px;border-radius:50%;display:inline-block}.status-dot.pending{background:#d66b6b}.status-dot.logged{background:#50a978}.teacher-lesson-card.is-pending{background:#fbe8e8;border-color:#efc5c5;border-bottom-color:#cf6666}.teacher-lesson-card.is-pending small{color:#9e4444}.teacher-lesson-card.is-logged{background:#e2f3e8;border-color:#b9dfc5;border-bottom-color:#55a575}.teacher-lesson-card.is-logged small{color:#287348}@media(max-width:600px){.teacher-quick-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.teacher-stat{padding:9px 7px}.teacher-stat b{font-size:19px}.teacher-stat span{font-size:11px}}
 .portal-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:22px;margin:22px 0 28px}.portal-tile{padding:0!important;border:0;border-radius:0!important;overflow:hidden;background:#2ea6c7!important;box-shadow:6px 7px 5px #0003!important;min-height:132px;display:flex;flex-direction:column;justify-content:space-between;color:white!important}.portal-tile:nth-child(3n+2){background:#87008d!important}.portal-tile:nth-child(3n){background:#ed967c!important}.portal-tile .tile-icon{font-size:35px;font-weight:800;padding:25px 10px 12px;text-align:center}.portal-tile .tile-label{background:#f4f4f4;color:#59636b;text-align:center;padding:8px 5px;font-size:13px;font-weight:600}.portal-tile:hover{filter:brightness(1.07);transform:translateY(-2px)}.principal-own-timetable{margin-bottom:18px}.principal-own-timetable .teacher-week-table{min-width:700px}@media(max-width:600px){.portal-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.portal-tile{min-height:112px}.portal-tile .tile-icon{padding:18px 6px 8px;font-size:29px}}
+.portal-section-hidden{display:none!important}.portal-tile-view{display:block}.portal-back{display:block;margin:10px 0 18px;padding:12px 18px;border:0;border-radius:8px;background:#315d91;color:white;font-weight:700;font-size:15px}.portal-tiles.portal-tiles-active{display:grid}.portal-tile[aria-pressed="true"]{outline:4px solid #f0b34b;outline-offset:3px}
 </style>
 
 </head>
@@ -127,6 +128,7 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 <button class="portal-tile" type="button" onclick="openPortalSection('kérelmek')"><span class="tile-icon">@</span><span class="tile-label">e-Ügyintézés</span></button>
 <button class="portal-tile" type="button" onclick="openPortalSection('fókusz')"><span class="tile-icon">◔</span><span class="tile-label">Fókusz</span></button>
 </nav>
+<button id="portalBackButton" class="hidden" type="button" onclick="showPortalTiles()">← Vissza a főmenühöz</button>
 
 <div id="student" class="hidden">
 <div class="panel">
@@ -631,35 +633,41 @@ function renderDemoGrades(){
 function escapeText(value){
  return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 }
-function openPortalSection(keyword){
+function getActivePortal(){
  const roleIds=["student","teacher","parent","principal"];
  const activeId=roleIds.find(id=>{const el=document.getElementById(id);return el&&!el.classList.contains("hidden");});
- const active=activeId&&document.getElementById(activeId);
- if(!active)return;
+ return {id:activeId,el:activeId?document.getElementById(activeId):null};
+}
+function getRolePanels(role){
+ return [...role.querySelectorAll(":scope > .panel")];
+}
+function openPortalSection(keyword){
+ const {id,el}=getActivePortal();
+ if(!el)return;
  const key=String(keyword||"").toLocaleLowerCase("hu");
- const panels=[...active.querySelectorAll(":scope > details.accordion-panel")];
+ const panels=getRolePanels(el);
+ const title=p=>p.querySelector(":scope > h2")?.textContent.toLocaleLowerCase("hu")||"";
  const rules={
-  "elektronikus napló":{
-   student:["diákfelület","jegyek"],teacher:["saját órarendem","tanári felület"],parent:["szülői felület","jegyek"],principal:["igazgatói bemutató","saját órarendem"]
-  },
-  "órarend":{
-   student:["heti órarend"],teacher:["saját órarendem"],parent:["heti órarend"],principal:["saját órarendem","órarend kezelése"]
-  },
+  "elektronikus napló":{student:["diákfelület"],teacher:["tanári felület"],parent:["szülői felület"],principal:["igazgatói bemutató"]},
+  "órarend":{student:["heti órarend"],teacher:["saját órarendem"],parent:["heti órarend"],principal:["saját órarendem","órarend kezelése"]},
   "feljegyzések":{student:["feljegyzések"],teacher:["tanári felület"],parent:["feljegyzések"],principal:["feljegyzések"]},
   "házi feladat":{student:["diákfelület"],teacher:["tanári felület"],parent:["szülői felület"],principal:["házi feladatok áttekintése"]},
   "e-ügyintézés":{student:["diákfelület"],teacher:["tanári felület"],parent:["hiányzás igazolása"],principal:["szülői hiányzásigazolási kérelmek","jegytörlési kérelmek"]},
   "fókusz":{student:["diákfelület"],teacher:["saját órarendem"],parent:["szülői felület"],principal:["igazgatói bemutató"]}
  };
- const selected=(rules[key]&&rules[key][activeId])||[];
- const matches=panels.filter(panel=>{
-  const summary=panel.querySelector(":scope > summary")?.textContent.toLocaleLowerCase("hu")||"";
-  const content=panel.querySelector(":scope > .accordion-content")?.textContent.toLocaleLowerCase("hu")||"";
-  return selected.some(term=>summary.includes(term)||content.includes(term));
- });
- panels.forEach(panel=>{panel.open=matches.includes(panel);});
- const target=matches[0];
- if(!target)return;
- target.scrollIntoView({behavior:"smooth",block:"start"});
+ const wanted=(rules[key]&&rules[key][id])||[];
+ const matches=panels.filter(p=>wanted.some(term=>title(p).includes(term)));
+ panels.forEach(p=>p.classList.toggle("portal-section-hidden",!matches.includes(p)));
+ document.getElementById("portalBackButton")?.classList.remove("hidden");
+ document.querySelectorAll(".portal-tile").forEach(tile=>tile.setAttribute("aria-pressed",String(tile.textContent.toLocaleLowerCase("hu").includes(key))));
+ if(matches[0])matches[0].scrollIntoView({behavior:"smooth",block:"start"});
+}
+function showPortalTiles(){
+ const {el}=getActivePortal();if(!el)return;
+ getRolePanels(el).forEach(p=>p.classList.add("portal-section-hidden"));
+ document.getElementById("portalBackButton")?.classList.add("hidden");
+ document.querySelectorAll(".portal-tile").forEach(tile=>tile.setAttribute("aria-pressed","false"));
+ document.querySelector(".portal-tiles")?.scrollIntoView({behavior:"smooth",block:"start"});
 }
 function startDemoRole(role,name,studentName,className,parentChild){
  window.currentDemoUser=name;
@@ -750,35 +758,10 @@ function makeRolePanelsCollapsible(){
  roles.forEach(roleId=>{
   const role=document.getElementById(roleId);
   if(!role)return;
-  Array.from(role.children).filter(el=>el.classList&&el.classList.contains("panel")).forEach((panel,index)=>{
-   if(panel.dataset.accordionReady==="1")return;
-   const heading=panel.querySelector(":scope > h2");
-   if(!heading)return;
-   const title=heading.textContent.trim();
-   const details=document.createElement("details");
-   details.className="panel accordion-panel";
-   if(index===0)details.open=true;
-   const summary=document.createElement("summary");
-   summary.className="accordion-title";
-   summary.textContent=title;
-   const content=document.createElement("div");
-   content.className="accordion-content";
-   panel.classList.remove("panel");
-   panel.dataset.accordionReady="1";
-   while(panel.firstChild){
-    const node=panel.firstChild;
-    if(node===heading){panel.removeChild(node);continue;}
-    content.appendChild(node);
-   }
-   details.appendChild(summary);
-   details.appendChild(content);
-   details.dataset.section=roleId;
-   role.insertBefore(details,panel);
-   details.appendChild(panel);
-  });
+  getRolePanels(role).forEach(panel=>panel.classList.add("portal-section-hidden"));
  });
+ document.getElementById("portalBackButton")?.classList.add("hidden");
 }
-
 makeRolePanelsCollapsible();
 
 initializeClassTimetables();
