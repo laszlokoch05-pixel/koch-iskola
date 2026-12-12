@@ -114,6 +114,7 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokat használj! A kö
 <option value="">Válassz felhasználót</option>
 <option value="deputy">Koch László | Igazgatóhelyettes</option>
 <option value="admin">Koch Szabó Dániel | Igazgató</option>
+<option value="deputy_Koch_Viktor">Koch Viktor | Igazgatóhelyettes</option>
 <option value="teacher">Koch Szabó Lili | Tanár – Matematika</option>
 <option value="teacher_Farkas Andrea">Farkas Andrea | Tanár – Magyar nyelv és irodalom</option>
 <option value="teacher_Németh Péter">Németh Péter | Tanár – Történelem</option>
@@ -129,7 +130,7 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokat használj! A kö
 <option value="teacher_Kelemen András">Kelemen András | Tanár – Technika és testnevelés</option>
 <option value="teacher_Barta Éva">Barta Éva | Tanár – Környezetismeret</option>
 <option value="secretary">Koch Szabó Bendegúz | Matematikatanár és iskolatitkár</option>
-<option value="teacher_Koch Viktor">Koch Viktor | Tanár – Kémia</option>
+
 <option value="student_luca">Papp Luca | Tanuló – 1.B</option>
 <option value="student_noel">Takács Noel | Tanuló – 1.B</option>
 
@@ -276,7 +277,7 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokat használj! A kö
 <div id="subLessonInfo" class="card small">Válaszd ki az órát a heti órarendből.</div>
 <label for="subTeacher">Helyettesítő pedagógus</label><select id="subTeacher"><option value="">Válassz pedagógust</option><option>Koch Szabó Lili</option><option>Koch László</option><option>Koch Szabó Dániel</option><option>Farkas Andrea</option><option>Németh Péter</option><option>Varga Eszter</option><option>Szabó Márton</option><option>Balogh Katalin</option><option>Molnár Gábor</option><option>Tóth Réka</option><option>Horváth Zoltán</option><option>Kiss Júlia</option><option>Oláh Bence</option><option>Pál Zsuzsa</option><option>Kelemen András</option><option>Barta Éva</option><option>Koch Viktor</option></select>
 <label for="subReason">Megjegyzés (nem kötelező)</label><input id="subReason" maxlength="160" placeholder="Pl. betegség">
-<button type="button" onclick="addSubstitution()">Helyettesítés mentése</button><hr><h3>Rögzített egyszeri helyettesítések</h3><div id="substitutionList"></div></div><div class="panel"><h2>Iskolai dolgozók</h2><div class="grid"><div class="card"><h3>Koch Szabó Dániel</h3><p>Igazgató</p></div><div class="card"><h3>Koch László</h3><p>Igazgatóhelyettes</p></div><div class="card"><h3>Koch Szabó Lili</h3><p>Matematikatanár</p></div><div class="card"><h3>Koch Szabó Bendegúz</h3><p>Iskolatitkár · Adminisztrátor</p></div>
+<button type="button" onclick="addSubstitution()">Helyettesítés mentése</button><hr><h3>Rögzített egyszeri helyettesítések</h3><div id="substitutionList"></div></div><div class="panel"><h2>Iskolai dolgozók</h2><div class="grid"><div class="card"><h3>Koch Szabó Dániel</h3><p>Igazgató</p></div><div class="card"><h3>Koch Viktor</h3><p>Igazgatóhelyettes · 1.A osztályfőnök</p></div><div class="card"><h3>Koch László</h3><p>Igazgatóhelyettes</p></div><div class="card"><h3>Koch Szabó Lili</h3><p>Matematikatanár</p></div><div class="card"><h3>Koch Szabó Bendegúz</h3><p>Iskolatitkár · Adminisztrátor</p></div>
 <div class="card"><h3>Farkas Andrea</h3><p>Magyar nyelv és irodalom</p></div>
 <div class="card"><h3>Németh Péter</h3><p>Történelem</p></div>
 <div class="card"><h3>Varga Eszter</h3><p>Angol nyelv</p></div>
@@ -617,7 +618,7 @@ function renderSubstitutions(){
  const items=getSubstitutions().slice().sort((a,b)=>a.date.localeCompare(b.date)||Number(a.lesson)-Number(b.lesson));
  box.innerHTML=items.length?items.map(x=>"<div class='card'><b>"+escapeText(x.date)+" · "+escapeText(x.className)+" · "+escapeText(x.lesson)+". óra</b><p>"+escapeText(x.subject)+"</p><p class='small'>Eredeti tanár: "+escapeText(x.originalTeacher)+"<br>Helyettes: <b>"+escapeText(x.subTeacher)+"</b>"+(x.reason?"<br>Megjegyzés: "+escapeText(x.reason):"")+"</p><button class='logout' type='button' onclick='deleteSubstitution("+Number(x.id)+")'>Törlés</button></div>").join(""):"<p class='small'>Még nincs rögzített helyettesítés.</p>";
 }
-function isSchoolLeader(){return ["Koch Szabó Dániel","Koch László"].includes(window.currentDemoUser);}
+function isSchoolLeader(){return ["Koch Szabó Dániel","Koch László","Koch Viktor"].includes(window.currentDemoUser);}
 function canManageAllDiscipline(){return isSchoolLeader()||window.currentDemoUser==="Koch Szabó Bendegúz";}
 function getHomeroomClasses(){
  // Az osztályfőnök csak a saját osztályát kezelheti; az igazgató és helyettese minden osztályt.
@@ -975,6 +976,7 @@ async function login(){
  const profiles={
   deputy:{name:"Koch László",role:"deputy"},
   admin:{name:"Koch Szabó Dániel",role:"admin"},
+  deputy_Koch_Viktor:{name:"Koch Viktor",role:"deputy"},
   teacher:{name:"Koch Szabó Lili",role:"teacher"},
   "teacher_Farkas Andrea":{name:"Farkas Andrea",role:"teacher"},
   "teacher_Németh Péter":{name:"Németh Péter",role:"teacher"},
@@ -985,7 +987,7 @@ async function login(){
   "teacher_Tóth Réka":{name:"Tóth Réka",role:"teacher"},
   "teacher_Horváth Zoltán":{name:"Horváth Zoltán",role:"teacher"},
   "teacher_Kiss Júlia":{name:"Kiss Júlia",role:"teacher"},
-  "teacher_Koch Viktor":{name:"Koch Viktor",role:"teacher"},
+
   "teacher_Oláh Bence":{name:"Oláh Bence",role:"teacher"},
   "teacher_Pál Zsuzsa":{name:"Pál Zsuzsa",role:"teacher"},
   "teacher_Kelemen András":{name:"Kelemen András",role:"teacher"},
