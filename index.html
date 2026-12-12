@@ -104,7 +104,7 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 <option value="teacher_Pál Zsuzsa">Pál Zsuzsa | Tanár – Ének-zene</option>
 <option value="teacher_Kelemen András">Kelemen András | Tanár – Technika és testnevelés</option>
 <option value="teacher_Barta Éva">Barta Éva | Tanár – Környezetismeret</option>
-<option value="secretary">Koch Szabó Bendegúz | Iskolatitkár</option>
+<option value="secretary">Koch Szabó Bendegúz | Matematikatanár és iskolatitkár</option>
 <option value="teacher_Koch Viktor">Koch Viktor | Tanár – Kémia</option>
 <option value="student_luca">Papp Luca | Tanuló – 1.B</option>
 <option value="student_noel">Takács Noel | Tanuló – 1.B</option>
@@ -387,7 +387,10 @@ function initializeClassTimetables(){
   {teacher:"Koch Szabó Dániel",subject:"Történelem",className:"7.A",day:"Péntek",lesson:"4"},
   {teacher:"Koch László",subject:"Etika",className:"4.B",day:"Péntek",lesson:"5"},
   {teacher:"Koch László",subject:"Etika",className:"2.B",day:"Hétfő",lesson:"6"},
-  {teacher:"Koch László",subject:"Etika",className:"6.B",day:"Szerda",lesson:"6"}
+  {teacher:"Koch László",subject:"Etika",className:"6.B",day:"Szerda",lesson:"6"},
+  {teacher:"Koch Szabó Bendegúz",subject:"Matematika",className:"1.A",day:"Hétfő",lesson:"2"},
+  {teacher:"Koch Szabó Bendegúz",subject:"Matematika",className:"3.A",day:"Szerda",lesson:"2"},
+  {teacher:"Koch Szabó Bendegúz",subject:"Matematika",className:"5.A",day:"Péntek",lesson:"2"}
  ];
  leadership.forEach(slot=>{
   const item=entries.find(x=>x.className===slot.className&&x.day===slot.day&&x.lesson===slot.lesson);
@@ -765,7 +768,7 @@ function startDemoRole(role,name,studentName,className,parentChild){
  const studentIdentity=document.getElementById("studentIdentity");if(studentIdentity)studentIdentity.textContent="Tanuló: "+window.currentDemoStudent+" · "+window.currentDemoClass+" osztály";
  const parentIdentity=document.getElementById("parentChildIdentity");if(parentIdentity)parentIdentity.textContent="Gondviselt tanuló: "+window.currentDemoChild+" · "+window.currentDemoClass+" osztály";
  const ids={admin:"principal",deputy:"principal",secretary:"principal",teacher:"teacher",student:"student",parent:"parent"};
- const labels={admin:"Igazgató",deputy:"Igazgatóhelyettes",secretary:"Iskolatitkár / adminisztrátor",teacher:"Tanár",student:"Diák",parent:"Szülő"};
+ const labels={admin:"Igazgató",deputy:"Igazgatóhelyettes",secretary:"Matematikatanár / Iskolatitkár",teacher:"Tanár",student:"Diák",parent:"Szülő"};
  document.getElementById("login").classList.add("hidden");
  document.getElementById("dashboard").classList.remove("hidden");
  document.getElementById("welcome").textContent="Üdvözlünk, "+name+"!";
