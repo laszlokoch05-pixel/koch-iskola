@@ -403,8 +403,11 @@ function initializeClassTimetables(){
   item.teacher=slot.teacher;
   item.subject=slot.subject;
  });
+ // Csütörtök 4. óra: minden osztályban osztályfőnöki óra, külön pedagógussal.
+ const homeroomTeachers={"1.A":"Koch Viktor","1.B":"Németh Péter","2.A":"Koch Szabó Dániel","2.B":"Szabó Márton","3.A":"Koch Szabó Lili","3.B":"Balogh Katalin","4.A":"Farkas Andrea","4.B":"Tóth Réka","5.A":"Koch Szabó Bendegúz","5.B":"Horváth Zoltán","6.A":"Varga Eszter","6.B":"Kiss Júlia","7.A":"Molnár Gábor","7.B":"Oláh Bence","8.A":"Koch László","8.B":"Pál Zsuzsa"};
+ entries.forEach(item=>{if(item.day==="Csütörtök"&&item.lesson==="4"&&homeroomTeachers[item.className]){item.subject="Osztályfőnöki óra";item.teacher=homeroomTeachers[item.className];item.room=item.className+" terem";item.homeroom=true;}});
  localStorage.setItem("kochIskolaTimetable",JSON.stringify(entries));
- localStorage.setItem("kochIskolaTimetableVersion","5");
+ localStorage.setItem("kochIskolaTimetableVersion","6");
 }
 function renderTimetableViews(){
  const entries=getTimetable();
@@ -533,9 +536,9 @@ function renderSubstitutions(){
 }
 function getHomeroomClasses(){
  // Minden évfolyamhoz legyen kijelölt osztályfőnök; az eredeti beosztásokat megtartjuk.
- const assignments={"Koch Viktor":[1],"Koch Szabó Dániel":[2],"Koch Szabó Lili":[3],"Farkas Andrea":[4],"Koch Szabó Bendegúz":[5],"Varga Eszter":[6],"Molnár Gábor":[7],"Koch László":[8]};
+ const assignments={"Koch Viktor":["1.A"],"Németh Péter":["1.B"],"Koch Szabó Dániel":["2.A"],"Szabó Márton":["2.B"],"Koch Szabó Lili":["3.A"],"Balogh Katalin":["3.B"],"Farkas Andrea":["4.A"],"Tóth Réka":["4.B"],"Koch Szabó Bendegúz":["5.A"],"Horváth Zoltán":["5.B"],"Varga Eszter":["6.A"],"Kiss Júlia":["6.B"],"Molnár Gábor":["7.A"],"Oláh Bence":["7.B"],"Koch László":["8.A"],"Pál Zsuzsa":["8.B"]};
  const grades=assignments[window.currentDemoUser]||[];
- return Object.keys(demoStudents).filter(c=>grades.includes(Number(c.split(".")[0])));
+ return Object.keys(demoStudents).filter(c=>grades.includes(c));
 }
 function getHomeroomPrefix(){const active=getActivePortal();return active.id==="principal"?"principalHomeroom":"teacherHomeroom";}
 function renderHomeroomTools(){
