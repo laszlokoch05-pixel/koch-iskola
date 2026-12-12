@@ -34,6 +34,7 @@ td,th{padding:10px;border-bottom:1px solid #e5ebf2;text-align:left}
 #dashboard>.panel:first-child{background:linear-gradient(110deg,#fff,#f2f7ff);border-left:4px solid var(--blue)}
 #dashboard>.panel:first-child h2{border:0;padding:0;margin-bottom:5px}
 .timetable-toolbar{max-width:360px;margin:12px 0 20px}
+.teacher-week-wrap{width:100%;margin:12px 0;overflow:hidden;border:1px solid #d5e0eb;border-radius:10px;background:#fff}.teacher-week-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.teacher-week-table{width:100%;min-width:760px;border-collapse:separate;border-spacing:0;table-layout:fixed}.teacher-week-table th,.teacher-week-table td{border-right:1px solid #dce4ec;border-bottom:1px solid #dce4ec;padding:7px;vertical-align:top}.teacher-week-table thead th{background:#4f9bc5;color:#fff;text-align:center;font-weight:700}.teacher-week-table thead th:first-child,.teacher-week-table tbody th{background:#edf3f8;color:#315b7b;width:82px;text-align:center}.teacher-week-table tbody td{height:78px;background:#fff}.teacher-lesson-card{display:flex;flex-direction:column;gap:3px;min-height:60px;padding:8px;background:#d9ebf7;border:1px solid #9fc5dc;border-bottom:4px solid #5b9fc2;border-radius:4px;color:#183a52;font-size:12px;line-height:1.3;margin:2px 0}.teacher-lesson-card span{font-size:11px;color:#48647a}.teacher-empty{color:#c3ccd5;font-size:12px}
 .timetable-week{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:13px;margin:14px 0}
 .timetable-day{background:#f5f8fc;border:1px solid var(--line);border-radius:12px;padding:13px;min-width:0}
 .timetable-day h4,.manage-day h4{margin:0 0 10px;color:#174f8b;font-size:16px}
@@ -372,11 +373,11 @@ function renderTimetableViews(){
  const grid=document.getElementById("timetableGrid");if(grid)grid.innerHTML=renderWeek(chosen);
  const teacherBox=document.getElementById("teacherTimetable");
  if(teacherBox){
-  const mine=entries.filter(x=>x.teacher===(window.currentDemoUser||"")).sort((a,b)=>days.indexOf(a.day)-days.indexOf(b.day)||Number(a.lesson)-Number(b.lesson));
-  teacherBox.innerHTML=mine.length?"<div class='grid'>"+days.map(day=>{
-   const lessons=mine.filter(x=>x.day===day);
-   return lessons.length?"<section class='timetable-day'><h4>"+day+"</h4>"+lessons.map(x=>"<div class='timetable-lesson'><span class='lesson-number'>"+escapeText(x.lesson)+". óra</span><div><b>"+escapeText(x.subject)+"</b><div class='small'>"+escapeText(x.className)+" osztály</div></div></div>").join("")+"</section>":"";
-  }).join("")+"</div>":"<div class='card'><b>Jelenleg nincs órád az órarendben.</b><p class='small'>Ha az iskolavezetés hozzárendeli a nevedet egy órához, az itt fog megjelenni.</p></div>";
+  const mine=entries.filter(x=>x.teacher===(window.currentDemoUser||""));
+  const maxLesson=Math.max(8,...mine.map(x=>Number(x.lesson)||0));
+  teacherBox.innerHTML=mine.length
+   ? "<div class='teacher-week-wrap'><div class='teacher-week-scroll'><table class='teacher-week-table'><thead><tr><th>Óra</th>"+days.map(day=>"<th>"+day+"</th>").join("")+"</tr></thead><tbody>"+Array.from({length:maxLesson},(_,i)=>{const lesson=i+1;return "<tr><th>"+lesson+". óra</th>"+days.map(day=>{const cell=mine.filter(x=>x.day===day&&Number(x.lesson)===lesson);return "<td>"+(cell.length?cell.map(x=>"<div class='teacher-lesson-card'><b>"+escapeText(x.subject)+"</b><span>"+escapeText(x.className)+" osztály</span><span>"+escapeText(x.room||((x.className||"").replace(".","." )+" terem"))+"</span></div>").join(""):"<span class='teacher-empty'>—</span>")+"</td>";}).join("")+"</tr>";}).join("")+"</tbody></table></div></div>"
+   : "<div class='card'><b>Jelenleg nincs órád az órarendben.</b><p class='small'>Ha az iskolavezetés hozzárendeli a nevedet egy órához, az itt fog megjelenni.</p></div>";
  }
  const manage=document.getElementById("timetableManageList");
  if(manage){
@@ -389,7 +390,15 @@ function renderTimetableViews(){
  const student=document.getElementById("studentTimetable");if(student)student.innerHTML=renderWeek(window.currentDemoClass||"1.B");
  const parentTimetable=document.getElementById("parentTimetable");if(parentTimetable)parentTimetable.innerHTML=renderWeek(window.currentDemoClass||"1.B");
 }
-function addTimetableEntry(){const className=document.getElementById("ttClass").value,day=document.getElementById("ttDay").value,lesson=document.getElementById("ttLesson").value,subject=document.getElementById("ttSubject").value,teacher=document.getElementById("ttTeacher").value;const entries=getTimetable();const existing=entries.findIndex(x=>x.className===className&&x.day===day&&x.lesson===lesson);const item={className,day,lesson,subject,teacher};if(existing>=0){if(!confirm("Ezen az időponton már van óra. Lecseréled?"))return;entries[existing]=item;}else entries.push(item);localStorage.setItem("kochIskolaTimetable",JSON.stringify(entries));renderTimetableViews();}
+function addTimetableEntry(){
+ const className=document.getElementById("ttClass").value,day=document.getElementById("ttDay").value,lesson=document.getElementById("ttLesson").value,subject=document.getElementById("ttSubject").value,teacher=document.getElementById("ttTeacher").value;
+ const entries=getTimetable(),existing=entries.findIndex(x=>x.className===className&&x.day===day&&String(x.lesson)===String(lesson));
+ const conflict=entries.find((x,i)=>i!==existing&&x.teacher===teacher&&x.day===day&&String(x.lesson)===String(lesson));
+ if(conflict){alert("Órarendi ütközés: "+teacher+" már tanít a "+conflict.className+" osztályban, ezen a napon és órában. Válassz másik időpontot vagy pedagógust.");return;}
+ const item={className,day,lesson,subject,teacher,room:className+" terem"};
+ if(existing>=0){if(!confirm("Ezen az időponton már van óra. Lecseréled?"))return;entries[existing]=item;}else entries.push(item);
+ localStorage.setItem("kochIskolaTimetable",JSON.stringify(entries));renderTimetableViews();
+}
 function editTimetableEntry(i){const entries=getTimetable(),x=entries[i];if(!x)return;document.getElementById("ttClass").value=x.className;document.getElementById("ttDay").value=x.day;document.getElementById("ttLesson").value=x.lesson;document.getElementById("ttSubject").value=x.subject;document.getElementById("ttTeacher").value=x.teacher;entries.splice(i,1);localStorage.setItem("kochIskolaTimetable",JSON.stringify(entries));renderTimetableViews();}
 function deleteTimetableEntry(i){const entries=getTimetable();if(!entries[i]||!confirm("Biztosan törlöd ezt az órát?"))return;entries.splice(i,1);localStorage.setItem("kochIskolaTimetable",JSON.stringify(entries));renderTimetableViews();}
 function getAttendance(){try{return JSON.parse(localStorage.getItem("kochIskolaAttendance")||"[]");}catch(e){return [];}}
