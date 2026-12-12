@@ -42,7 +42,7 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 
 <main>
 <section id="demoStart" class="panel"><h2>Tesztüzemmód</h2><p>Válassz szerepkört a PIN nélküli gyors teszthez, vagy lépj be próba-PIN-nel.</p><select id="demoRole"><option value="student">Diák</option><option value="teacher">Tanár</option><option value="parent">Szülő</option><option value="admin">Igazgató</option></select><button type="button" onclick="startDemoRole()">Gyors belépés PIN nélkül</button><button type="button" onclick="showDemoLogin()">Belépés próba-PIN-nel</button><button type="button" onclick="showAccountLogin()">Belépés felhasználónévvel és PIN-kóddal</button><p class="small">A próba-PIN-ek csak ezen a böngészőn tárolódnak, valódi fiókot nem módosítanak.</p></section>
-<section id="demoLogin" class="panel hidden"><h2>Próba-PIN-es belépés</h2><p>A kiválasztott szerepkörhöz tartozó tesztfiókkal lépj be.</p><select id="demoLoginRole"><option value="student">Diák</option><option value="teacher">Tanár</option><option value="parent">Szülő</option><option value="admin">Igazgató</option></select><input id="demoLoginUsername" maxlength="24" placeholder="Tesztfelhasználónév"><input id="demoLoginPin" type="password" maxlength="24" autocomplete="current-password" placeholder="8–24 karakteres próba-PIN"><button type="button" onclick="loginDemoPin()">Belépés</button><button type="button" onclick="backToDemoStart()">Vissza</button><p id="demoLoginMessage" class="small" role="status" aria-live="polite"></p></section>
+<section id="demoLogin" class="panel hidden"><h2>Próba-PIN-es belépés</h2><p>A kiválasztott szerepkörhöz tartozó tesztfiókkal lépj be.</p><select id="demoLoginRole"><option value="student">Diák</option><option value="teacher">Tanár</option><option value="parent">Szülő</option><option value="admin">Igazgató</option></select><input id="demoLoginUsername" maxlength="24" placeholder="Tesztfelhasználónév"><input id="demoLoginPin" type="password" inputmode="numeric" maxlength="8" placeholder="8 számjegyű próba-PIN"><button type="button" onclick="loginDemoPin()">Belépés</button><button type="button" onclick="backToDemoStart()">Vissza</button><p id="demoLoginMessage" class="small" role="status" aria-live="polite"></p></section>
 <section id="login" class="panel hidden">
 <h2>Bejelentkezés</h2>
 <p>Üdvözlünk a Koch Iskola digitális naplójában!</p>
@@ -143,7 +143,7 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 </div>
 </div>
 
-<div id="demoPrincipal" class="hidden"><div class="panel"><h2>Igazgatói tesztfelület</h2><p>Állíts be 8–24 karakteres próba-PIN-t (betűk és számok is lehetnek benne). Ez nem változtatja meg a valódi fiókok PIN-kódját.</p><input id="demoPinUsername" maxlength="24" placeholder="Tesztfiók neve"><select id="demoPinRole"><option value="student">Diák</option><option value="teacher">Tanár</option><option value="parent">Szülő</option><option value="admin">Igazgató</option></select><input id="demoPinValue" type="password" maxlength="24" autocomplete="new-password" placeholder="Új 8–24 karakteres próba-PIN"><input id="demoPinConfirm" type="password" maxlength="24" autocomplete="new-password" placeholder="Próba-PIN még egyszer"><button type="button" onclick="saveDemoPin()">Próba-PIN mentése</button><p id="demoPinMessage" class="small" role="status" aria-live="polite"></p><h3>Beállított teszt-PIN-ek</h3><div id="demoPinList"></div></div></div>
+<div id="demoPrincipal" class="hidden"><div class="panel"><h2>Igazgatói tesztfelület</h2><p>Állíts be 8 számjegyű próba-PIN-t tesztfiókokhoz. Ez nem változtatja meg a valódi fiókok PIN-kódját.</p><input id="demoPinUsername" maxlength="24" placeholder="Tesztfiók neve"><select id="demoPinRole"><option value="student">Diák</option><option value="teacher">Tanár</option><option value="parent">Szülő</option><option value="admin">Igazgató</option></select><input id="demoPinValue" type="password" inputmode="numeric" maxlength="8" placeholder="Új 8 számjegyű próba-PIN"><input id="demoPinConfirm" type="password" inputmode="numeric" maxlength="8" placeholder="Próba-PIN még egyszer"><button type="button" onclick="saveDemoPin()">Próba-PIN mentése</button><p id="demoPinMessage" class="small" role="status" aria-live="polite"></p><h3>Beállított teszt-PIN-ek</h3><div id="demoPinList"></div></div></div>
 <div id="principal" class="hidden">
 <div class="panel">
 <h2>Igazgatói felület</h2>
@@ -228,7 +228,7 @@ async function loginDemoPin(){
  const pin=document.getElementById("demoLoginPin").value;
  const role=document.getElementById("demoLoginRole").value;
  const message=document.getElementById("demoLoginMessage");message.textContent="";
- if(!/^[A-Za-z0-9_]{2,24}$/.test(username)||!/^[A-Za-z0-9]{8,24}$/.test(pin)){message.textContent="Add meg a tesztfelhasználónevet és a legalább 8, legfeljebb 24 karakteres, betűkből és számokból álló PIN-t.";return;}
+ if(!/^[A-Za-z0-9_]{2,24}$/.test(username)||!/^\d{8}$/.test(pin)){message.textContent="Add meg a tesztfelhasználónevet és a 8 számjegyű PIN-t.";return;}
  try{
   const saved=getDemoPins()[username];
   const savedHash=typeof saved==="string"?saved:saved?.hash;
@@ -248,7 +248,7 @@ async function saveDemoPin(){
  const confirmPin=document.getElementById("demoPinConfirm").value;
  const message=document.getElementById("demoPinMessage");message.textContent="";
  if(!/^[A-Za-z0-9_]{2,24}$/.test(username)){message.textContent="Adj meg egy 2–24 karakteres tesztfiók-nevet.";return;}
- if(!/^[A-Za-z0-9]{8,24}$/.test(pin)){message.textContent="A próba-PIN 8–24 karakteres legyen, betűket és számokat tartalmazhat.";return;}
+ if(!/^\d{8}$/.test(pin)){message.textContent="Pontosan 8 számjegyű próba-PIN-t adj meg.";return;}
  if(pin!==confirmPin){message.textContent="A két PIN-kód nem egyezik.";return;}
  const pins=getDemoPins();
  try{
