@@ -296,42 +296,28 @@ function backToRoster(){
 function getTimetable(){try{return JSON.parse(localStorage.getItem("kochIskolaTimetable")||"[]");}catch(e){return [];}}
 function initializeClassTimetables(){
  const classes=Object.keys(demoStudents),days=["Hétfő","Kedd","Szerda","Csütörtök","Péntek"];
- const teachers={
-  "Matematika":"Koch Szabó Lili",
-  "Magyar nyelv és irodalom":"Farkas Andrea",
-  "Angol nyelv":"Varga Eszter",
-  "Történelem":"Németh Péter",
-  "Testnevelés":"Szabó Márton",
-  "Természettudomány":"Balogh Katalin",
-  "Környezetismeret":"Balogh Katalin",
-  "Digitális kultúra":"Horváth Zoltán",
-  "Földrajz":"Tóth Réka",
-  "Fizika":"Molnár Gábor",
-  "Kémia":"Kiss Júlia",
-  "Német nyelv":"Oláh Bence",
-  "Ének-zene":"Koch Szabó Dániel",
-  "Vizuális kultúra":"Farkas Andrea",
-  "Technika és tervezés":"Horváth Zoltán",
-  "Etika":"Koch László",
-  "Biológia":"Balogh Katalin"
+ const teacherOptions={
+  "Matematika":["Koch Szabó Lili","Molnár Gábor"],
+  "Magyar nyelv és irodalom":["Farkas Andrea","Koch Szabó Lili"],
+  "Angol nyelv":["Varga Eszter","Oláh Bence"],
+  "Történelem":["Németh Péter","Koch Szabó Dániel"],
+  "Testnevelés":["Szabó Márton","Molnár Gábor"],
+  "Természettudomány":["Balogh Katalin","Tóth Réka"],
+  "Környezetismeret":["Balogh Katalin"],
+  "Digitális kultúra":["Horváth Zoltán","Molnár Gábor"],
+  "Földrajz":["Tóth Réka","Balogh Katalin"],
+  "Fizika":["Molnár Gábor","Koch Szabó Dániel"],
+  "Kémia":["Kiss Júlia","Balogh Katalin"],
+  "Német nyelv":["Oláh Bence","Varga Eszter"],
+  "Ének-zene":["Koch Szabó Dániel","Farkas Andrea"],
+  "Vizuális kultúra":["Farkas Andrea","Koch Szabó Lili"],
+  "Technika és tervezés":["Horváth Zoltán","Koch László"],
+  "Etika":["Koch László","Koch Szabó Dániel"],
+  "Biológia":["Balogh Katalin","Kiss Júlia"]
  };
  const oldSubjects=[
   ["Matematika","Koch Szabó Lili"],["Magyar nyelv és irodalom","Farkas Andrea"],["Angol nyelv","Varga Eszter"],["Történelem","Németh Péter"],["Testnevelés","Szabó Márton"],["Természettudomány","Balogh Katalin"],["Digitális kultúra","Horváth Zoltán"],["Földrajz","Tóth Réka"],["Fizika","Molnár Gábor"],["Kémia","Kiss Júlia"],["Német nyelv","Oláh Bence"],["Ének-zene","Koch Szabó Dániel"]
  ];
- const entries=getTimetable();
- // A régi automatikus mintarend bejegyzéseit lecseréljük, de a kézzel módosított órákat megtartjuk.
- if(localStorage.getItem("kochIskolaTimetableVersion")!=="2"){
-  const classIndex=Object.fromEntries(classes.map((c,i)=>[c,i]));
-  const dayIndex=Object.fromEntries(days.map((d,i)=>[d,i]));
-  const kept=entries.filter(x=>{
-   const ci=classIndex[x.className],di=dayIndex[x.day],lesson=Number(x.lesson);
-   if(ci===undefined||di===undefined||lesson<1||lesson>6)return true;
-   const old=oldSubjects[(ci+di*2+lesson-1)%oldSubjects.length];
-   return x.subject!==old[0]||x.teacher!==old[1];
-  });
-  entries.splice(0,entries.length,...kept);
-  localStorage.setItem("kochIskolaTimetableVersion","2");
- }
  const lower12=[
   ["Magyar nyelv és irodalom","Matematika","Testnevelés","Ének-zene"],
   ["Matematika","Magyar nyelv és irodalom","Vizuális kultúra","Természettudomány"],
@@ -353,20 +339,51 @@ function initializeClassTimetables(){
   ["Matematika","Magyar nyelv és irodalom","Kémia","Angol nyelv","Földrajz","Technika és tervezés"],
   ["Magyar nyelv és irodalom","Matematika","Biológia","Történelem","Testnevelés","Etika"]
  ];
+ const entries=getTimetable();
+ // Egyszeri frissítés: a régi automatikus mintarendet eltávolítjuk, a kézzel szerkesztett órákat megtartjuk.
+ if(localStorage.getItem("kochIskolaTimetableVersion")!=="3"){
+  const classIndex=Object.fromEntries(classes.map((c,i)=>[c,i]));
+  const dayIndex=Object.fromEntries(days.map((d,i)=>[d,i]));
+  const oldPlanFor=(grade,di)=>grade<=2?lower12[di]:grade<=4?lower34[di]:upper[di];
+  const kept=entries.filter(x=>{
+   const ci=classIndex[x.className],di=dayIndex[x.day],lesson=Number(x.lesson);
+   if(ci===undefined||di===undefined||lesson<1||lesson>8)return true;
+   const grade=Number(String(x.className).split(".")[0]);
+   const old=oldSubjects[(ci+di*2+lesson-1)%oldSubjects.length];
+   const expected=oldPlanFor(grade,di)[lesson-1];
+   return !(expected&&x.subject===expected&&x.teacher===old[1]);
+  });
+  entries.splice(0,entries.length,...kept);
+  localStorage.setItem("kochIskolaTimetableVersion","3");
+ }
+ // Az új órarendben egy pedagógus egy időpontban legfeljebb egy osztályban tanít.
+ const teacherBusy=new Set();
  classes.forEach((className,ci)=>{
   const grade=Number(className.split(".")[0]);
   const plan=grade<=2?lower12:grade<=4?lower34:upper;
   plan.forEach((subjects,di)=>{
    subjects.forEach((subject,li)=>{
-    const lesson=String(li+1);
-    const exists=entries.some(x=>x.className===className&&x.day===days[di]&&String(x.lesson)===lesson);
-    if(!exists)entries.push({className,day:days[di],lesson,subject,teacher:teachers[subject]||"Koch Szabó Lili"});
+    if(entries.some(x=>x.className===className&&x.day===days[di]&&String(x.lesson)===String(li+1)))return;
+    const preferred=teacherOptions[subject]||["Koch Szabó Lili"];
+    const target=1+((ci*3+di*2)%Math.max(1,9-subjects.length))+li;
+    const periods=Array.from({length:8},(_,i)=>i+1).sort((a,b)=>Math.abs(a-target)-Math.abs(b-target));
+    let placed=false;
+    for(const period of periods){
+     if(entries.some(x=>x.className===className&&x.day===days[di]&&Number(x.lesson)===period))continue;
+     const teacher=preferred.find(t=>!teacherBusy.has(t+"|"+days[di]+"|"+period));
+     if(!teacher)continue;
+     entries.push({className,day:days[di],lesson:String(period),subject,teacher,room:className+" terem"});
+     teacherBusy.add(teacher+"|"+days[di]+"|"+period);
+     placed=true;break;
+    }
+    if(!placed)console.warn("Nem sikerült szabad időpontot találni:",className,days[di],subject);
    });
   });
  });
+ // A meglévő kézi órák tanári foglaltságát is figyelembe vesszük.
+ entries.forEach(x=>{if(x.teacher&&x.day&&x.lesson)teacherBusy.add(x.teacher+"|"+x.day+"|"+Number(x.lesson));});
  localStorage.setItem("kochIskolaTimetable",JSON.stringify(entries));
 }
-
 function renderTimetableViews(){
  const entries=getTimetable();
  const days=["Hétfő","Kedd","Szerda","Csütörtök","Péntek"];
