@@ -103,7 +103,7 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 <option value="student_noel">Takács Noel | Tanuló – 1.B</option>
 <option value="parent">Koch Szülő | Szülő – Koch Viktor gondviselője</option>
 </select>
-<button type="button" onclick="login()">Belépés</button>
+<button id="loginButton" type="button" onclick="window.login()">Belépés</button>
 <p class="small">Bemutató mód: a szerepkör szabadon választható, ezért csak kitalált adatokkal használd.</p>
 <p id="loginError" class="small" role="status" aria-live="polite"></p>
 </section>
@@ -604,8 +604,9 @@ function startDemoRole(role,name,studentName,className,parentChild){
  renderAbsenceJustificationRequests();
 }
 function login(){
- const profile=document.getElementById("loginProfile").value;
+ const profile=document.getElementById("loginProfile")?.value||"";
  const errorBox=document.getElementById("loginError");
+ if(!errorBox){alert("A belépési felület hibásan töltődött be. Frissítsd az oldalt!");return;}
  const profiles={
   deputy:{name:"Koch László",role:"deputy"},
   admin:{name:"Koch Szabó Dániel",role:"admin"},
@@ -628,8 +629,16 @@ function login(){
  };
  errorBox.textContent="";
  if(!profiles[profile]){errorBox.textContent="Kérlek, válassz egy felhasználót!";return;}
- startDemoRole(profiles[profile].role,profiles[profile].name,profiles[profile].studentName,profiles[profile].className,profiles[profile].parentChild);
+ try{
+  startDemoRole(profiles[profile].role,profiles[profile].name,profiles[profile].studentName,profiles[profile].className,profiles[profile].parentChild);
+ }catch(error){
+  console.error("Belépési hiba:",error);
+  document.getElementById("login").classList.remove("hidden");
+  document.getElementById("dashboard").classList.add("hidden");
+  errorBox.textContent="Nem sikerült megnyitni a felületet. Frissítsd az oldalt, majd próbáld újra. ("+(error.message||"ismeretlen hiba")+")";
+ }
 }
+window.login=login;
 function demoLogout(){
  window.currentDemoUser=null;window.currentDemoStudent=null;window.currentDemoClass=null;window.currentDemoChild=null;
  document.getElementById("dashboard").classList.add("hidden");
