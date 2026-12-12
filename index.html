@@ -755,8 +755,12 @@ function renderDisciplineTools(){
  const available=leader?Object.keys(demoStudents):classes;
  const classOptions=available.map(c=>"<option value='"+escapeText(c)+"'>"+escapeText(c)+"</option>").join("");
  const types=leader?["Osztályfőnöki figyelmeztetés","Osztályfőnöki intő","Igazgatói figyelmeztetés","Igazgatói intő"]:["Osztályfőnöki figyelmeztetés","Osztályfőnöki intő"];
- controls.innerHTML="<label>Osztály</label><select id='"+prefix+"Class' onchange='updateDisciplineStudents()'>"+classOptions+"</select><label>Tanuló</label><select id='"+prefix+"Student'></select><label>Beírás típusa</label><select id='"+prefix+"Type'>"+types.map(t=>"<option>"+escapeText(t)+"</option>").join("")+"</select><label>Dátum</label><input id='"+prefix+"Date' type='date'><label>Indoklás</label><textarea id='"+prefix+"Reason' rows='3' maxlength='500' placeholder='A beírás indoklása'></textarea><button type='button' onclick='addDisciplineEntry()'>Beírás mentése</button>";
- updateDisciplineStudents();
+ if(!controls.dataset.initialized){
+  controls.innerHTML="<label>Osztály</label><select id='"+prefix+"Class' onchange='updateDisciplineStudents()'>"+classOptions+"</select><label>Tanuló</label><select id='"+prefix+"Student'></select><label>Beírás típusa</label><select id='"+prefix+"Type'>"+types.map(t=>"<option>"+escapeText(t)+"</option>").join("")+"</select><label>Dátum</label><input id='"+prefix+"Date' type='date'><label>Indoklás</label><textarea id='"+prefix+"Reason' rows='3' maxlength='500' placeholder='A beírás indoklása'></textarea><button type='button' onclick='addDisciplineEntry()'>Beírás mentése</button>";
+  const dateInput=document.getElementById(prefix+"Date");if(dateInput)dateInput.value=new Date().toISOString().slice(0,10);
+  controls.dataset.initialized="true";
+  updateDisciplineStudents();
+ }
  const entries=getDisciplineEntries().filter(x=>leader||classes.includes(x.className)).sort((a,b)=>b.date.localeCompare(a.date));
  list.innerHTML=entries.length?entries.map(x=>"<div class='card'><b>"+escapeText(x.date)+" · "+escapeText(x.className)+" · "+escapeText(x.student)+"</b><p>"+escapeText(x.type)+"</p><p>"+escapeText(x.reason)+"</p><p class='small'>Rögzítette: "+escapeText(x.author)+"</p>"+(x.withdrawn?"<p class='small' style='color:#a33;font-weight:700'>Visszavonva · "+escapeText(x.withdrawnBy||"Iskolavezetés")+(x.withdrawnAt?" · "+new Date(x.withdrawnAt).toLocaleString("hu-HU"):"")+"</p>":(isSchoolLeader()?"<button class='logout' type='button' onclick='withdrawDisciplineEntry("+Number(x.id)+")'>Beírás visszavonása</button>":""))+"</div>").join(""):"<p class='small'>Még nincs rögzített fegyelmi beírás.</p>";
 }
@@ -782,7 +786,7 @@ function addDisciplineEntry(){
  if(!student||!date||!reason){alert("Válassz tanulót és dátumot, és írd le az indoklást.");return;}
  if(!(demoStudents[cls]||[]).includes(student)){alert("A kiválasztott tanuló nem tartozik ehhez az osztályhoz.");return;}
  const entries=getDisciplineEntries();entries.push({id:Date.now(),className:cls,student,type,date,reason,author:window.currentDemoUser||"Iskolai vezető"});
- localStorage.setItem("kochIskolaDisciplineEntries",JSON.stringify(entries));renderDisciplineTools();alert("A fegyelmi beírás mentve.");
+ localStorage.setItem("kochIskolaDisciplineEntries",JSON.stringify(entries));const reasonField=document.getElementById(prefix+"Reason");if(reasonField)reasonField.value="";renderDisciplineTools();alert("A fegyelmi beírás mentve.");
 }
 function getAttendance(){try{return JSON.parse(localStorage.getItem("kochIskolaAttendance")||"[]");}catch(e){return [];}}
 function updateAttendanceStudents(){
