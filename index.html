@@ -146,7 +146,7 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 </div>
 
 <div id="teacher" class="hidden">
-<div class="panel homeroom-panel"><h2>Osztályfőnöki óra és feladatok</h2><p class="small">A saját osztályod tanulóinak hiányzását itt tudod igazoltként rögzíteni.</p><div id="teacherHomeroomControls"></div><div id="teacherHomeroomAttendanceList"></div></div>
+<div class="panel homeroom-panel"><h2>Osztályfőnöki óra és feladatok</h2><p class="small">A saját osztályod tanulóinak hiányzását itt tudod osztályfőnöki igazolással rögzíteni.</p><div id="teacherHomeroomControls"></div><div id="teacherHomeroomAttendanceList"></div></div>
 <div class="panel" id="teacherTimetablePanel">
 <h2>Saját órarendem</h2>
 <p class="small">Itt kizárólag a belépett pedagógus órái jelennek meg, osztály és tantárgy szerint.</p>
@@ -534,8 +534,10 @@ function renderSubstitutions(){
  const items=getSubstitutions().slice().sort((a,b)=>a.date.localeCompare(b.date)||Number(a.lesson)-Number(b.lesson));
  box.innerHTML=items.length?items.map(x=>"<div class='card'><b>"+escapeText(x.date)+" · "+escapeText(x.className)+" · "+escapeText(x.lesson)+". óra</b><p>"+escapeText(x.subject)+"</p><p class='small'>Eredeti tanár: "+escapeText(x.originalTeacher)+"<br>Helyettes: <b>"+escapeText(x.subTeacher)+"</b>"+(x.reason?"<br>Megjegyzés: "+escapeText(x.reason):"")+"</p><button class='logout' type='button' onclick='deleteSubstitution("+Number(x.id)+")'>Törlés</button></div>").join(""):"<p class='small'>Még nincs rögzített helyettesítés.</p>";
 }
+function isSchoolLeader(){return ["Koch Szabó Dániel","Koch László"].includes(window.currentDemoUser);}
 function getHomeroomClasses(){
- // Minden évfolyamhoz legyen kijelölt osztályfőnök; az eredeti beosztásokat megtartjuk.
+ // Az osztályfőnök csak a saját osztályát kezelheti; az igazgató és helyettese minden osztályt.
+ if(isSchoolLeader())return Object.keys(demoStudents);
  const assignments={"Koch Viktor":["1.A"],"Németh Péter":["1.B"],"Koch Szabó Dániel":["2.A"],"Szabó Márton":["2.B"],"Koch Szabó Lili":["3.A"],"Balogh Katalin":["3.B"],"Farkas Andrea":["4.A"],"Tóth Réka":["4.B"],"Koch Szabó Bendegúz":["5.A"],"Horváth Zoltán":["5.B"],"Varga Eszter":["6.A"],"Kiss Júlia":["6.B"],"Molnár Gábor":["7.A"],"Oláh Bence":["7.B"],"Koch László":["8.A"],"Pál Zsuzsa":["8.B"]};
  const grades=assignments[window.currentDemoUser]||[];
  return Object.keys(demoStudents).filter(c=>grades.includes(c));
@@ -544,13 +546,14 @@ function getHomeroomPrefix(){const active=getActivePortal();return active.id==="
 function renderHomeroomTools(){
  const prefix=getHomeroomPrefix(),controls=document.getElementById(prefix+"Controls"),list=document.getElementById(prefix+"AttendanceList");
  if(!controls||!list)return;
- const classes=getHomeroomClasses();
+ const classes=getHomeroomClasses(),leader=isSchoolLeader();
  if(!classes.length){controls.innerHTML="<p class='small'>Ehhez a profilhoz nincs osztályfőnöki beosztás.</p>";list.innerHTML="";return;}
  const opts=classes.map(c=>"<option value='"+escapeText(c)+"'>"+escapeText(c)+"</option>").join("");
- controls.innerHTML="<label>Osztály</label><select id='"+prefix+"Class' onchange='updateHomeroomStudents()'>"+opts+"</select><label>Tanuló</label><select id='"+prefix+"Student'></select><label>Dátum</label><input id='"+prefix+"Date' type='date'><label>Óra</label><select id='"+prefix+"Lesson'>"+[1,2,3,4,5,6,7,8].map(n=>"<option value='"+n+"'>"+n+". óra</option>").join("")+"</select><label>Megjegyzés</label><input id='"+prefix+"Reason' maxlength='200' placeholder='Opcionális megjegyzés'><button type='button' onclick='addHomeroomJustifiedAbsence()'>Hiányzás igazolása</button>";
+ const typeControl=leader?"<label>Igazolás típusa</label><select id='"+prefix+"Type'><option value='Osztályfőnöki igazolás'>Osztályfőnöki igazolás</option><option value='Igazgatói igazolás'>Igazgatói igazolás</option></select>":"";
+ controls.innerHTML="<label>Osztály</label><select id='"+prefix+"Class' onchange='updateHomeroomStudents()'>"+opts+"</select><label>Tanuló</label><select id='"+prefix+"Student'></select><label>Dátum</label><input id='"+prefix+"Date' type='date'><label>Óra</label><select id='"+prefix+"Lesson'>"+[1,2,3,4,5,6,7,8].map(n=>"<option value='"+n+"'>"+n+". óra</option>").join("")+"</select>"+typeControl+"<label>Megjegyzés</label><input id='"+prefix+"Reason' maxlength='200' placeholder='Opcionális megjegyzés'><button type='button' onclick='addHomeroomJustifiedAbsence()'>Hiányzás igazolása</button>";
  updateHomeroomStudents();
  const items=getAttendance().filter(x=>classes.includes(x.className)).sort((a,b)=>b.date.localeCompare(a.date));
- list.innerHTML=items.length?items.map(x=>"<div class='card'><b>"+escapeText(x.date)+" · "+escapeText(x.className)+" · "+escapeText(x.student)+"</b><p>"+escapeText(x.lesson)+". óra – "+escapeText(x.status)+"</p>"+(x.reason?"<p>"+escapeText(x.reason)+"</p>":"")+"</div>").join(""):"<p class='small'>Még nincs rögzített hiányzás a saját osztályaidban.</p>";
+ list.innerHTML=items.length?items.map(x=>"<div class='card'><b>"+escapeText(x.date)+" · "+escapeText(x.className)+" · "+escapeText(x.student)+"</b><p>"+escapeText(x.lesson)+". óra – "+escapeText(x.status)+"</p>"+(x.justificationType?"<p class='small'>"+escapeText(x.justificationType)+"</p>":"")+(x.reason?"<p>"+escapeText(x.reason)+"</p>":"")+"</div>").join(""):"<p class='small'>Még nincs rögzített hiányzás a kezelhető osztályokban.</p>";
 }
 function updateHomeroomStudents(){
  const prefix=getHomeroomPrefix(),cls=document.getElementById(prefix+"Class")?.value,sel=document.getElementById(prefix+"Student");
@@ -558,12 +561,14 @@ function updateHomeroomStudents(){
  sel.innerHTML=(demoStudents[cls]||[]).map(n=>"<option value='"+escapeText(n)+"'>"+escapeText(n)+"</option>").join("");
 }
 function addHomeroomJustifiedAbsence(){
- const prefix=getHomeroomPrefix(),cls=document.getElementById(prefix+"Class")?.value,student=document.getElementById(prefix+"Student")?.value,date=document.getElementById(prefix+"Date")?.value,lesson=document.getElementById(prefix+"Lesson")?.value,reason=document.getElementById(prefix+"Reason")?.value.trim();
- if(!getHomeroomClasses().includes(cls)){alert("Csak a saját osztályaidban rögzíthetsz hiányzást.");return;}
+ const prefix=getHomeroomPrefix(),cls=document.getElementById(prefix+"Class")?.value,student=document.getElementById(prefix+"Student")?.value,date=document.getElementById(prefix+"Date")?.value,lesson=document.getElementById(prefix+"Lesson")?.value,reason=document.getElementById(prefix+"Reason")?.value.trim(),leader=isSchoolLeader(),justificationType=leader?(document.getElementById(prefix+"Type")?.value||""):"Osztályfőnöki igazolás";
+ if(!getHomeroomClasses().includes(cls)){alert("Ehhez az osztályhoz nincs jogosultságod.");return;}
+ if(leader&&!["Osztályfőnöki igazolás","Igazgatói igazolás"].includes(justificationType)){alert("Válassz érvényes igazolástípust.");return;}
  if(!student||!date){alert("Válassz tanulót és dátumot.");return;}
+ if(!(demoStudents[cls]||[]).includes(student)){alert("A kiválasztott tanuló nem tartozik ehhez az osztályhoz.");return;}
  const items=getAttendance();
  if(items.some(x=>x.className===cls&&x.student===student&&x.date===date&&String(x.lesson)===String(lesson))){alert("Ehhez a tanulóhoz, dátumhoz és órához már van hiányzási bejegyzés.");return;}
- items.push({id:Date.now()+Math.floor(Math.random()*1000),className:cls,student,date,lesson,status:"Igazolt hiányzás",reason,author:window.currentDemoUser+" – osztályfőnök"});
+ items.push({id:Date.now()+Math.floor(Math.random()*1000),className:cls,student,date,lesson,status:"Igazolt hiányzás",justificationType,reason,author:window.currentDemoUser+" – "+justificationType});
  localStorage.setItem("kochIskolaAttendance",JSON.stringify(items));
  renderAttendance();renderHomeroomTools();alert("A hiányzást igazoltként rögzítettem.");
 }
