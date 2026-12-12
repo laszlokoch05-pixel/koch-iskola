@@ -981,7 +981,8 @@ function startDemoRole(role,name,studentName,className,parentChild){
  document.getElementById("welcome").textContent="Üdvözlünk, "+name+"!";
  document.getElementById("roleName").textContent="Bemutató mód – "+labels[role];
  ["student","teacher","parent","principal"].forEach(id=>document.getElementById(id)?.classList.add("hidden"));
- document.getElementById(ids[role]).classList.remove("hidden");\n if(role==="teacher"||role==="admin"||role==="deputy")renderOwnProfile();
+ document.getElementById(ids[role]).classList.remove("hidden");
+ if(role==="teacher"||role==="admin"||role==="deputy")renderOwnProfile();
  renderDemoGrades();
  renderNotes();
  renderAttendance();
