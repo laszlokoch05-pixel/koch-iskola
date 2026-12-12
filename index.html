@@ -62,7 +62,7 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 <div class="panel">
 <h2>Diákfelület</h2>
 <div class="grid">
-<div class="card"><h3>Jegyek</h3><p>Matematika: 5</p><p>Magyar: 4</p><p>Történelem: 5</p><p>Angol: 4</p></div>
+<div class="card"><h3>Jegyek</h3><p>Matematika: 5</p><p>Magyar: 4</p><p>Történelem: 5</p><p>Angol: 4</p><div id="studentGradeList"><p class="small">A tanár által rögzített tesztjegyek itt jelennek meg.</p></div></div>
 <div class="card"><h3>Hiányzások</h3><p>Igazolt: 2 óra</p><p>Igazolatlan: 0 óra</p></div>
 <div class="card"><h3>Házi feladat</h3><p>Matematika: 45. oldal, 3. feladat</p><p>Angol: 10 új szó</p></div>
 </div>
@@ -112,6 +112,20 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 </main>
 
 <script>
+function getDemoGrades(){
+ try{return JSON.parse(localStorage.getItem("kochIskolaDemoGrades")||"[]");}
+ catch(e){return [];}
+}
+function renderDemoGrades(){
+ const grades=getDemoGrades();
+ const teacherList=document.getElementById("gradeList");
+ const studentList=document.getElementById("studentGradeList");
+ if(teacherList) teacherList.innerHTML=grades.length?grades.map(g=>"<p>"+escapeText(g.student)+" – "+escapeText(g.subject)+": "+g.grade+"</p>").join(""):"<p class='small'>Még nincs rögzített tesztjegy.</p>";
+ if(studentList) studentList.innerHTML=grades.length?grades.map(g=>"<p>"+escapeText(g.student)+" – "+escapeText(g.subject)+": "+g.grade+"</p>").join(""):"<p class='small'>Még nincs rögzített tesztjegy.</p>";
+}
+function escapeText(value){
+ return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
 function startDemoRole(role,name){
  const ids={admin:"principal",teacher:"teacher",student:"student",parent:"parent"};
  const labels={admin:"Igazgató",teacher:"Tanár",student:"Diák",parent:"Szülő"};
@@ -121,6 +135,7 @@ function startDemoRole(role,name){
  document.getElementById("roleName").textContent="Bemutató mód – "+labels[role];
  ["student","teacher","parent","principal"].forEach(id=>document.getElementById(id)?.classList.add("hidden"));
  document.getElementById(ids[role]).classList.remove("hidden");
+ renderDemoGrades();
 }
 function login(){
  const name=document.getElementById("loginName").value.trim();
@@ -142,9 +157,10 @@ const student=document.getElementById("studentName").value.trim();
 const subject=document.getElementById("subject").value.trim();
 const grade=document.getElementById("grade").value;
 if(!student||!subject){alert("Töltsd ki a mezőket!");return;}
-const item=document.createElement("p");
-item.textContent=student+" – "+subject+": "+grade;
-document.getElementById("gradeList").appendChild(item);
+const grades=getDemoGrades();
+grades.push({student,subject,grade});
+localStorage.setItem("kochIskolaDemoGrades",JSON.stringify(grades));
+renderDemoGrades();
 document.getElementById("studentName").value="";
 document.getElementById("subject").value="";
 }
