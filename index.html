@@ -536,6 +536,7 @@ function renderSubstitutions(){
  box.innerHTML=items.length?items.map(x=>"<div class='card'><b>"+escapeText(x.date)+" · "+escapeText(x.className)+" · "+escapeText(x.lesson)+". óra</b><p>"+escapeText(x.subject)+"</p><p class='small'>Eredeti tanár: "+escapeText(x.originalTeacher)+"<br>Helyettes: <b>"+escapeText(x.subTeacher)+"</b>"+(x.reason?"<br>Megjegyzés: "+escapeText(x.reason):"")+"</p><button class='logout' type='button' onclick='deleteSubstitution("+Number(x.id)+")'>Törlés</button></div>").join(""):"<p class='small'>Még nincs rögzített helyettesítés.</p>";
 }
 function isSchoolLeader(){return ["Koch Szabó Dániel","Koch László"].includes(window.currentDemoUser);}
+function canManageAllDiscipline(){return isSchoolLeader()||window.currentDemoUser==="Koch Szabó Bendegúz";}
 function getHomeroomClasses(){
  // Az osztályfőnök csak a saját osztályát kezelheti; az igazgató és helyettese minden osztályt.
  if(isSchoolLeader())return Object.keys(demoStudents);
@@ -575,7 +576,7 @@ function addHomeroomJustifiedAbsence(){
 }
 function getDisciplineEntries(){try{return JSON.parse(localStorage.getItem("kochIskolaDisciplineEntries")||"[]");}catch(e){return [];}}
 function renderDisciplineTools(){
- const active=getActivePortal(),leader=isSchoolLeader(),prefix=active.id==="principal"?"principalDiscipline":"teacherDiscipline";
+ const active=getActivePortal(),leader=canManageAllDiscipline(),prefix=active.id==="principal"?"principalDiscipline":"teacherDiscipline";
  const controls=document.getElementById(prefix+"Controls"),list=document.getElementById(prefix+"List");if(!controls||!list)return;
  const classes=getHomeroomClasses();
  if(!leader&&!classes.length){controls.innerHTML="<p class='small'>Ehhez a profilhoz nincs osztályfőnöki beosztás.</p>";list.innerHTML="";return;}
@@ -592,7 +593,7 @@ function updateDisciplineStudents(){
  if(!sel)return;sel.innerHTML=(demoStudents[cls]||[]).map(n=>"<option value='"+escapeText(n)+"'>"+escapeText(n)+"</option>").join("");
 }
 function addDisciplineEntry(){
- const active=getActivePortal(),leader=isSchoolLeader(),prefix=active.id==="principal"?"principalDiscipline":"teacherDiscipline";
+ const active=getActivePortal(),leader=canManageAllDiscipline(),prefix=active.id==="principal"?"principalDiscipline":"teacherDiscipline";
  const cls=document.getElementById(prefix+"Class")?.value,student=document.getElementById(prefix+"Student")?.value,type=document.getElementById(prefix+"Type")?.value,date=document.getElementById(prefix+"Date")?.value,reason=document.getElementById(prefix+"Reason")?.value.trim();
  const allowedTypes=leader?["Osztályfőnöki figyelmeztetés","Osztályfőnöki intő","Igazgatói figyelmeztetés","Igazgatói intő"]:["Osztályfőnöki figyelmeztetés","Osztályfőnöki intő"];
  if(!(leader?Object.keys(demoStudents):getHomeroomClasses()).includes(cls)){alert("Ehhez az osztályhoz nincs jogosultságod.");return;}
@@ -875,7 +876,7 @@ function startDemoRole(role,name,studentName,className,parentChild){
  renderAbsenceJustificationRequests();
  renderHomeroomTools();
  const homeroomTile=document.getElementById("homeroomTile");if(homeroomTile)homeroomTile.classList.toggle("hidden",getHomeroomClasses().length===0);
- const disciplineTile=document.getElementById("disciplineTile");if(disciplineTile)disciplineTile.classList.toggle("hidden",!(isSchoolLeader()||getHomeroomClasses().length>0));
+ const disciplineTile=document.getElementById("disciplineTile");if(disciplineTile)disciplineTile.classList.toggle("hidden",!(canManageAllDiscipline()||getHomeroomClasses().length>0));
  renderDisciplineTools();
 }
 function login(){
