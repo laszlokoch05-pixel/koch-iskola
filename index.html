@@ -100,6 +100,9 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 <option value="teacher_Horváth Zoltán">Horváth Zoltán | Tanár – Digitális kultúra</option>
 <option value="teacher_Kiss Júlia">Kiss Júlia | Tanár – Kémia</option>
 <option value="teacher_Oláh Bence">Oláh Bence | Tanár – Német nyelv</option>
+<option value="teacher_Pál Zsuzsa">Pál Zsuzsa | Tanár – Ének-zene</option>
+<option value="teacher_Kelemen András">Kelemen András | Tanár – Technika és testnevelés</option>
+<option value="teacher_Barta Éva">Barta Éva | Tanár – Környezetismeret</option>
 <option value="secretary">Koch Szabó Bendegúz | Iskolatitkár</option>
 <option value="student">Koch Viktor | Tanuló – 1.B</option>
 <option value="student_luca">Papp Luca | Tanuló – 1.B</option>
@@ -244,11 +247,14 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 <div class="card"><h3>Tóth Réka</h3><p>Földrajz</p></div>
 <div class="card"><h3>Horváth Zoltán</h3><p>Digitális kultúra</p></div>
 <div class="card"><h3>Kiss Júlia</h3><p>Kémia</p></div>
-<div class="card"><h3>Oláh Bence</h3><p>Német nyelv</p></div></div><div class="panel"><h2>Órarend kezelése</h2><p class="small">Az igazgató és az igazgatóhelyettes itt adhat hozzá, módosíthat vagy törölhet órákat a bemutató rendszerben.</p>
+<div class="card"><h3>Oláh Bence</h3><p>Német nyelv</p></div>
+<div class="card"><h3>Pál Zsuzsa</h3><p>Ének-zene</p></div>
+<div class="card"><h3>Kelemen András</h3><p>Technika és testnevelés</p></div>
+<div class="card"><h3>Barta Éva</h3><p>Környezetismeret</p></div></div><div class="panel"><h2>Órarend kezelése</h2><p class="small">Az igazgató és az igazgatóhelyettes itt adhat hozzá, módosíthat vagy törölhet órákat a bemutató rendszerben.</p>
 <div class="timetable-toolbar"><label for="ttClass"><b>1. Válassz osztályt</b></label><select id="ttClass" onchange="renderTimetableViews()"><option>1.A</option><option>1.B</option><option>2.A</option><option>2.B</option><option>3.A</option><option>3.B</option><option>4.A</option><option>4.B</option><option>5.A</option><option>5.B</option><option>6.A</option><option>6.B</option><option>7.A</option><option>7.B</option><option>8.A</option><option>8.B</option></select></div>
 <h3 id="timetableClassTitle">1.A osztály órarendje</h3><p class="small">Az órarend napokra bontva jelenik meg. Válaszd ki a napot, amelynek az óráit szeretnéd kezelni.</p>
 <div id="timetableGrid"></div>
-<details class="timetable-editor"><summary>Új óra hozzáadása / módosítása</summary><label for="ttDay">Nap</label><select id="ttDay"><option>Hétfő</option><option>Kedd</option><option>Szerda</option><option>Csütörtök</option><option>Péntek</option></select><label for="ttLesson">Óra</label><select id="ttLesson"><option value="1">1. óra</option><option value="2">2. óra</option><option value="3">3. óra</option><option value="4">4. óra</option><option value="5">5. óra</option><option value="6">6. óra</option><option value="7">7. óra</option><option value="8">8. óra</option></select><label for="ttSubject">Tantárgy</label><select id="ttSubject"><option>Magyar nyelv és irodalom</option><option>Matematika</option><option>Történelem</option><option>Angol nyelv</option><option>Német nyelv</option><option>Biológia</option><option>Fizika</option><option>Kémia</option><option>Földrajz</option><option>Digitális kultúra</option><option>Testnevelés</option><option>Ének-zene</option></select><label for="ttTeacher">Tanár</label><select id="ttTeacher"><option>Koch Szabó Lili</option><option>Koch László</option><option>Koch Szabó Dániel</option><option>Farkas Andrea</option><option>Németh Péter</option><option>Varga Eszter</option><option>Szabó Márton</option><option>Balogh Katalin</option><option>Molnár Gábor</option><option>Tóth Réka</option><option>Horváth Zoltán</option><option>Kiss Júlia</option><option>Oláh Bence</option></select><button onclick="addTimetableEntry()">Óra mentése</button></details>
+<details class="timetable-editor"><summary>Új óra hozzáadása / módosítása</summary><label for="ttDay">Nap</label><select id="ttDay"><option>Hétfő</option><option>Kedd</option><option>Szerda</option><option>Csütörtök</option><option>Péntek</option></select><label for="ttLesson">Óra</label><select id="ttLesson"><option value="1">1. óra</option><option value="2">2. óra</option><option value="3">3. óra</option><option value="4">4. óra</option><option value="5">5. óra</option><option value="6">6. óra</option><option value="7">7. óra</option><option value="8">8. óra</option></select><label for="ttSubject">Tantárgy</label><select id="ttSubject"><option>Magyar nyelv és irodalom</option><option>Matematika</option><option>Történelem</option><option>Angol nyelv</option><option>Német nyelv</option><option>Biológia</option><option>Fizika</option><option>Kémia</option><option>Földrajz</option><option>Digitális kultúra</option><option>Testnevelés</option><option>Ének-zene</option></select><label for="ttTeacher">Tanár</label><select id="ttTeacher"><option>Koch Szabó Lili</option><option>Koch László</option><option>Koch Szabó Dániel</option><option>Farkas Andrea</option><option>Németh Péter</option><option>Varga Eszter</option><option>Szabó Márton</option><option>Balogh Katalin</option><option>Molnár Gábor</option><option>Tóth Réka</option><option>Horváth Zoltán</option><option>Kiss Júlia</option><option>Oláh Bence</option><option>Pál Zsuzsa</option><option>Kelemen András</option><option>Barta Éva</option></select><button onclick="addTimetableEntry()">Óra mentése</button></details>
 <h3>Az osztály óráinak kezelése</h3><div id="timetableManageList"></div></div></div>
 </div>
 </section>
@@ -306,41 +312,39 @@ function backToRoster(){
 function getTimetable(){try{return JSON.parse(localStorage.getItem("kochIskolaTimetable")||"[]");}catch(e){return [];}}
 function initializeClassTimetables(){
  const classes=Object.keys(demoStudents),days=["Hétfő","Kedd","Szerda","Csütörtök","Péntek"];
- const teacherOptions={
+ const teachers=["Koch Szabó Lili","Farkas Andrea","Németh Péter","Varga Eszter","Szabó Márton","Balogh Katalin","Molnár Gábor","Tóth Réka","Horváth Zoltán","Kiss Júlia","Oláh Bence","Koch Szabó Dániel","Koch László","Pál Zsuzsa","Kelemen András","Barta Éva"];
+ const preferred={
   "Matematika":["Koch Szabó Lili","Molnár Gábor"],
   "Magyar nyelv és irodalom":["Farkas Andrea","Koch Szabó Lili"],
   "Angol nyelv":["Varga Eszter","Oláh Bence"],
   "Történelem":["Németh Péter","Koch Szabó Dániel"],
-  "Testnevelés":["Szabó Márton","Molnár Gábor"],
-  "Természettudomány":["Balogh Katalin","Tóth Réka"],
-  "Környezetismeret":["Balogh Katalin"],
+  "Testnevelés":["Szabó Márton","Kelemen András"],
+  "Természettudomány":["Balogh Katalin","Barta Éva"],
+  "Környezetismeret":["Barta Éva","Balogh Katalin"],
   "Digitális kultúra":["Horváth Zoltán","Molnár Gábor"],
   "Földrajz":["Tóth Réka","Balogh Katalin"],
-  "Fizika":["Molnár Gábor","Koch Szabó Dániel"],
+  "Fizika":["Molnár Gábor","Németh Péter"],
   "Kémia":["Kiss Júlia","Balogh Katalin"],
   "Német nyelv":["Oláh Bence","Varga Eszter"],
-  "Ének-zene":["Koch Szabó Dániel","Farkas Andrea"],
-  "Vizuális kultúra":["Farkas Andrea","Koch Szabó Lili"],
-  "Technika és tervezés":["Horváth Zoltán","Koch László"],
-  "Etika":["Koch László","Koch Szabó Dániel"],
+  "Ének-zene":["Pál Zsuzsa","Koch Szabó Dániel"],
+  "Vizuális kultúra":["Farkas Andrea","Pál Zsuzsa"],
+  "Technika és tervezés":["Horváth Zoltán","Kelemen András"],
+  "Etika":["Koch László","Barta Éva"],
   "Biológia":["Balogh Katalin","Kiss Júlia"]
  };
- const defaultTeachers={
-  "Matematika":"Koch Szabó Lili","Magyar nyelv és irodalom":"Farkas Andrea","Angol nyelv":"Varga Eszter","Történelem":"Németh Péter","Testnevelés":"Szabó Márton","Természettudomány":"Balogh Katalin","Vizuális kultúra":"Farkas Andrea","Technika és tervezés":"Horváth Zoltán","Digitális kultúra":"Horváth Zoltán","Ének-zene":"Koch Szabó Dániel","Földrajz":"Tóth Réka","Fizika":"Molnár Gábor","Kémia":"Kiss Júlia","Német nyelv":"Oláh Bence","Biológia":"Balogh Katalin","Etika":"Koch László"
- };
  const lower12=[
-  ["Magyar nyelv és irodalom","Matematika","Testnevelés","Ének-zene"],
-  ["Matematika","Magyar nyelv és irodalom","Vizuális kultúra","Természettudomány"],
-  ["Magyar nyelv és irodalom","Matematika","Testnevelés","Technika és tervezés"],
-  ["Matematika","Magyar nyelv és irodalom","Ének-zene","Angol nyelv"],
-  ["Magyar nyelv és irodalom","Matematika","Testnevelés","Természettudomány"]
+  ["Magyar nyelv és irodalom","Matematika","Testnevelés","Ének-zene","Környezetismeret","Vizuális kultúra"],
+  ["Matematika","Magyar nyelv és irodalom","Vizuális kultúra","Természettudomány","Testnevelés","Ének-zene"],
+  ["Magyar nyelv és irodalom","Matematika","Testnevelés","Technika és tervezés","Környezetismeret","Ének-zene"],
+  ["Matematika","Magyar nyelv és irodalom","Ének-zene","Angol nyelv","Testnevelés","Vizuális kultúra"],
+  ["Magyar nyelv és irodalom","Matematika","Testnevelés","Természettudomány","Technika és tervezés","Etika"]
  ];
  const lower34=[
-  ["Magyar nyelv és irodalom","Matematika","Angol nyelv","Testnevelés","Természettudomány"],
-  ["Matematika","Magyar nyelv és irodalom","Vizuális kultúra","Angol nyelv","Ének-zene"],
-  ["Magyar nyelv és irodalom","Matematika","Természettudomány","Testnevelés","Technika és tervezés"],
-  ["Matematika","Magyar nyelv és irodalom","Angol nyelv","Digitális kultúra","Ének-zene"],
-  ["Magyar nyelv és irodalom","Matematika","Természettudomány","Testnevelés","Etika"]
+  ["Magyar nyelv és irodalom","Matematika","Angol nyelv","Testnevelés","Természettudomány","Ének-zene"],
+  ["Matematika","Magyar nyelv és irodalom","Vizuális kultúra","Angol nyelv","Ének-zene","Testnevelés"],
+  ["Magyar nyelv és irodalom","Matematika","Természettudomány","Testnevelés","Technika és tervezés","Történelem"],
+  ["Matematika","Magyar nyelv és irodalom","Angol nyelv","Digitális kultúra","Ének-zene","Testnevelés"],
+  ["Magyar nyelv és irodalom","Matematika","Természettudomány","Testnevelés","Etika","Vizuális kultúra"]
  ];
  const upper=[
   ["Magyar nyelv és irodalom","Matematika","Angol nyelv","Történelem","Testnevelés","Biológia"],
@@ -349,69 +353,40 @@ function initializeClassTimetables(){
   ["Matematika","Magyar nyelv és irodalom","Kémia","Angol nyelv","Földrajz","Technika és tervezés"],
   ["Magyar nyelv és irodalom","Matematika","Biológia","Történelem","Testnevelés","Etika"]
  ];
- const entries=getTimetable();
- // Egyszeri frissítés: a régi automatikus mintarendet eltávolítjuk, a kézzel szerkesztett órákat megtartjuk.
- if(localStorage.getItem("kochIskolaTimetableVersion")!=="3"){
-  const classIndex=Object.fromEntries(classes.map((c,i)=>[c,i]));
-  const dayIndex=Object.fromEntries(days.map((d,i)=>[d,i]));
-  const oldPlanFor=(grade,di)=>grade<=2?lower12[di]:grade<=4?lower34[di]:upper[di];
-  const kept=entries.filter(x=>{
-   const ci=classIndex[x.className],di=dayIndex[x.day],lesson=Number(x.lesson);
-   if(ci===undefined||di===undefined||lesson<1||lesson>8)return true;
-   const grade=Number(String(x.className).split(".")[0]);
-   const expected=oldPlanFor(grade,di)[lesson-1];
-   return !(expected&&x.subject===expected&&x.teacher===defaultTeachers[expected]);
-  });
-  entries.splice(0,entries.length,...kept);
-  localStorage.setItem("kochIskolaTimetableVersion","3");
- }
- // Az új órarendben egy pedagógus egy időpontban legfeljebb egy osztályban tanít.
- const teacherBusy=new Set();
- // A megmaradó, kézzel felvitt órák időpontjai is foglaltak.
- entries.forEach(x=>{if(x.teacher&&x.day&&x.lesson)teacherBusy.add(x.teacher+"|"+x.day+"|"+Number(x.lesson));});
- classes.forEach((className,ci)=>{
-  const grade=Number(className.split(".")[0]);
-  const plan=grade<=2?lower12:grade<=4?lower34:upper;
-  plan.forEach((subjects,di)=>{
-   subjects.forEach((subject,li)=>{
-    if(entries.some(x=>x.className===className&&x.day===days[di]&&String(x.lesson)===String(li+1)))return;
-    const preferred=teacherOptions[subject]||["Koch Szabó Lili"];
-    const target=1+((ci*3+di*2)%Math.max(1,9-subjects.length))+li;
-    const periods=Array.from({length:8},(_,i)=>i+1).sort((a,b)=>Math.abs(a-target)-Math.abs(b-target));
-    let placed=false;
-    for(const period of periods){
-     if(entries.some(x=>x.className===className&&x.day===days[di]&&Number(x.lesson)===period))continue;
-     const teacher=preferred.find(t=>!teacherBusy.has(t+"|"+days[di]+"|"+period));
-     if(!teacher)continue;
-     entries.push({className,day:days[di],lesson:String(period),subject,teacher,room:className+" terem"});
-     teacherBusy.add(teacher+"|"+days[di]+"|"+period);
-     placed=true;break;
-    }
-    if(!placed)console.warn("Nem sikerült szabad időpontot találni:",className,days[di],subject);
+ const entries=[];
+ // Minden osztály hétfőtől péntekig pontosan hat tanórát kap. A mintarend frissítése a régi órarendet lecseréli.
+ days.forEach((day,di)=>{
+  for(let period=1;period<=6;period++){
+   const busy=new Set();
+   classes.forEach((className,ci)=>{
+    const grade=Number(className.split(".")[0]);
+    const plan=grade<=2?lower12:grade<=4?lower34:upper;
+    const subject=plan[di][period-1];
+    const options=preferred[subject]||[];
+    const teacher=options.find(t=>!busy.has(t))||teachers.find(t=>!busy.has(t));
+    if(!teacher)throw new Error("Nincs szabad pedagógus a "+day+" "+period+". órára.");
+    busy.add(teacher);
+    entries.push({className,day,lesson:String(period),subject,teacher,room:className+" terem",generated:true});
    });
-  });
+  }
  });
- // Az igazgató és az igazgatóhelyettes is kap saját, heti tanórákat.
+ // Az igazgató és az igazgatóhelyettes is rendszeresen tart tanórát a heti mintarendben.
  const leadership=[
-  {teacher:"Koch Szabó Dániel",subject:"Történelem",classes:["1.A","3.A","5.A"]},
-  {teacher:"Koch László",subject:"Etika",classes:["1.B","2.B","4.B"]}
+  {teacher:"Koch Szabó Dániel",className:"5.A",day:"Hétfő",lesson:"4"},
+  {teacher:"Koch Szabó Dániel",className:"3.A",day:"Szerda",lesson:"4"},
+  {teacher:"Koch Szabó Dániel",className:"7.A",day:"Péntek",lesson:"4"},
+  {teacher:"Koch László",className:"4.B",day:"Péntek",lesson:"5"},
+  {teacher:"Koch László",className:"2.B",day:"Péntek",lesson:"5"},
+  {teacher:"Koch László",className:"6.B",day:"Péntek",lesson:"5"}
  ];
- leadership.forEach(person=>{
-  const daySlots=["Hétfő","Szerda","Péntek"];
-  person.classes.forEach((className,i)=>{
-   if(entries.filter(x=>x.teacher===person.teacher).length>=3)return;
-   const day=daySlots[i];
-   if(entries.some(x=>x.teacher===person.teacher&&x.day===day))return;
-   for(let period=1;period<=8;period++){
-    const classBusy=entries.some(x=>x.className===className&&x.day===day&&Number(x.lesson)===period);
-    const teacherBusyNow=entries.some(x=>x.teacher===person.teacher&&x.day===day&&Number(x.lesson)===period);
-    if(classBusy||teacherBusyNow)continue;
-    entries.push({className,day,lesson:String(period),subject:person.subject,teacher:person.teacher,room:className+" terem"});
-    break;
-   }
-  });
+ leadership.forEach(slot=>{
+  const item=entries.find(x=>x.className===slot.className&&x.day===slot.day&&x.lesson===slot.lesson);
+  if(!item)return;
+  const conflict=entries.some(x=>x!==item&&x.teacher===slot.teacher&&x.day===slot.day&&x.lesson===slot.lesson);
+  if(!conflict)item.teacher=slot.teacher;
  });
  localStorage.setItem("kochIskolaTimetable",JSON.stringify(entries));
+ localStorage.setItem("kochIskolaTimetableVersion","4");
 }
 function renderTimetableViews(){
  const entries=getTimetable();
@@ -706,6 +681,9 @@ function login(){
   "teacher_Horváth Zoltán":{name:"Horváth Zoltán",role:"teacher"},
   "teacher_Kiss Júlia":{name:"Kiss Júlia",role:"teacher"},
   "teacher_Oláh Bence":{name:"Oláh Bence",role:"teacher"},
+  "teacher_Pál Zsuzsa":{name:"Pál Zsuzsa",role:"teacher"},
+  "teacher_Kelemen András":{name:"Kelemen András",role:"teacher"},
+  "teacher_Barta Éva":{name:"Barta Éva",role:"teacher"},
   secretary:{name:"Koch Szabó Bendegúz",role:"secretary"},
   student:{name:"Koch Viktor",role:"student",studentName:"Koch Viktor",className:"1.B"},
   student_luca:{name:"Papp Luca",role:"student",studentName:"Papp Luca",className:"1.B"},
