@@ -225,7 +225,7 @@ async function loginDemoPin(){
  const pin=document.getElementById("demoLoginPin").value;
  const role=document.getElementById("demoLoginRole").value;
  const message=document.getElementById("demoLoginMessage");message.textContent="";
- if(!/^[A-Za-z0-9_]{2,24}$/.test(username)||!/^\\d{8}$/.test(pin)){message.textContent="Add meg a tesztfelhasználónevet és a 8 számjegyű PIN-t.";return;}
+ if(!/^[A-Za-z0-9_]{2,24}$/.test(username)||!/^\d{8}$/.test(pin)){message.textContent="Add meg a tesztfelhasználónevet és a 8 számjegyű PIN-t.";return;}
  try{
   const saved=getDemoPins()[username];
   const savedHash=typeof saved==="string"?saved:saved?.hash;
