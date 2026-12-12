@@ -76,7 +76,8 @@ hr{border:0;border-top:1px solid #e7edf4;margin:22px 0}
 /* KOCH ISKOLA 2.0 – új főoldal és admin központ */
 .dashboard-welcome{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:24px 26px!important;background:linear-gradient(120deg,#102a56,#1767b2)!important;color:#fff;border:0!important;border-radius:18px!important;box-shadow:0 12px 30px #102a5622!important}
 .dashboard-welcome h2{color:#fff!important;font-size:clamp(22px,4vw,30px)!important;margin:0 0 5px!important;border:0!important;padding:0!important}
-.dashboard-welcome p{color:#dcecff;margin:0}.welcome-mark{font-size:42px;line-height:1;opacity:.95}
+.dashboard-welcome p{color:#dcecff;margin:0}
+.dashboard-welcome .dashboard-date{margin-top:5px;color:#c7e0fa;font-size:13px;font-weight:600}.welcome-mark{font-size:42px;line-height:1;opacity:.95}
 .dashboard-section-title{margin:24px 0 8px;color:#102a56;font-size:18px;font-weight:800}
 .portal-tiles{gap:15px!important;margin:15px 0 24px!important}
 .portal-tile{min-height:120px!important;border-radius:14px!important;box-shadow:0 5px 14px #18375b18!important;transition:transform .18s ease,box-shadow .18s ease}
@@ -231,7 +232,7 @@ hr{border-color:#e4ebf4}.small{color:var(--muted)}
 </section>
 <section id="dashboard" class="hidden">
 <div class="panel dashboard-welcome">
-<div><h2 id="welcome">Üdvözlünk!</h2><p id="roleName"></p><button class="logout" onclick="demoLogout()">Kilépés</button></div><div class="welcome-mark" aria-hidden="true">✦</div>
+<div><h2 id="welcome">Üdvözlünk!</h2><p id="roleName"></p><p id="dashboardDate" class="dashboard-date"></p><button class="logout" onclick="demoLogout()">Kilépés</button></div><div class="welcome-mark" aria-hidden="true">✦</div>
 </div>
 <div class="dashboard-section-title">Gyors elérés</div>
 <nav class="portal-tiles" aria-label="Főmenü">
@@ -241,6 +242,7 @@ hr{border-color:#e4ebf4}.small{color:var(--muted)}
 <button class="portal-tile" type="button" onclick="openPortalSection('házi feladat')"><span class="tile-icon">▤</span><span class="tile-label">Házi feladat</span></button>
 <button class="portal-tile" type="button" onclick="openPortalSection('kérelmek')"><span class="tile-icon">@</span><span class="tile-label">e-Ügyintézés</span></button>
 <button class="portal-tile" type="button" onclick="openPortalSection('fókusz')"><span class="tile-icon">◔</span><span class="tile-label">Fókusz</span></button>
+<button id="ownProfileTile" class="portal-tile hidden" type="button" onclick="openPortalSection('saját fiókom')"><span class="tile-icon">👤</span><span class="tile-label">Saját fiókom</span></button>
 <button id="homeroomTile" class="portal-tile hidden" type="button" onclick="openPortalSection('osztályfőnöki óra')"><span class="tile-icon">🏫</span><span class="tile-label">Osztályfőnöki óra</span></button>
 <button id="disciplineTile" class="portal-tile hidden" type="button" onclick="openPortalSection('fegyelmi beírások')"><span class="tile-icon">📋</span><span class="tile-label">Fegyelmi beírások</span></button>
 <button id="adminCenterTile" class="portal-tile admin-tile hidden" type="button" onclick="openPortalSection('adminisztráció')"><span class="tile-icon">⚙</span><span class="tile-label">Adminisztráció</span></button>
@@ -1065,6 +1067,13 @@ function openPortalSection(keyword){
  const rawKey=String(keyword||"").toLocaleLowerCase("hu");
  const key=rawKey==="napló"?"elektronikus napló":rawKey==="kérelmek"?"e-ügyintézés":rawKey;
  const panels=getRolePanels(el);
+ if(key==="saját fiókom"){
+  const profile=panels.find(p=>p.classList.contains("own-profile-panel"));
+  panels.forEach(p=>p.classList.add("portal-section-hidden"));
+  if(profile){profile.classList.remove("portal-section-hidden");document.getElementById("portalBackButton")?.classList.remove("hidden");document.querySelectorAll(".portal-tile").forEach(tile=>tile.setAttribute("aria-pressed",String(tile.id==="ownProfileTile")));profile.scrollIntoView({behavior:"smooth",block:"start"});}
+  else alert("Ehhez a szerepkörhöz nincs saját profilbeállítás.");
+  return;
+ }
  if(key==="fegyelmi beírások"){showDisciplinePanel();return;}
  if(key==="adminisztráció"){
   if(id!=="principal"||!isSchoolLeader()){alert("Az adminisztrációs központ csak az igazgatói és igazgatóhelyettesi bemutató szerepkörben érhető el.");return;}
@@ -1175,6 +1184,7 @@ function startDemoRole(role,name,studentName,className,parentChild){
  document.getElementById("dashboard").classList.remove("hidden");
  document.getElementById("welcome").textContent="Üdvözlünk, "+name+"!";
  document.getElementById("roleName").textContent="Bemutató mód – "+labels[role];
+ const dateNode=document.getElementById("dashboardDate");if(dateNode)dateNode.textContent=new Intl.DateTimeFormat("hu-HU",{year:"numeric",month:"long",day:"numeric",weekday:"long"}).format(new Date());
  ["student","teacher","parent","principal"].forEach(id=>document.getElementById(id)?.classList.add("hidden"));
  document.getElementById(ids[role]).classList.remove("hidden");
  if(role==="teacher"||role==="admin"||role==="deputy")renderOwnProfile();
@@ -1187,6 +1197,7 @@ function startDemoRole(role,name,studentName,className,parentChild){
  renderHomeroomTools();
  const homeroomTile=document.getElementById("homeroomTile");if(homeroomTile)homeroomTile.classList.toggle("hidden",getHomeroomClasses().length===0);
  const disciplineTile=document.getElementById("disciplineTile");if(disciplineTile)disciplineTile.classList.toggle("hidden",!(canManageAllDiscipline()||getHomeroomClasses().length>0));
+ const profileTile=document.getElementById("ownProfileTile");if(profileTile)profileTile.classList.toggle("hidden",!(role==="teacher"||role==="admin"||role==="deputy"));
  const adminTile=document.getElementById("adminCenterTile");if(adminTile)adminTile.classList.toggle("hidden",!(role==="admin"||role==="deputy")||!isSchoolLeader());
  renderDisciplineTools();
  refreshAdminOverview();
