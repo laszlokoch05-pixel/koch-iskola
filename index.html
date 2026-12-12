@@ -68,7 +68,7 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 <div class="grid">
 <div class="card"><h3>Jegyek</h3><p>Matematika: 5</p><p>Magyar: 4</p><p>Történelem: 5</p><p>Angol: 4</p><div id="studentGradeList"><p class="small">A tanár által rögzített tesztjegyek itt jelennek meg.</p></div></div>
 <div class="card"><h3>Hiányzások</h3><div id="studentAttendanceSummary"><p class="small">A rögzített hiányzások itt jelennek meg.</p></div></div>
-<div class="card"><h3>Házi feladat</h3><p>Matematika: 45. oldal, 3. feladat</p><p>Angol: 10 új szó</p></div>
+<div class="card"><h3>Házi feladat</h3><div id="studentHomeworkList"><p class="small">A tanárok által feladott házi feladatok itt jelennek meg.</p></div></div>
 </div>
 </div>
 <div class="panel"><h2>Hiányzások kezelése</h2><p class="small">Az összes osztály rögzített hiányzásai és késései.</p><div id="adminAttendanceList"></div></div><div class="panel"><h2>Feljegyzések</h2><div id="studentNotes"></div></div>
@@ -139,6 +139,7 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 <label for="attendanceReason">Megjegyzés / igazolás megjegyzése (nem kötelező)</label><input id="attendanceReason" maxlength="180" placeholder="Pl. szülői igazolás">
 <button type="button" onclick="addAttendance()">Hiányzás mentése</button>
 <hr><h3>Rögzített hiányzások</h3><div id="teacherAttendanceList"></div>
+<hr><h3>Házi feladat feladása</h3><label for="hwClass">Osztály</label><select id="hwClass"><option>1.A</option><option>1.B</option><option>2.A</option><option>2.B</option><option>3.A</option><option>3.B</option><option>4.A</option><option>4.B</option><option>5.A</option><option>5.B</option><option>6.A</option><option>6.B</option><option>7.A</option><option>7.B</option><option>8.A</option><option>8.B</option></select><label for="hwSubject">Tantárgy</label><select id="hwSubject"><option>Matematika</option><option>Magyar nyelv és irodalom</option><option>Történelem</option><option>Angol nyelv</option><option>Német nyelv</option><option>Biológia</option><option>Fizika</option><option>Kémia</option><option>Földrajz</option><option>Digitális kultúra</option><option>Testnevelés</option><option>Ének-zene</option><option>Természettudomány</option></select><label for="hwDue">Határidő</label><input id="hwDue" type="date"><label for="hwText">Feladat leírása</label><textarea id="hwText" rows="3" maxlength="500" placeholder="Pl. 45. oldal, 3–5. feladat" style="width:100%;padding:12px;border:1px solid #ccd5e2;border-radius:8px;font:16px Arial"></textarea><button type="button" onclick="addHomework()">Házi feladat feladása</button><h3>Feladott házi feladatok</h3><div id="teacherHomeworkList"></div>
 <hr><h3>Új feljegyzés készítése</h3>
 <label for="noteClass">Osztály</label><select id="noteClass" onchange="updateNoteStudents()"><option value="">Válassz osztályt</option><option>1.A</option><option>1.B</option><option>2.A</option><option>2.B</option><option>3.A</option><option>3.B</option><option>4.A</option><option>4.B</option><option>5.A</option><option>5.B</option><option>6.A</option><option>6.B</option><option>7.A</option><option>7.B</option><option>8.A</option><option>8.B</option></select>
 <label for="noteStudent">Tanuló</label><select id="noteStudent"><option value="">Előbb válassz osztályt</option></select>
@@ -161,7 +162,7 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 </div>
 </div>
 
-<div id="principal" class="hidden"><div class="panel"><h2>Igazgatói bemutató</h2><p>Ez egy mintaoldal, nem kezel valódi iskolai adatokat.</p><div class="grid"><div class="card"><h3>Diákok</h3><p>160+ (minta)</p></div><div class="card"><h3>Pedagógusok</h3><p>12 (minta)</p></div><div class="card"><h3>Osztályok</h3><p>16 (minta)</p></div><div class="card"><h3>Intézmény</h3><p>Koch Iskola</p></div></div></div><div class="panel"><h2>Feljegyzések</h2><p class="small">Az igazgató és az igazgatóhelyettes is írhat feljegyzést, mivel ők is tanítanak.</p><h3>Új feljegyzés készítése</h3><label for="adminNoteClass">Osztály</label><select id="adminNoteClass" onchange="updateAdminNoteStudents()"><option value="">Válassz osztályt</option><option>1.A</option><option>1.B</option><option>2.A</option><option>2.B</option><option>3.A</option><option>3.B</option><option>4.A</option><option>4.B</option><option>5.A</option><option>5.B</option><option>6.A</option><option>6.B</option><option>7.A</option><option>7.B</option><option>8.A</option><option>8.B</option></select><label for="adminNoteStudent">Tanuló</label><select id="adminNoteStudent"><option value="">Előbb válassz osztályt</option></select><label for="adminNoteType">Feljegyzés típusa</label><select id="adminNoteType"><option>Számtanóra</option><option>Fegyelmezés</option><option>Dicséret</option><option>Figyelmeztetés</option><option>Órai munka</option><option>Házi feladat</option><option>Felszerelés hiánya</option><option>Szorgalom</option><option>Tanulmányi</option><option>Magatartási</option><option>Általános</option></select><label for="adminNoteText">Feljegyzés szövege</label><textarea id="adminNoteText" rows="4" maxlength="500" placeholder="Írd ide a feljegyzést..." style="width:100%;padding:12px;border:1px solid #ccd5e2;border-radius:8px;font:16px Arial"></textarea><button type="button" onclick="addAdminNote()">Feljegyzés mentése</button><hr><h3>Rögzített feljegyzések</h3><div id="adminNotes"></div></div><div class="panel"><h2>Jegytörlési kérelmek <span id="gradeRequestCount"></span></h2><p class="small">Az igazgató és az igazgatóhelyettes itt fogadhatja el vagy utasíthatja el a tanárok jegytörlési kérelmeit.</p><div id="gradeRequestList"></div></div><div class="panel"><h2>Iskolai dolgozók</h2><div class="grid"><div class="card"><h3>Koch Szabó Dániel</h3><p>Igazgató</p></div><div class="card"><h3>Koch László</h3><p>Igazgatóhelyettes</p></div><div class="card"><h3>Koch Szabó Lili</h3><p>Matematikatanár</p></div><div class="card"><h3>Koch Szabó Bendegúz</h3><p>Iskolatitkár · Adminisztrátor</p></div>
+<div id="principal" class="hidden"><div class="panel"><h2>Igazgatói bemutató</h2><p>Ez egy mintaoldal, nem kezel valódi iskolai adatokat.</p><div class="grid"><div class="card"><h3>Diákok</h3><p>160+ (minta)</p></div><div class="card"><h3>Pedagógusok</h3><p>12 (minta)</p></div><div class="card"><h3>Osztályok</h3><p>16 (minta)</p></div><div class="card"><h3>Intézmény</h3><p>Koch Iskola</p></div></div></div><div class="panel"><h2>Feljegyzések</h2><p class="small">Az igazgató és az igazgatóhelyettes is írhat feljegyzést, mivel ők is tanítanak.</p><h3>Új feljegyzés készítése</h3><label for="adminNoteClass">Osztály</label><select id="adminNoteClass" onchange="updateAdminNoteStudents()"><option value="">Válassz osztályt</option><option>1.A</option><option>1.B</option><option>2.A</option><option>2.B</option><option>3.A</option><option>3.B</option><option>4.A</option><option>4.B</option><option>5.A</option><option>5.B</option><option>6.A</option><option>6.B</option><option>7.A</option><option>7.B</option><option>8.A</option><option>8.B</option></select><label for="adminNoteStudent">Tanuló</label><select id="adminNoteStudent"><option value="">Előbb válassz osztályt</option></select><label for="adminNoteType">Feljegyzés típusa</label><select id="adminNoteType"><option>Számtanóra</option><option>Fegyelmezés</option><option>Dicséret</option><option>Figyelmeztetés</option><option>Órai munka</option><option>Házi feladat</option><option>Felszerelés hiánya</option><option>Szorgalom</option><option>Tanulmányi</option><option>Magatartási</option><option>Általános</option></select><label for="adminNoteText">Feljegyzés szövege</label><textarea id="adminNoteText" rows="4" maxlength="500" placeholder="Írd ide a feljegyzést..." style="width:100%;padding:12px;border:1px solid #ccd5e2;border-radius:8px;font:16px Arial"></textarea><button type="button" onclick="addAdminNote()">Feljegyzés mentése</button><hr><h3>Rögzített feljegyzések</h3><div id="adminNotes"></div></div><div class="panel"><h2>Jegytörlési kérelmek <span id="gradeRequestCount"></span></h2><p class="small">Az igazgató és az igazgatóhelyettes itt fogadhatja el vagy utasíthatja el a tanárok jegytörlési kérelmeit.</p><div id="gradeRequestList"></div></div><div class="panel"><h2>Házi feladatok áttekintése</h2><div id="adminHomeworkList"></div></div><div class="panel"><h2>Iskolai dolgozók</h2><div class="grid"><div class="card"><h3>Koch Szabó Dániel</h3><p>Igazgató</p></div><div class="card"><h3>Koch László</h3><p>Igazgatóhelyettes</p></div><div class="card"><h3>Koch Szabó Lili</h3><p>Matematikatanár</p></div><div class="card"><h3>Koch Szabó Bendegúz</h3><p>Iskolatitkár · Adminisztrátor</p></div>
 <div class="card"><h3>Farkas Andrea</h3><p>Magyar nyelv és irodalom</p></div>
 <div class="card"><h3>Németh Péter</h3><p>Történelem</p></div>
 <div class="card"><h3>Varga Eszter</h3><p>Angol nyelv</p></div>
@@ -233,6 +234,22 @@ function backToRoster(){
  openClassRoster();
 }
 function getTimetable(){try{return JSON.parse(localStorage.getItem("kochIskolaTimetable")||"[]");}catch(e){return [];}}
+function initializeClassTimetables(){
+ const classes=Object.keys(demoStudents),days=["Hétfő","Kedd","Szerda","Csütörtök","Péntek"];
+ const subjects=[
+  ["Matematika","Koch Szabó Lili"],["Magyar nyelv és irodalom","Farkas Andrea"],["Angol nyelv","Varga Eszter"],["Történelem","Németh Péter"],["Testnevelés","Szabó Márton"],["Természettudomány","Balogh Katalin"],["Digitális kultúra","Horváth Zoltán"],["Földrajz","Tóth Réka"],["Fizika","Molnár Gábor"],["Kémia","Kiss Júlia"],["Német nyelv","Oláh Bence"],["Ének-zene","Koch Szabó Dániel"]
+ ];
+ const entries=getTimetable();
+ classes.forEach((className,ci)=>{
+  if(entries.some(x=>x.className===className))return;
+  days.forEach((day,di)=>{for(let lesson=1;lesson<=6;lesson++){
+   const pair=subjects[(ci+di*2+lesson-1)%subjects.length];
+   entries.push({className,day,lesson:String(lesson),subject:pair[0],teacher:pair[1]});
+  }});
+ });
+ localStorage.setItem("kochIskolaTimetable",JSON.stringify(entries));
+}
+
 function renderTimetableViews(){
  const entries=getTimetable();
  const days=["Hétfő","Kedd","Szerda","Csütörtök","Péntek"];
@@ -287,6 +304,25 @@ function renderAttendance(){
   const count=(status)=>mine.filter(x=>x.status===status).length;
   student.innerHTML="<p>Igazolt hiányzás: <b>"+count("Igazolt hiányzás")+" óra</b></p><p>Igazolatlan hiányzás: <b>"+count("Igazolatlan hiányzás")+" óra</b></p><p>Késés: <b>"+count("Késés")+" alkalom</b></p><p>Órai felmentés: <b>"+count("Órai felmentés")+" óra</b></p>"+(mine.length?mine.map(x=>"<p class='small'>"+escapeText(x.date)+" · "+escapeText(x.lesson)+". óra · "+escapeText(x.status)+(x.reason?" · "+escapeText(x.reason):"")+"</p>").join(""):"<p class='small'>Nincs rögzített hiányzás.</p>");
  }
+}
+function getHomework(){try{return JSON.parse(localStorage.getItem("kochIskolaHomework")||"[]");}catch(e){return [];}}
+function addHomework(){
+ const className=document.getElementById("hwClass").value,subject=document.getElementById("hwSubject").value,due=document.getElementById("hwDue").value,note=document.getElementById("hwText").value.trim();
+ if(!className||!due||!note){alert("Válassz osztályt, határidőt, és írd le a feladatot!");return;}
+ const items=getHomework();items.push({id:Date.now()+Math.floor(Math.random()*1000),className,subject,due,note,author:window.currentDemoUser||"Pedagógus",createdAt:new Date().toISOString()});
+ localStorage.setItem("kochIskolaHomework",JSON.stringify(items));document.getElementById("hwText").value="";renderHomework();alert("A házi feladat feladva.");
+}
+function deleteHomework(id){
+ if(!confirm("Biztosan törlöd ezt a házi feladatot?"))return;
+ localStorage.setItem("kochIskolaHomework",JSON.stringify(getHomework().filter(x=>x.id!==id)));renderHomework();
+}
+function renderHomework(){
+ const items=getHomework().slice().sort((a,b)=>a.due.localeCompare(b.due));
+ const card=x=>"<div class='card'><b>"+escapeText(x.className)+" · "+escapeText(x.subject)+"</b><p>"+escapeText(x.note)+"</p><p class='small'>Határidő: "+escapeText(x.due)+" · Feladta: "+escapeText(x.author)+"</p><button class='logout' type='button' onclick='deleteHomework("+x.id+")'>Törlés</button></div>";
+ const teacher=document.getElementById("teacherHomeworkList");if(teacher)teacher.innerHTML=items.length?items.map(card).join(""):"<p class='small'>Még nincs feladott házi feladat.</p>";
+ const admin=document.getElementById("adminHomeworkList");if(admin)admin.innerHTML=items.length?items.map(card).join(""):"<p class='small'>Még nincs feladott házi feladat.</p>";
+ const student=document.getElementById("studentHomeworkList");
+ if(student){const mine=items.filter(x=>x.className==="1.B");student.innerHTML=mine.length?mine.map(x=>"<div class='card'><b>"+escapeText(x.subject)+"</b><p>"+escapeText(x.note)+"</p><p class='small'>Határidő: "+escapeText(x.due)+"</p></div>").join(""):"<p class='small'>Az 1.B osztálynak jelenleg nincs feladott házi feladata.</p>";}
 }
 function getNotes(){try{return JSON.parse(localStorage.getItem("kochIskolaNotes")||"[]");}catch(e){return [];}}
 function saveNotes(items){localStorage.setItem("kochIskolaNotes",JSON.stringify(items));}
@@ -387,6 +423,7 @@ function startDemoRole(role,name){
  renderDemoGrades();
  renderNotes();
  renderAttendance();
+ renderHomework();
  renderTimetableViews();
 }
 function login(){
@@ -424,7 +461,11 @@ document.getElementById("gradeEntryPanel").classList.add("hidden");
 openClassRoster();
 }
 
+initializeClassTimetables();
+renderTimetableViews();
+renderHomework();
 document.getElementById("attendanceDate").value=new Date().toISOString().slice(0,10);
+document.getElementById("hwDue").min=new Date().toISOString().slice(0,10);
 </script>
 
 </body>
