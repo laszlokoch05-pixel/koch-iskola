@@ -128,6 +128,7 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 <button class="portal-tile" type="button" onclick="openPortalSection('kérelmek')"><span class="tile-icon">@</span><span class="tile-label">e-Ügyintézés</span></button>
 <button class="portal-tile" type="button" onclick="openPortalSection('fókusz')"><span class="tile-icon">◔</span><span class="tile-label">Fókusz</span></button>
 <button id="homeroomTile" class="portal-tile hidden" type="button" onclick="openPortalSection('osztályfőnöki óra')"><span class="tile-icon">🏫</span><span class="tile-label">Osztályfőnöki óra</span></button>
+<button id="disciplineTile" class="portal-tile hidden" type="button" onclick="openPortalSection('fegyelmi beírások')"><span class="tile-icon">📋</span><span class="tile-label">Fegyelmi beírások</span></button>
 </nav>
 <button id="portalBackButton" class="hidden" type="button" onclick="showPortalTiles()">← Vissza a főmenühöz</button>
 
@@ -146,7 +147,7 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 </div>
 
 <div id="teacher" class="hidden">
-<div class="panel homeroom-panel"><h2>Osztályfőnöki óra és feladatok</h2><p class="small">A saját osztályod tanulóinak hiányzását itt tudod osztályfőnöki igazolással rögzíteni.</p><div id="teacherHomeroomControls"></div><div id="teacherHomeroomAttendanceList"></div></div>
+<div class="panel homeroom-panel"><h2>Osztályfőnöki óra és feladatok</h2><p class="small">A saját osztályod tanulóinak hiányzását itt tudod osztályfőnöki igazolással rögzíteni.</p><div id="teacherHomeroomControls"></div><div id="teacherHomeroomAttendanceList"></div></div><div class="panel discipline-panel"><h2>Fegyelmi beírások</h2><p class="small">Osztályfőnökként csak a saját osztályodnak rögzíthetsz osztályfőnöki beírást. Igazgatóként és igazgatóhelyettesként bármelyik osztály kezelhető. Bemutatóadatokhoz.</p><div id="teacherDisciplineControls"></div><div id="teacherDisciplineList"></div></div>
 <div class="panel" id="teacherTimetablePanel">
 <h2>Saját órarendem</h2>
 <p class="small">Itt kizárólag a belépett pedagógus órái jelennek meg, osztály és tantárgy szerint.</p>
@@ -241,7 +242,7 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 </div>
 
 <div id="principal" class="hidden">
-<div class="panel homeroom-panel"><h2>Osztályfőnöki feladatok</h2><p class="small">A saját osztályod tanulóinak hiányzását itt tudod igazoltként rögzíteni.</p><div id="principalHomeroomControls"></div><div id="principalHomeroomAttendanceList"></div></div>
+<div class="panel homeroom-panel"><h2>Osztályfőnöki feladatok</h2><p class="small">A saját osztályod tanulóinak hiányzását itt tudod igazoltként rögzíteni.</p><div id="principalHomeroomControls"></div><div id="principalHomeroomAttendanceList"></div></div><div class="panel discipline-panel"><h2>Fegyelmi beírások</h2><p class="small">Az igazgató és az igazgatóhelyettes bármelyik osztály tanulójának rögzíthet osztályfőnöki vagy igazgatói beírást. Bemutatóadatokhoz.</p><div id="principalDisciplineControls"></div><div id="principalDisciplineList"></div></div>
 <div class="panel principal-own-timetable"><h2 id="principalTimetableHeading">Saját órarendem</h2><p class="small">Az igazgató és az igazgatóhelyettes saját tanórái. A színes órakártyákra kattintva megnyitható a tanóra naplózása.</p><div id="principalQuickStats" class="teacher-quick-stats"></div><div class="teacher-status-legend"><span><i class="status-dot pending"></i> Naplózásra vár</span><span><i class="status-dot logged"></i> Naplózva</span></div><div id="principalTimetable"></div></div><div class="panel"><h2>Igazgatói bemutató</h2><p>Ez egy mintaoldal, nem kezel valódi iskolai adatokat.</p><div class="grid"><div class="card"><h3>Diákok</h3><p>160+ (minta)</p></div><div class="card"><h3>Pedagógusok</h3><p>12 (minta)</p></div><div class="card"><h3>Osztályok</h3><p>16 (minta)</p></div><div class="card"><h3>Intézmény</h3><p>Koch Iskola</p></div></div></div><div class="panel"><h2>Feljegyzések</h2><p class="small">Az igazgató és az igazgatóhelyettes is írhat feljegyzést, mivel ők is tanítanak.</p><h3>Új feljegyzés készítése</h3><label for="adminNoteClass">Osztály</label><select id="adminNoteClass" onchange="updateAdminNoteStudents()"><option value="">Válassz osztályt</option><option>1.A</option><option>1.B</option><option>2.A</option><option>2.B</option><option>3.A</option><option>3.B</option><option>4.A</option><option>4.B</option><option>5.A</option><option>5.B</option><option>6.A</option><option>6.B</option><option>7.A</option><option>7.B</option><option>8.A</option><option>8.B</option></select><label for="adminNoteStudent">Tanuló</label><select id="adminNoteStudent"><option value="">Előbb válassz osztályt</option></select><label for="adminNoteType">Feljegyzés típusa</label><select id="adminNoteType"><option>Számtanóra</option><option>Fegyelmezés</option><option>Dicséret</option><option>Figyelmeztetés</option><option>Órai munka</option><option>Házi feladat</option><option>Felszerelés hiánya</option><option>Szorgalom</option><option>Tanulmányi</option><option>Magatartási</option><option>Általános</option></select><label for="adminNoteText">Feljegyzés szövege</label><textarea id="adminNoteText" rows="4" maxlength="500" placeholder="Írd ide a feljegyzést..." style="width:100%;padding:12px;border:1px solid #ccd5e2;border-radius:8px;font:16px Arial"></textarea><button type="button" onclick="addAdminNote()">Feljegyzés mentése</button><hr><h3>Rögzített feljegyzések</h3><div id="adminNotes"></div></div><div class="panel"><h2>Jegytörlési kérelmek <span id="gradeRequestCount"></span></h2><p class="small">Az igazgató és az igazgatóhelyettes itt fogadhatja el vagy utasíthatja el a tanárok jegytörlési kérelmeit.</p><div id="gradeRequestList"></div></div><div class="panel"><h2>Szülői hiányzásigazolási kérelmek</h2><div id="absenceJustificationRequests"></div></div><div class="panel"><h2>Házi feladatok áttekintése</h2><div id="adminHomeworkList"></div></div>
 <div class="panel"><h2>Egyszeri helyettesítés rögzítése</h2><p class="small">Egy adott napra és tanórára helyettesítő pedagógust rendelhetsz. Az eredeti heti órarend nem változik meg.</p>
 <label for="subDate">Dátum</label><input id="subDate" type="date" onchange="updateSubstitutionLessonOptions()">
@@ -572,6 +573,35 @@ function addHomeroomJustifiedAbsence(){
  localStorage.setItem("kochIskolaAttendance",JSON.stringify(items));
  renderAttendance();renderHomeroomTools();alert("A hiányzást igazoltként rögzítettem.");
 }
+function getDisciplineEntries(){try{return JSON.parse(localStorage.getItem("kochIskolaDisciplineEntries")||"[]");}catch(e){return [];}}
+function renderDisciplineTools(){
+ const active=getActivePortal(),leader=isSchoolLeader(),prefix=active.id==="principal"?"principalDiscipline":"teacherDiscipline";
+ const controls=document.getElementById(prefix+"Controls"),list=document.getElementById(prefix+"List");if(!controls||!list)return;
+ const classes=getHomeroomClasses();
+ if(!leader&&!classes.length){controls.innerHTML="<p class='small'>Ehhez a profilhoz nincs osztályfőnöki beosztás.</p>";list.innerHTML="";return;}
+ const available=leader?Object.keys(demoStudents):classes;
+ const classOptions=available.map(c=>"<option value='"+escapeText(c)+"'>"+escapeText(c)+"</option>").join("");
+ const types=leader?["Osztályfőnöki figyelmeztetés","Osztályfőnöki intő","Igazgatói figyelmeztetés","Igazgatói intő"]:["Osztályfőnöki figyelmeztetés","Osztályfőnöki intő"];
+ controls.innerHTML="<label>Osztály</label><select id='"+prefix+"Class' onchange='updateDisciplineStudents()'>"+classOptions+"</select><label>Tanuló</label><select id='"+prefix+"Student'></select><label>Beírás típusa</label><select id='"+prefix+"Type'>"+types.map(t=>"<option>"+escapeText(t)+"</option>").join("")+"</select><label>Dátum</label><input id='"+prefix+"Date' type='date'><label>Indoklás</label><textarea id='"+prefix+"Reason' rows='3' maxlength='500' placeholder='A beírás indoklása'></textarea><button type='button' onclick='addDisciplineEntry()'>Beírás mentése</button>";
+ updateDisciplineStudents();
+ const entries=getDisciplineEntries().filter(x=>leader||classes.includes(x.className)).sort((a,b)=>b.date.localeCompare(a.date));
+ list.innerHTML=entries.length?entries.map(x=>"<div class='card'><b>"+escapeText(x.date)+" · "+escapeText(x.className)+" · "+escapeText(x.student)+"</b><p>"+escapeText(x.type)+"</p><p>"+escapeText(x.reason)+"</p><p class='small'>Rögzítette: "+escapeText(x.author)+"</p></div>").join(""):"<p class='small'>Még nincs rögzített fegyelmi beírás.</p>";
+}
+function updateDisciplineStudents(){
+ const active=getActivePortal(),prefix=active.id==="principal"?"principalDiscipline":"teacherDiscipline",cls=document.getElementById(prefix+"Class")?.value,sel=document.getElementById(prefix+"Student");
+ if(!sel)return;sel.innerHTML=(demoStudents[cls]||[]).map(n=>"<option value='"+escapeText(n)+"'>"+escapeText(n)+"</option>").join("");
+}
+function addDisciplineEntry(){
+ const active=getActivePortal(),leader=isSchoolLeader(),prefix=active.id==="principal"?"principalDiscipline":"teacherDiscipline";
+ const cls=document.getElementById(prefix+"Class")?.value,student=document.getElementById(prefix+"Student")?.value,type=document.getElementById(prefix+"Type")?.value,date=document.getElementById(prefix+"Date")?.value,reason=document.getElementById(prefix+"Reason")?.value.trim();
+ const allowedTypes=leader?["Osztályfőnöki figyelmeztetés","Osztályfőnöki intő","Igazgatói figyelmeztetés","Igazgatói intő"]:["Osztályfőnöki figyelmeztetés","Osztályfőnöki intő"];
+ if(!(leader?Object.keys(demoStudents):getHomeroomClasses()).includes(cls)){alert("Ehhez az osztályhoz nincs jogosultságod.");return;}
+ if(!allowedTypes.includes(type)){alert("Ehhez a beírástípushoz nincs jogosultságod.");return;}
+ if(!student||!date||!reason){alert("Válassz tanulót és dátumot, és írd le az indoklást.");return;}
+ if(!(demoStudents[cls]||[]).includes(student)){alert("A kiválasztott tanuló nem tartozik ehhez az osztályhoz.");return;}
+ const entries=getDisciplineEntries();entries.push({id:Date.now(),className:cls,student,type,date,reason,author:window.currentDemoUser||"Iskolai vezető"});
+ localStorage.setItem("kochIskolaDisciplineEntries",JSON.stringify(entries));renderDisciplineTools();alert("A fegyelmi beírás mentve.");
+}
 function getAttendance(){try{return JSON.parse(localStorage.getItem("kochIskolaAttendance")||"[]");}catch(e){return [];}}
 function updateAttendanceStudents(){
  const cls=document.getElementById("attendanceClass").value,sel=document.getElementById("attendanceStudent");
@@ -760,6 +790,7 @@ function openPortalSection(keyword){
  const rawKey=String(keyword||"").toLocaleLowerCase("hu");
  const key=rawKey==="napló"?"elektronikus napló":rawKey==="kérelmek"?"e-ügyintézés":rawKey;
  const panels=getRolePanels(el);
+ if(key==="fegyelmi beírások"){showDisciplinePanel();return;}
  if(key==="osztályfőnöki óra"){
   panels.forEach(p=>p.classList.add("portal-section-hidden"));
   const p=panels.find(p=>p.classList.contains("homeroom-panel"));
@@ -804,6 +835,16 @@ function openPortalSection(keyword){
  if(matches[0])matches[0].scrollIntoView({behavior:"smooth",block:"start"});
  else alert("Ehhez a menühöz ezen a szerepkörön még nincs külön funkció.");
 }
+function showDisciplinePanel(){
+ const {id,el}=getActivePortal();if(!el)return;
+ const panels=getRolePanels(el);panels.forEach(p=>p.classList.add("portal-section-hidden"));
+ const p=panels.find(p=>p.classList.contains("discipline-panel"));
+ if(!p){alert("Ehhez a szerepkörhöz nincs fegyelmi beírási jogosultság.");return;}
+ p.classList.remove("portal-section-hidden");
+ document.getElementById("portalBackButton")?.classList.remove("hidden");
+ document.querySelectorAll(".portal-tile").forEach(tile=>tile.setAttribute("aria-pressed",String(tile.id==="disciplineTile")));
+ p.scrollIntoView({behavior:"smooth",block:"start"});
+}
 function showPortalTiles(){
  const {el}=getActivePortal();if(!el)return;
  getRolePanels(el).forEach(p=>p.classList.add("portal-section-hidden"));
@@ -834,6 +875,8 @@ function startDemoRole(role,name,studentName,className,parentChild){
  renderAbsenceJustificationRequests();
  renderHomeroomTools();
  const homeroomTile=document.getElementById("homeroomTile");if(homeroomTile)homeroomTile.classList.toggle("hidden",getHomeroomClasses().length===0);
+ const disciplineTile=document.getElementById("disciplineTile");if(disciplineTile)disciplineTile.classList.toggle("hidden",!(isSchoolLeader()||getHomeroomClasses().length>0));
+ renderDisciplineTools();
 }
 function login(){
  const profile=document.getElementById("loginProfile")?.value||"";
