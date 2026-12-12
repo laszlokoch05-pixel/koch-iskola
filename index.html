@@ -881,6 +881,18 @@ function openPortalSection(keyword){
  const key=rawKey==="napló"?"elektronikus napló":rawKey==="kérelmek"?"e-ügyintézés":rawKey;
  const panels=getRolePanels(el);
  if(key==="fegyelmi beírások"){showDisciplinePanel();return;}
+ if(key==="adminisztráció"){
+  if(id!=="principal"||!isSchoolLeader()){alert("Az adminisztrációs központ csak az igazgatói és igazgatóhelyettesi bemutató szerepkörben érhető el.");return;}
+  panels.forEach(p=>p.classList.add("portal-section-hidden"));
+  const adminPanel=panels.find(p=>p.classList.contains("admin-center-panel"));
+  if(!adminPanel){alert("Az adminisztrációs központ nem található.");return;}
+  adminPanel.classList.remove("portal-section-hidden");
+  document.getElementById("portalBackButton")?.classList.remove("hidden");
+  document.querySelectorAll(".portal-tile").forEach(tile=>tile.setAttribute("aria-pressed",String(tile.id==="adminCenterTile")));
+  refreshAdminOverview();
+  adminPanel.scrollIntoView({behavior:"smooth",block:"start"});
+  return;
+ }
  if(key==="osztályfőnöki óra"){
   panels.forEach(p=>p.classList.add("portal-section-hidden"));
   const p=panels.find(p=>p.classList.contains("homeroom-panel"));
@@ -966,7 +978,9 @@ function startDemoRole(role,name,studentName,className,parentChild){
  renderHomeroomTools();
  const homeroomTile=document.getElementById("homeroomTile");if(homeroomTile)homeroomTile.classList.toggle("hidden",getHomeroomClasses().length===0);
  const disciplineTile=document.getElementById("disciplineTile");if(disciplineTile)disciplineTile.classList.toggle("hidden",!(canManageAllDiscipline()||getHomeroomClasses().length>0));
+ const adminTile=document.getElementById("adminCenterTile");if(adminTile)adminTile.classList.toggle("hidden",!(role==="admin"||role==="deputy")||!isSchoolLeader());
  renderDisciplineTools();
+ refreshAdminOverview();
 }
 async function login(){
  const profile=document.getElementById("loginProfile")?.value||"";
