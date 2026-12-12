@@ -42,10 +42,14 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 <main>
 <section id="login" class="panel">
 <h2>Belépés a Koch Iskolába</h2>
-<p>Add meg a neved, majd válaszd ki a szerepkörödet!</p>
-<input id="loginName" autocomplete="name" maxlength="60" placeholder="Név">
-<select id="loginRole">
-<option value="student">Diák</option><option value="teacher">Tanár</option><option value="parent">Szülő</option><option value="admin">Igazgató</option><option value="deputy">Igazgatóhelyettes</option><option value="secretary">Iskolatitkár / adminisztrátor</option>
+<p>Válaszd ki, melyik felhasználóként szeretnél belépni!</p>
+<select id="loginProfile">
+<option value="">Válassz felhasználót</option>
+<option value="deputy">Koch László | Igazgatóhelyettes</option>
+<option value="admin">Koch Szabó Dániel | Igazgató</option>
+<option value="teacher">Koch Szabó Lili | Tanár</option>
+<option value="secretary">Koch Szabó Bendegúz | Iskolatitkár</option>
+<option value="student">Koch Viktor | Tanuló</option>
 </select>
 <button type="button" onclick="login()">Belépés</button>
 <p class="small">Bemutató mód: a szerepkör szabadon választható, ezért csak kitalált adatokkal használd.</p>
@@ -289,19 +293,24 @@ function startDemoRole(role,name){
  renderTimetableViews();
 }
 function login(){
- const name=document.getElementById("loginName").value.trim();
- const role=document.getElementById("loginRole").value;
+ const profile=document.getElementById("loginProfile").value;
  const errorBox=document.getElementById("loginError");
+ const profiles={
+  deputy:{name:"Koch László",role:"deputy"},
+  admin:{name:"Koch Szabó Dániel",role:"admin"},
+  teacher:{name:"Koch Szabó Lili",role:"teacher"},
+  secretary:{name:"Koch Szabó Bendegúz",role:"secretary"},
+  student:{name:"Koch Viktor",role:"student"}
+ };
  errorBox.textContent="";
- if(!name){errorBox.textContent="Kérlek, add meg a neved!";return;}
- if(!["student","teacher","parent","admin","deputy","secretary"].includes(role)){errorBox.textContent="Válassz szerepkört.";return;}
- startDemoRole(role,name);
+ if(!profiles[profile]){errorBox.textContent="Kérlek, válassz egy felhasználót!";return;}
+ startDemoRole(profiles[profile].role,profiles[profile].name);
 }
 function demoLogout(){
  document.getElementById("dashboard").classList.add("hidden");
  document.getElementById("login").classList.remove("hidden");
  ["student","teacher","parent","principal"].forEach(id=>document.getElementById(id)?.classList.add("hidden"));
- document.getElementById("loginName").value="";
+ document.getElementById("loginProfile").value="";
 }
 function addGrade(){
 const className=document.getElementById("classSelect").value;
