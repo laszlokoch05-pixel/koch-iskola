@@ -748,7 +748,7 @@ function renderHomeroomTools(){
  const selectedClass=classes.includes(previous.Class)?previous.Class:classes[0];
  const opts=classes.map(c=>"<option value='"+escapeText(c)+"'"+(c===selectedClass?" selected":"")+">"+escapeText(c)+"</option>").join("");
  const typeControl=leader?"<label>Igazolás típusa</label><select id='"+prefix+"Type'><option value='Osztályfőnöki igazolás'>Osztályfőnöki igazolás</option><option value='Igazgatói igazolás'>Igazgatói igazolás</option></select>":"";
- controls.innerHTML="<label>Osztály</label><select id='"+prefix+"Class' onchange='updateHomeroomStudents()'>"+opts+"</select><label>Tanuló</label><select id='"+prefix+"Student'></select><label>Dátum</label><input id='"+prefix+"Date' type='date'><label>Óra</label><select id='"+prefix+"Lesson'>"+[1,2,3,4,5,6,7,8].map(n=>"<option value='"+n+"'>"+n+". óra</option>").join("")+"</select>"+typeControl+"<label>Megjegyzés</label><input id='"+prefix+"Reason' maxlength='200' placeholder='Opcionális megjegyzés'><button type='button' onclick='addHomeroomJustifiedAbsence()'>Hiányzás igazolása</button>";
+ controls.innerHTML="<label>Osztály</label><select id='"+prefix+"Class' onchange='updateHomeroomStudents()'>"+opts+"</select><label>Tanuló</label><select id='"+prefix+"Student'></select><label>Dátum</label><input id='"+prefix+"Date' type='date'><label>Óra</label><select id='"+prefix+"Lesson'>"+[1,2,3,4,5,6,7,8].map(n=>"<option value='"+n+"'>"+n+". óra</option>").join("")+"</select>"+typeControl+"<label>Megjegyzés</label><input id='"+prefix+"Reason' maxlength='200' placeholder='Opcionális megjegyzés'><button type='button' onclick='addHomeroomJustifiedAbsence()'>Egy tanuló hiányzásának igazolása</button><div style='display:flex;gap:8px;flex-wrap:wrap;margin-top:10px'><button type='button' onclick=\"justifyWholeClass('Osztályfőnöki igazolás')\">Osztályfőnöki igazolás küldése az egész osztálynak</button>"+(leader?"<button type='button' onclick=\"justifyWholeClass('Igazgatói igazolás')\">Igazgatói igazolás küldése az egész osztálynak</button>":"")+"</div>";
  updateHomeroomStudents();
  ["Date","Lesson","Type","Reason"].forEach(suffix=>{
   const field=document.getElementById(prefix+suffix);
@@ -768,6 +768,31 @@ function renderHomeroomTools(){
  });
  const items=[...manualItems,...lessonItems].sort((a,b)=>(b.recordedAt||b.date||"").localeCompare(a.recordedAt||a.date||""));
  list.innerHTML=items.length?items.map(x=>{const when=x.date||(x.recordedAt?new Date(x.recordedAt).toLocaleString("hu-HU"):"Dátum nincs rögzítve");const detail=x.day?escapeText(x.day)+" · "+escapeText(x.lesson)+". óra"+(x.subject?" · "+escapeText(x.subject):""):escapeText(x.lesson)+". óra";return "<div class='card'><b>"+escapeText(when)+" · "+escapeText(x.className)+" · "+escapeText(x.student)+"</b><p>"+detail+" – "+escapeText(x.status)+"</p><p class='small'>Forrás: "+escapeText(x.sourceLabel)+"</p>"+(x.justificationType?"<p class='small'>"+escapeText(x.justificationType)+"</p>":"")+(x.reason?"<p>"+escapeText(x.reason)+"</p>":"")+"</div>";}).join(""):"<p class='small'>Még nincs rögzített hiányzás a kezelhető osztályokban.</p>";
+}
+function justifyWholeClass(type){
+ const prefix=getHomeroomPrefix(),cls=document.getElementById(prefix+"Class")?.value,date=document.getElementById(prefix+"Date")?.value,lesson=document.getElementById(prefix+"Lesson")?.value,reason=document.getElementById(prefix+"Reason")?.value.trim(),leader=isSchoolLeader();
+ if(!getHomeroomClasses().includes(cls)){alert("Ehhez az osztályhoz nincs jogosultságod.");return;}
+ if(type==="Igazgatói igazolás"&&!leader){alert("Igazgatói igazolást csak az igazgató vagy az igazgatóhelyettes küldhet.");return;}
+ if(!["Osztályfőnöki igazolás","Igazgatói igazolás"].includes(type)){alert("Érvénytelen igazolástípus.");return;}
+ if(!date){alert("Válassz dátumot.");return;}
+ const students=demoStudents[cls]||[];
+ if(!students.length){alert("Ebben az osztályban nincs tanuló.");return;}
+ if(!confirm("Biztosan igazolod "+students.length+" tanuló "+date+" dátumú, "+lesson+". óráját?"))return;
+ const items=getAttendance(),now=new Date().toISOString();
+ students.forEach(student=>{
+  const existing=items.find(x=>x.className===cls&&x.student===student&&x.date===date&&String(x.lesson)===String(lesson));
+  if(existing){
+   if(existing.status!=="Igazolt hiányzás")existing.previousStatus=existing.status;
+   existing.status="Igazolt hiányzás";existing.justificationType=type;existing.reason=reason||existing.reason||"";
+   existing.justifiedBy=window.currentDemoUser||"Iskolavezetés";existing.justifiedAt=now;
+   existing.author=(existing.author||"")+" · "+(window.currentDemoUser||"Iskolavezetés")+" – "+type;
+  }else{
+   items.push({id:Date.now()+Math.floor(Math.random()*100000)+items.length,className:cls,student,date,lesson,status:"Igazolt hiányzás",justificationType:type,reason,justifiedBy:window.currentDemoUser||"Iskolavezetés",justifiedAt:now,author:(window.currentDemoUser||"Iskolavezetés")+" – "+type});
+  }
+ });
+ localStorage.setItem("kochIskolaAttendance",JSON.stringify(items));
+ renderAttendance();renderHomeroomTools();
+ alert("Az egész osztály igazolása elmentve.");
 }
 function updateHomeroomStudents(){
  const prefix=getHomeroomPrefix(),cls=document.getElementById(prefix+"Class")?.value,sel=document.getElementById(prefix+"Student");
