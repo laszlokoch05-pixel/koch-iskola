@@ -44,6 +44,19 @@ td,th{padding:10px;border-bottom:1px solid #e5ebf2;text-align:left}
 .manage-day{margin:16px 0}
 .manage-day .card{margin:8px 0}
 hr{border:0;border-top:1px solid #e7edf4;margin:22px 0}
+
+.accordion-panel{padding:0;overflow:hidden;border:1px solid #dce6f2;border-radius:15px;background:#f4f7fb;box-shadow:none}
+.accordion-title{list-style:none;cursor:pointer;position:relative;padding:22px 24px;color:#20578e;font-size:19px;font-weight:750;line-height:1.45;display:flex;align-items:center;gap:12px}
+.accordion-title::-webkit-details-marker{display:none}
+.accordion-title:before{content:"▸";font-size:20px;transition:transform .18s ease}
+.accordion-panel[open]>.accordion-title:before{transform:rotate(90deg)}
+.accordion-panel[open]>.accordion-title{border-bottom:1px solid #e1e9f2}
+.accordion-content{padding:16px 18px 20px;background:#fff}
+.accordion-content>.panel{margin:0;padding:0;border:0;border-radius:0;box-shadow:none}
+.accordion-content>.panel>h2{display:none}
+.accordion-content>.panel>.panel{margin-top:12px}
+.accordion-panel .timetable-editor{background:#f4f7fb;border-radius:12px;padding:14px}
+@media(max-width:600px){.accordion-title{padding:19px 18px;font-size:18px}.accordion-content{padding:13px 12px 16px}}
 @media(max-width:600px){main{margin:14px auto;padding:0 11px}.panel{padding:16px;border-radius:12px}header{padding:20px 16px}.timetable-week{grid-template-columns:1fr}.timetable-day{padding:12px}button{max-width:100%}}
 </style>
 
@@ -624,6 +637,43 @@ document.getElementById("subject").value="";
 document.getElementById("gradeEntryPanel").classList.add("hidden");
 openClassRoster();
 }
+
+
+function makeRolePanelsCollapsible(){
+ const roles=["student","teacher","parent","principal"];
+ roles.forEach(roleId=>{
+  const role=document.getElementById(roleId);
+  if(!role)return;
+  Array.from(role.children).filter(el=>el.classList&&el.classList.contains("panel")).forEach((panel,index)=>{
+   if(panel.dataset.accordionReady==="1")return;
+   const heading=panel.querySelector(":scope > h2");
+   if(!heading)return;
+   const title=heading.textContent.trim();
+   const details=document.createElement("details");
+   details.className="panel accordion-panel";
+   if(index===0)details.open=true;
+   const summary=document.createElement("summary");
+   summary.className="accordion-title";
+   summary.textContent=title;
+   const content=document.createElement("div");
+   content.className="accordion-content";
+   panel.classList.remove("panel");
+   panel.dataset.accordionReady="1";
+   while(panel.firstChild){
+    const node=panel.firstChild;
+    if(node===heading){panel.removeChild(node);continue;}
+    content.appendChild(node);
+   }
+   details.appendChild(summary);
+   details.appendChild(content);
+   details.dataset.section=roleId;
+   role.insertBefore(details,panel);
+   details.appendChild(panel);
+  });
+ });
+}
+
+makeRolePanelsCollapsible();
 
 initializeClassTimetables();
 renderTimetableViews();
