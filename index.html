@@ -145,6 +145,7 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 </div>
 
 <div id="teacher" class="hidden">
+<div class="panel homeroom-panel"><h2>Osztályfőnöki feladatok</h2><p class="small">A saját osztályod tanulóinak hiányzását itt tudod igazoltként rögzíteni.</p><div id="homeroomControls"></div><div id="homeroomAttendanceList"></div></div>
 <div class="panel" id="teacherTimetablePanel">
 <h2>Saját órarendem</h2>
 <p class="small">Itt kizárólag a belépett pedagógus órái jelennek meg, osztály és tantárgy szerint.</p>
@@ -239,6 +240,7 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 </div>
 
 <div id="principal" class="hidden">
+<div class="panel homeroom-panel"><h2>Osztályfőnöki feladatok</h2><p class="small">A saját osztályod tanulóinak hiányzását itt tudod igazoltként rögzíteni.</p><div id="homeroomControls"></div><div id="homeroomAttendanceList"></div></div>
 <div class="panel principal-own-timetable"><h2 id="principalTimetableHeading">Saját órarendem</h2><p class="small">Az igazgató és az igazgatóhelyettes saját tanórái. A színes órakártyákra kattintva megnyitható a tanóra naplózása.</p><div id="principalQuickStats" class="teacher-quick-stats"></div><div class="teacher-status-legend"><span><i class="status-dot pending"></i> Naplózásra vár</span><span><i class="status-dot logged"></i> Naplózva</span></div><div id="principalTimetable"></div></div><div class="panel"><h2>Igazgatói bemutató</h2><p>Ez egy mintaoldal, nem kezel valódi iskolai adatokat.</p><div class="grid"><div class="card"><h3>Diákok</h3><p>160+ (minta)</p></div><div class="card"><h3>Pedagógusok</h3><p>12 (minta)</p></div><div class="card"><h3>Osztályok</h3><p>16 (minta)</p></div><div class="card"><h3>Intézmény</h3><p>Koch Iskola</p></div></div></div><div class="panel"><h2>Feljegyzések</h2><p class="small">Az igazgató és az igazgatóhelyettes is írhat feljegyzést, mivel ők is tanítanak.</p><h3>Új feljegyzés készítése</h3><label for="adminNoteClass">Osztály</label><select id="adminNoteClass" onchange="updateAdminNoteStudents()"><option value="">Válassz osztályt</option><option>1.A</option><option>1.B</option><option>2.A</option><option>2.B</option><option>3.A</option><option>3.B</option><option>4.A</option><option>4.B</option><option>5.A</option><option>5.B</option><option>6.A</option><option>6.B</option><option>7.A</option><option>7.B</option><option>8.A</option><option>8.B</option></select><label for="adminNoteStudent">Tanuló</label><select id="adminNoteStudent"><option value="">Előbb válassz osztályt</option></select><label for="adminNoteType">Feljegyzés típusa</label><select id="adminNoteType"><option>Számtanóra</option><option>Fegyelmezés</option><option>Dicséret</option><option>Figyelmeztetés</option><option>Órai munka</option><option>Házi feladat</option><option>Felszerelés hiánya</option><option>Szorgalom</option><option>Tanulmányi</option><option>Magatartási</option><option>Általános</option></select><label for="adminNoteText">Feljegyzés szövege</label><textarea id="adminNoteText" rows="4" maxlength="500" placeholder="Írd ide a feljegyzést..." style="width:100%;padding:12px;border:1px solid #ccd5e2;border-radius:8px;font:16px Arial"></textarea><button type="button" onclick="addAdminNote()">Feljegyzés mentése</button><hr><h3>Rögzített feljegyzések</h3><div id="adminNotes"></div></div><div class="panel"><h2>Jegytörlési kérelmek <span id="gradeRequestCount"></span></h2><p class="small">Az igazgató és az igazgatóhelyettes itt fogadhatja el vagy utasíthatja el a tanárok jegytörlési kérelmeit.</p><div id="gradeRequestList"></div></div><div class="panel"><h2>Szülői hiányzásigazolási kérelmek</h2><div id="absenceJustificationRequests"></div></div><div class="panel"><h2>Házi feladatok áttekintése</h2><div id="adminHomeworkList"></div></div>
 <div class="panel"><h2>Egyszeri helyettesítés rögzítése</h2><p class="small">Egy adott napra és tanórára helyettesítő pedagógust rendelhetsz. Az eredeti heti órarend nem változik meg.</p>
 <label for="subDate">Dátum</label><input id="subDate" type="date" onchange="updateSubstitutionLessonOptions()">
@@ -528,6 +530,37 @@ function renderSubstitutions(){
  const items=getSubstitutions().slice().sort((a,b)=>a.date.localeCompare(b.date)||Number(a.lesson)-Number(b.lesson));
  box.innerHTML=items.length?items.map(x=>"<div class='card'><b>"+escapeText(x.date)+" · "+escapeText(x.className)+" · "+escapeText(x.lesson)+". óra</b><p>"+escapeText(x.subject)+"</p><p class='small'>Eredeti tanár: "+escapeText(x.originalTeacher)+"<br>Helyettes: <b>"+escapeText(x.subTeacher)+"</b>"+(x.reason?"<br>Megjegyzés: "+escapeText(x.reason):"")+"</p><button class='logout' type='button' onclick='deleteSubstitution("+Number(x.id)+")'>Törlés</button></div>").join(""):"<p class='small'>Még nincs rögzített helyettesítés.</p>";
 }
+function getHomeroomClasses(){
+ const assignments={"Koch Viktor":[1],"Koch Szabó Dániel":[2],"Koch Szabó Lili":[3],"Koch Szabó Bendegúz":[5],"Koch László":[8]};
+ const grades=assignments[window.currentDemoUser]||[];
+ return Object.keys(demoStudents).filter(c=>grades.includes(Number(c.split(".")[0])));
+}
+function renderHomeroomTools(){
+ const controls=document.getElementById("homeroomControls"),list=document.getElementById("homeroomAttendanceList");
+ if(!controls||!list)return;
+ const classes=getHomeroomClasses();
+ if(!classes.length){controls.innerHTML="<p class='small'>Ehhez a profilhoz nincs osztályfőnöki beosztás.</p>";list.innerHTML="";return;}
+ const opts=classes.map(c=>"<option value='"+escapeText(c)+"'>"+escapeText(c)+"</option>").join("");
+ controls.innerHTML="<label>Osztály</label><select id='homeroomClass' onchange='updateHomeroomStudents()'>"+opts+"</select><label>Tanuló</label><select id='homeroomStudent'></select><label>Dátum</label><input id='homeroomDate' type='date'><label>Óra</label><select id='homeroomLesson'>"+[1,2,3,4,5,6,7,8].map(n=>"<option value='"+n+"'>"+n+". óra</option>").join("")+"</select><label>Megjegyzés</label><input id='homeroomReason' maxlength='200' placeholder='Opcionális megjegyzés'><button type='button' onclick='addHomeroomJustifiedAbsence()'>Hiányzás igazolása</button>";
+ updateHomeroomStudents();
+ const items=getAttendance().filter(x=>classes.includes(x.className)).sort((a,b)=>b.date.localeCompare(a.date));
+ list.innerHTML=items.length?items.map(x=>"<div class='card'><b>"+escapeText(x.date)+" · "+escapeText(x.className)+" · "+escapeText(x.student)+"</b><p>"+escapeText(x.lesson)+". óra – "+escapeText(x.status)+"</p>"+(x.reason?"<p>"+escapeText(x.reason)+"</p>":"")+"</div>").join(""):"<p class='small'>Még nincs rögzített hiányzás a saját osztályaidban.</p>";
+}
+function updateHomeroomStudents(){
+ const cls=document.getElementById("homeroomClass")?.value,sel=document.getElementById("homeroomStudent");
+ if(!sel)return;
+ sel.innerHTML=(demoStudents[cls]||[]).map(n=>"<option value='"+escapeText(n)+"'>"+escapeText(n)+"</option>").join("");
+}
+function addHomeroomJustifiedAbsence(){
+ const cls=document.getElementById("homeroomClass")?.value,student=document.getElementById("homeroomStudent")?.value,date=document.getElementById("homeroomDate")?.value,lesson=document.getElementById("homeroomLesson")?.value,reason=document.getElementById("homeroomReason")?.value.trim();
+ if(!getHomeroomClasses().includes(cls)){alert("Csak a saját osztályaidban rögzíthetsz hiányzást.");return;}
+ if(!student||!date){alert("Válassz tanulót és dátumot.");return;}
+ const items=getAttendance();
+ if(items.some(x=>x.className===cls&&x.student===student&&x.date===date&&String(x.lesson)===String(lesson))){alert("Ehhez a tanulóhoz, dátumhoz és órához már van hiányzási bejegyzés.");return;}
+ items.push({id:Date.now()+Math.floor(Math.random()*1000),className:cls,student,date,lesson,status:"Igazolt hiányzás",reason,author:window.currentDemoUser+" – osztályfőnök"});
+ localStorage.setItem("kochIskolaAttendance",JSON.stringify(items));
+ renderAttendance();renderHomeroomTools();alert("A hiányzást igazoltként rögzítettem.");
+}
 function getAttendance(){try{return JSON.parse(localStorage.getItem("kochIskolaAttendance")||"[]");}catch(e){return [];}}
 function updateAttendanceStudents(){
  const cls=document.getElementById("attendanceClass").value,sel=document.getElementById("attendanceStudent");
@@ -781,6 +814,7 @@ function startDemoRole(role,name,studentName,className,parentChild){
  renderHomework();
  renderTimetableViews();
  renderAbsenceJustificationRequests();
+ renderHomeroomTools();
 }
 function login(){
  const profile=document.getElementById("loginProfile")?.value||"";
