@@ -757,8 +757,19 @@ function addHomeroomJustifiedAbsence(){
  if(!student||!date){alert("Válassz tanulót és dátumot.");return;}
  if(!(demoStudents[cls]||[]).includes(student)){alert("A kiválasztott tanuló nem tartozik ehhez az osztályhoz.");return;}
  const items=getAttendance();
- if(items.some(x=>x.className===cls&&x.student===student&&x.date===date&&String(x.lesson)===String(lesson))){alert("Ehhez a tanulóhoz, dátumhoz és órához már van hiányzási bejegyzés.");return;}
- items.push({id:Date.now()+Math.floor(Math.random()*1000),className:cls,student,date,lesson,status:"Igazolt hiányzás",justificationType,reason,author:window.currentDemoUser+" – "+justificationType});
+ const existing=items.find(x=>x.className===cls&&x.student===student&&x.date===date&&String(x.lesson)===String(lesson));
+ if(existing){
+  if(existing.status==="Igazolt hiányzás"){alert("Ez a hiányzás már igazolva van.");return;}
+  existing.previousStatus=existing.previousStatus||existing.status;
+  existing.status="Igazolt hiányzás";
+  existing.justificationType=justificationType;
+  existing.reason=reason||existing.reason||"";
+  existing.justifiedBy=window.currentDemoUser||"Osztályfőnök";
+  existing.justifiedAt=new Date().toISOString();
+  existing.author=(existing.author||"")+" · "+(window.currentDemoUser||"Osztályfőnök")+" – "+justificationType;
+ }else{
+  items.push({id:Date.now()+Math.floor(Math.random()*1000),className:cls,student,date,lesson,status:"Igazolt hiányzás",justificationType,reason,author:window.currentDemoUser+" – "+justificationType});
+ }
  localStorage.setItem("kochIskolaAttendance",JSON.stringify(items));
  renderAttendance();renderHomeroomTools();alert("A hiányzást igazoltként rögzítettem.");
 }
