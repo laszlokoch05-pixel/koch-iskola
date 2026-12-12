@@ -105,7 +105,7 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 <option value="teacher_Kelemen András">Kelemen András | Tanár – Technika és testnevelés</option>
 <option value="teacher_Barta Éva">Barta Éva | Tanár – Környezetismeret</option>
 <option value="secretary">Koch Szabó Bendegúz | Iskolatitkár</option>
-<option value="student">Koch Viktor | Tanuló – 1.B</option>
+<option value="teacher_Koch Viktor">Koch Viktor | Tanár – Kémia</option>
 <option value="student_luca">Papp Luca | Tanuló – 1.B</option>
 <option value="student_noel">Takács Noel | Tanuló – 1.B</option>
 <option value="parent">Koch Szülő | Szülő – Koch Viktor gondviselője</option>
@@ -314,7 +314,7 @@ function backToRoster(){
 function getTimetable(){try{return JSON.parse(localStorage.getItem("kochIskolaTimetable")||"[]");}catch(e){return [];}}
 function initializeClassTimetables(){
  const classes=Object.keys(demoStudents),days=["Hétfő","Kedd","Szerda","Csütörtök","Péntek"];
- const teachers=["Koch Szabó Lili","Farkas Andrea","Németh Péter","Varga Eszter","Szabó Márton","Balogh Katalin","Molnár Gábor","Tóth Réka","Horváth Zoltán","Kiss Júlia","Oláh Bence","Koch Szabó Dániel","Koch László","Pál Zsuzsa","Kelemen András","Barta Éva"];
+ const teachers=["Koch Szabó Lili","Farkas Andrea","Németh Péter","Varga Eszter","Szabó Márton","Balogh Katalin","Molnár Gábor","Tóth Réka","Horváth Zoltán","Kiss Júlia","Oláh Bence","Koch Viktor","Koch Szabó Dániel","Koch László","Pál Zsuzsa","Kelemen András","Barta Éva"];
  const preferred={
   "Matematika":["Koch Szabó Lili","Molnár Gábor"],
   "Magyar nyelv és irodalom":["Farkas Andrea","Koch Szabó Lili"],
@@ -326,7 +326,7 @@ function initializeClassTimetables(){
   "Digitális kultúra":["Horváth Zoltán","Molnár Gábor"],
   "Földrajz":["Tóth Réka","Balogh Katalin"],
   "Fizika":["Molnár Gábor","Németh Péter"],
-  "Kémia":["Kiss Júlia","Balogh Katalin"],
+  "Kémia":["Koch Viktor","Kiss Júlia","Balogh Katalin"],
   "Német nyelv":["Oláh Bence","Varga Eszter"],
   "Ének-zene":["Pál Zsuzsa","Koch Szabó Dániel"],
   "Vizuális kultúra":["Farkas Andrea","Pál Zsuzsa"],
@@ -390,7 +390,7 @@ function initializeClassTimetables(){
   item.subject=slot.subject;
  });
  localStorage.setItem("kochIskolaTimetable",JSON.stringify(entries));
- localStorage.setItem("kochIskolaTimetableVersion","4");
+ localStorage.setItem("kochIskolaTimetableVersion","5");
 }
 function renderTimetableViews(){
  const entries=getTimetable();
@@ -729,12 +729,13 @@ function login(){
   "teacher_Tóth Réka":{name:"Tóth Réka",role:"teacher"},
   "teacher_Horváth Zoltán":{name:"Horváth Zoltán",role:"teacher"},
   "teacher_Kiss Júlia":{name:"Kiss Júlia",role:"teacher"},
+  "teacher_Koch Viktor":{name:"Koch Viktor",role:"teacher"},
   "teacher_Oláh Bence":{name:"Oláh Bence",role:"teacher"},
   "teacher_Pál Zsuzsa":{name:"Pál Zsuzsa",role:"teacher"},
   "teacher_Kelemen András":{name:"Kelemen András",role:"teacher"},
   "teacher_Barta Éva":{name:"Barta Éva",role:"teacher"},
   secretary:{name:"Koch Szabó Bendegúz",role:"secretary"},
-  student:{name:"Koch Viktor",role:"student",studentName:"Koch Viktor",className:"1.B"},
+
   student_luca:{name:"Papp Luca",role:"student",studentName:"Papp Luca",className:"1.B"},
   student_noel:{name:"Takács Noel",role:"student",studentName:"Takács Noel",className:"1.B"},
   parent:{name:"Koch Szülő",role:"parent",studentName:"Koch Viktor",className:"1.B",parentChild:"Koch Viktor"}
