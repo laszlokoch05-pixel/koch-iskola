@@ -763,7 +763,7 @@ function renderHomeroomTools(){
   const parts=key.split("|"),className=parts[0],day=parts[1],lesson=parts[2],subject=parts.slice(3).join("|");
   if(!classes.includes(className)||!students||typeof students!=="object")return;
   Object.entries(students).forEach(([student,value])=>{
-   if(value&&value.status==="Hiányzás")lessonItems.push({className,student,day,lesson,subject,recordedAt:value.recordedAt||"",status:"Hiányzás",sourceLabel:"Tanórai naplózás"});
+   if(value&&["Hiányzás","Igazolt hiányzás"].includes(value.status)){const justified=getAttendance().find(a=>a.className===className&&a.student===student&&String(a.lesson)===String(lesson)&&a.status==="Igazolt hiányzás"&&a.date&&new Date(a.date+"T12:00:00").toLocaleDateString("hu-HU",{weekday:"long"}).toLocaleLowerCase("hu-HU")===String(day).toLocaleLowerCase("hu-HU"));lessonItems.push({className,student,day,lesson,subject,recordedAt:value.recordedAt||"",status:justified?"Igazolt hiányzás":value.status,justificationType:justified?.justificationType||"",reason:justified?.reason||"",sourceLabel:"Tanórai naplózás"});}
   });
  });
  const items=[...manualItems,...lessonItems].sort((a,b)=>(b.recordedAt||b.date||"").localeCompare(a.recordedAt||a.date||""));
