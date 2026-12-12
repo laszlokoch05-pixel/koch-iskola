@@ -67,11 +67,11 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 <h2>Diákfelület</h2>
 <div class="grid">
 <div class="card"><h3>Jegyek</h3><p>Matematika: 5</p><p>Magyar: 4</p><p>Történelem: 5</p><p>Angol: 4</p><div id="studentGradeList"><p class="small">A tanár által rögzített tesztjegyek itt jelennek meg.</p></div></div>
-<div class="card"><h3>Hiányzások</h3><p>Igazolt: 2 óra</p><p>Igazolatlan: 0 óra</p></div>
+<div class="card"><h3>Hiányzások</h3><div id="studentAttendanceSummary"><p class="small">A rögzített hiányzások itt jelennek meg.</p></div></div>
 <div class="card"><h3>Házi feladat</h3><p>Matematika: 45. oldal, 3. feladat</p><p>Angol: 10 új szó</p></div>
 </div>
 </div>
-<div class="panel"><h2>Feljegyzések</h2><div id="studentNotes"></div></div>
+<div class="panel"><h2>Hiányzások kezelése</h2><p class="small">Az összes osztály rögzített hiányzásai és késései.</p><div id="adminAttendanceList"></div></div><div class="panel"><h2>Feljegyzések</h2><div id="studentNotes"></div></div>
 <div class="panel">
 <h2>Heti órarend – 1.B osztály</h2><div id="studentTimetable"></div>
 </div>
@@ -130,6 +130,15 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 <button type="button" onclick="backToRoster()">Vissza az osztály névsorához</button>
 </div>
 <div id="gradeList"></div>
+<hr><h3>Hiányzás / késés rögzítése</h3>
+<label for="attendanceClass">Osztály</label><select id="attendanceClass" onchange="updateAttendanceStudents()"><option value="">Válassz osztályt</option><option>1.A</option><option>1.B</option><option>2.A</option><option>2.B</option><option>3.A</option><option>3.B</option><option>4.A</option><option>4.B</option><option>5.A</option><option>5.B</option><option>6.A</option><option>6.B</option><option>7.A</option><option>7.B</option><option>8.A</option><option>8.B</option></select>
+<label for="attendanceStudent">Tanuló</label><select id="attendanceStudent"><option value="">Előbb válassz osztályt</option></select>
+<label for="attendanceDate">Dátum</label><input id="attendanceDate" type="date">
+<label for="attendanceLesson">Óra</label><select id="attendanceLesson"><option value="1">1. óra</option><option value="2">2. óra</option><option value="3">3. óra</option><option value="4">4. óra</option><option value="5">5. óra</option><option value="6">6. óra</option><option value="7">7. óra</option><option value="8">8. óra</option></select>
+<label for="attendanceStatus">Bejegyzés típusa</label><select id="attendanceStatus"><option>Igazolatlan hiányzás</option><option>Igazolt hiányzás</option><option>Késés</option><option>Órai felmentés</option></select>
+<label for="attendanceReason">Megjegyzés / igazolás megjegyzése (nem kötelező)</label><input id="attendanceReason" maxlength="180" placeholder="Pl. szülői igazolás">
+<button type="button" onclick="addAttendance()">Hiányzás mentése</button>
+<hr><h3>Rögzített hiányzások</h3><div id="teacherAttendanceList"></div>
 <hr><h3>Új feljegyzés készítése</h3>
 <label for="noteClass">Osztály</label><select id="noteClass" onchange="updateNoteStudents()"><option value="">Válassz osztályt</option><option>1.A</option><option>1.B</option><option>2.A</option><option>2.B</option><option>3.A</option><option>3.B</option><option>4.A</option><option>4.B</option><option>5.A</option><option>5.B</option><option>6.A</option><option>6.B</option><option>7.A</option><option>7.B</option><option>8.A</option><option>8.B</option></select>
 <label for="noteStudent">Tanuló</label><select id="noteStudent"><option value="">Előbb válassz osztályt</option></select>
@@ -246,6 +255,39 @@ function renderTimetableViews(){
 function addTimetableEntry(){const className=document.getElementById("ttClass").value,day=document.getElementById("ttDay").value,lesson=document.getElementById("ttLesson").value,subject=document.getElementById("ttSubject").value,teacher=document.getElementById("ttTeacher").value;const entries=getTimetable();const existing=entries.findIndex(x=>x.className===className&&x.day===day&&x.lesson===lesson);const item={className,day,lesson,subject,teacher};if(existing>=0){if(!confirm("Ezen az időponton már van óra. Lecseréled?"))return;entries[existing]=item;}else entries.push(item);localStorage.setItem("kochIskolaTimetable",JSON.stringify(entries));renderTimetableViews();}
 function editTimetableEntry(i){const entries=getTimetable(),x=entries[i];if(!x)return;document.getElementById("ttClass").value=x.className;document.getElementById("ttDay").value=x.day;document.getElementById("ttLesson").value=x.lesson;document.getElementById("ttSubject").value=x.subject;document.getElementById("ttTeacher").value=x.teacher;entries.splice(i,1);localStorage.setItem("kochIskolaTimetable",JSON.stringify(entries));renderTimetableViews();}
 function deleteTimetableEntry(i){const entries=getTimetable();if(!entries[i]||!confirm("Biztosan törlöd ezt az órát?"))return;entries.splice(i,1);localStorage.setItem("kochIskolaTimetable",JSON.stringify(entries));renderTimetableViews();}
+function getAttendance(){try{return JSON.parse(localStorage.getItem("kochIskolaAttendance")||"[]");}catch(e){return [];}}
+function updateAttendanceStudents(){
+ const cls=document.getElementById("attendanceClass").value,sel=document.getElementById("attendanceStudent");
+ sel.innerHTML='<option value="">Válassz tanulót</option>';
+ (demoStudents[cls]||[]).forEach(n=>{const o=document.createElement("option");o.value=n;o.textContent=n;sel.appendChild(o);});
+}
+function addAttendance(){
+ const className=document.getElementById("attendanceClass").value,student=document.getElementById("attendanceStudent").value,date=document.getElementById("attendanceDate").value,lesson=document.getElementById("attendanceLesson").value,status=document.getElementById("attendanceStatus").value,reason=document.getElementById("attendanceReason").value.trim();
+ if(!className||!student||!date){alert("Válassz osztályt, tanulót és dátumot!");return;}
+ const items=getAttendance();
+ if(items.some(x=>x.className===className&&x.student===student&&x.date===date&&x.lesson===lesson)){alert("Ehhez a tanulóhoz, dátumhoz és órához már tartozik bejegyzés.");return;}
+ items.push({id:Date.now()+Math.floor(Math.random()*1000),className,student,date,lesson,status,reason,author:window.currentDemoUser||"Pedagógus"});
+ localStorage.setItem("kochIskolaAttendance",JSON.stringify(items));
+ document.getElementById("attendanceReason").value="";
+ renderAttendance();alert("A hiányzás sikeresen rögzítve.");
+}
+function deleteAttendance(id){
+ if(!confirm("Biztosan törlöd ezt a hiányzási bejegyzést?"))return;
+ localStorage.setItem("kochIskolaAttendance",JSON.stringify(getAttendance().filter(x=>x.id!==id)));
+ renderAttendance();
+}
+function renderAttendance(){
+ const items=getAttendance().slice().sort((a,b)=>b.date.localeCompare(a.date)||Number(b.lesson)-Number(a.lesson));
+ const card=x=>"<div class='card'><b>"+escapeText(x.date)+" · "+escapeText(x.className)+" · "+escapeText(x.student)+"</b><p>"+escapeText(x.lesson)+". óra – "+escapeText(x.status)+"</p>"+(x.reason?"<p>"+escapeText(x.reason)+"</p>":"")+"<p class='small'>Rögzítette: "+escapeText(x.author||"Pedagógus")+"</p><button class='logout' type='button' onclick='deleteAttendance("+x.id+")'>Törlés</button></div>";
+ const teacher=document.getElementById("teacherAttendanceList");if(teacher)teacher.innerHTML=items.length?items.map(card).join(""):"<p class='small'>Még nincs rögzített hiányzás.</p>";
+ const admin=document.getElementById("adminAttendanceList");if(admin)admin.innerHTML=items.length?items.map(card).join(""):"<p class='small'>Még nincs rögzített hiányzás.</p>";
+ const student=document.getElementById("studentAttendanceSummary");
+ if(student){
+  const mine=items.filter(x=>x.student==="Koch Viktorka"||x.student==="Koch Viktor");
+  const count=(status)=>mine.filter(x=>x.status===status).length;
+  student.innerHTML="<p>Igazolt hiányzás: <b>"+count("Igazolt hiányzás")+" óra</b></p><p>Igazolatlan hiányzás: <b>"+count("Igazolatlan hiányzás")+" óra</b></p><p>Késés: <b>"+count("Késés")+" alkalom</b></p><p>Órai felmentés: <b>"+count("Órai felmentés")+" óra</b></p>"+(mine.length?mine.map(x=>"<p class='small'>"+escapeText(x.date)+" · "+escapeText(x.lesson)+". óra · "+escapeText(x.status)+(x.reason?" · "+escapeText(x.reason):"")+"</p>").join(""):"<p class='small'>Nincs rögzített hiányzás.</p>");
+ }
+}
 function getNotes(){try{return JSON.parse(localStorage.getItem("kochIskolaNotes")||"[]");}catch(e){return [];}}
 function saveNotes(items){localStorage.setItem("kochIskolaNotes",JSON.stringify(items));}
 function updateNoteStudents(){
@@ -344,6 +386,7 @@ function startDemoRole(role,name){
  document.getElementById(ids[role]).classList.remove("hidden");
  renderDemoGrades();
  renderNotes();
+ renderAttendance();
  renderTimetableViews();
 }
 function login(){
@@ -381,6 +424,7 @@ document.getElementById("gradeEntryPanel").classList.add("hidden");
 openClassRoster();
 }
 
+document.getElementById("attendanceDate").value=new Date().toISOString().slice(0,10);
 </script>
 
 </body>
