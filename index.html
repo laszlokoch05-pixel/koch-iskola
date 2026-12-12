@@ -859,7 +859,14 @@ function renderHomework(){
  const parent=document.getElementById("parentHomeworkList");if(parent){const mine=items.filter(x=>x.className===(window.currentDemoClass||"1.B"));parent.innerHTML=mine.length?mine.map(x=>"<p><b>"+escapeText(x.subject)+"</b>: "+escapeText(x.note)+" <span class='small'>(Határidő: "+escapeText(x.due)+")</span></p>").join(""):"<p class='small'>Nincs feladott házi feladat.</p>";}
 }
 function getNotes(){try{return JSON.parse(localStorage.getItem("kochIskolaNotes")||"[]");}catch(e){return [];}}
-function saveNotes(items){localStorage.setItem("kochIskolaNotes",JSON.stringify(items));}
+async function saveNotes(items){
+ const value=JSON.stringify(items);
+ // A jegyzetet helyben is elmentjük, majd megvárjuk a közös felhőmentést.
+ kochNativeSet.call(localStorage,"kochIskolaNotes",value);
+ await window.kochCloudSyncReady;
+ if(!kochCloudReady)throw new Error("A közös felhőkapcsolat nem érhető el.");
+ await kochCloudWrite("kochIskolaNotes",value);
+}
 function updateNoteStudents(){
  const cls=document.getElementById("noteClass").value,sel=document.getElementById("noteStudent");
  sel.innerHTML='<option value="">Válassz tanulót</option>';
@@ -870,21 +877,21 @@ function updateAdminNoteStudents(){
  sel.innerHTML='<option value="">Válassz tanulót</option>';
  (demoStudents[cls]||[]).forEach(n=>{const o=document.createElement("option");o.value=n;o.textContent=n;sel.appendChild(o);});
 }
-function addAdminNote(){
+async function addAdminNote(){
  const className=document.getElementById("adminNoteClass").value,student=document.getElementById("adminNoteStudent").value,type=document.getElementById("adminNoteType").value,note=document.getElementById("adminNoteText").value.trim();
  if(!className||!student||!note){alert("Válassz osztályt, tanulót, és írd be a feljegyzést!");return;}
- const items=getNotes();items.push({id:Date.now()+Math.floor(Math.random()*1000),className,student,type,note,author:window.currentDemoUser||"Iskolavezetés",createdAt:new Date().toISOString()});saveNotes(items);
+ const items=getNotes();items.push({id:Date.now()+Math.floor(Math.random()*1000),className,student,type,note,author:window.currentDemoUser||"Iskolavezetés",createdAt:new Date().toISOString()});try{await saveNotes(items);}catch(error){alert("A feljegyzés a készüléken megmaradt, de a közös mentés nem sikerült. Ellenőrizd az internetkapcsolatot, majd próbáld újra.");return;}
  document.getElementById("adminNoteText").value="";renderNotes();alert("A feljegyzés elmentve.");
 }
-function addNote(){
+async function addNote(){
  const className=document.getElementById("noteClass").value,student=document.getElementById("noteStudent").value,type=document.getElementById("noteType").value,note=document.getElementById("noteText").value.trim();
  if(!className||!student||!note){alert("Válassz osztályt, tanulót, és írd be a feljegyzést!");return;}
- const items=getNotes();items.push({id:Date.now()+Math.floor(Math.random()*1000),className,student,type,note,author:window.currentDemoUser||"Tanár",createdAt:new Date().toISOString()});saveNotes(items);
+ const items=getNotes();items.push({id:Date.now()+Math.floor(Math.random()*1000),className,student,type,note,author:window.currentDemoUser||"Tanár",createdAt:new Date().toISOString()});try{await saveNotes(items);}catch(error){alert("A feljegyzés a készüléken megmaradt, de a közös mentés nem sikerült. Ellenőrizd az internetkapcsolatot, majd próbáld újra.");return;}
  document.getElementById("noteText").value="";renderNotes();alert("A feljegyzés elmentve.");
 }
-function deleteNote(id){
+async function deleteNote(id){
  if(!confirm("Biztosan törlöd ezt a feljegyzést?"))return;
- saveNotes(getNotes().filter(n=>n.id!==id));renderNotes();
+ try{await saveNotes(getNotes().filter(n=>n.id!==id));renderNotes();}catch(error){alert("A törlés nem szinkronizálódott a közös tárba. Próbáld újra.");}
 }
 function renderNotes(){
  const notes=getNotes();
@@ -1187,7 +1194,7 @@ function setLessonStatus(index,status){const names=demoStudents[activeTeacherLes
 function setLessonLate(index,late){const names=demoStudents[activeTeacherLesson.className]||[],all=JSON.parse(localStorage.getItem("kochIskolaLessonLog")||"{}"),key=lessonKey();all[key]=all[key]||{};all[key][names[index]]=all[key][names[index]]||{status:"Jelenlét"};all[key][names[index]].late=late;localStorage.setItem("kochIskolaLessonLog",JSON.stringify(all));}
 function saveLessonRollcall(){if(!activeTeacherLesson)return;const topic=document.getElementById("lessonTopic").value.trim();const all=JSON.parse(localStorage.getItem("kochIskolaLessonTopics")||"{}");all[lessonKey()]=topic;localStorage.setItem("kochIskolaLessonTopics",JSON.stringify(all));renderTimetableViews();alert("A tanóra naplózása elmentve.");}
 function saveLessonGrade(){const x=activeTeacherLesson,student=document.getElementById("lessonGradeStudent").value,grade=document.getElementById("lessonGradeValue").value,comment=document.getElementById("lessonGradeComment").value.trim(),evaluationType=document.getElementById("lessonGradeType").value,evaluationTopic=document.getElementById("lessonGradeTopic").value.trim();if(!student){alert("Válassz tanulót!");return;}const items=getDemoGrades();items.push({id:Date.now(),className:x.className,student,subject:x.subject,grade:Number(grade),comment,evaluationType,evaluationTopic,author:window.currentDemoUser||"Tanár",createdAt:new Date().toISOString()});localStorage.setItem("kochIskolaDemoGrades",JSON.stringify(items));renderDemoGrades();const same=items.filter(g=>g.className===x.className&&g.subject===x.subject);const avg=same.length?same.reduce((sum,g)=>sum+Number(g.grade),0)/same.length:0;const summary=document.getElementById("lessonGradeSummary");if(summary)summary.innerHTML="<b>"+escapeText(x.className)+" · "+escapeText(x.subject)+" osztályátlaga:</b> "+avg.toFixed(2).replace(".",",")+" <span class='small'>("+same.length+" értékelés)</span>";document.getElementById("lessonGradeComment").value="";document.getElementById("lessonGradeTopic").value="";alert("Az értékelés elmentve.");}
-function saveLessonRegisterNote(){const x=activeTeacherLesson,student=document.getElementById("lessonNoteStudent").value,type=document.getElementById("lessonNoteType").value,note=document.getElementById("lessonNoteText").value.trim();if(!student||!note){alert("Válassz tanulót és írd be a feljegyzést!");return;}const items=getNotes();items.push({id:Date.now(),className:x.className,student,type,note,author:window.currentDemoUser||"Tanár",createdAt:new Date().toISOString(),subject:x.subject,lessonDay:x.day,lesson:x.lesson});saveNotes(items);renderNotes();document.getElementById("lessonNoteText").value="";renderLessonRegisterHistory();alert("A feljegyzés elmentve.");}
+async function saveLessonRegisterNote(){const x=activeTeacherLesson,student=document.getElementById("lessonNoteStudent").value,type=document.getElementById("lessonNoteType").value,note=document.getElementById("lessonNoteText").value.trim();if(!student||!note){alert("Válassz tanulót és írd be a feljegyzést!");return;}const items=getNotes();items.push({id:Date.now(),className:x.className,student,type,note,author:window.currentDemoUser||"Tanár",createdAt:new Date().toISOString(),subject:x.subject,lessonDay:x.day,lesson:x.lesson});try{await saveNotes(items);}catch(error){alert("A feljegyzés helyben megmaradt, de a közös mentés nem sikerült. Próbáld újra.");return;}renderNotes();document.getElementById("lessonNoteText").value="";renderLessonRegisterHistory();alert("A feljegyzés elmentve.");}
 function saveLessonHomework(){const due=document.getElementById("lessonHwDue").value,note=document.getElementById("lessonHwText").value.trim(),x=activeTeacherLesson;if(!due||!note){alert("Add meg a határidőt és a feladatot!");return;}const items=getHomework();items.push({id:Date.now(),className:x.className,subject:x.subject,due,note,author:window.currentDemoUser||"Tanár",createdAt:new Date().toISOString(),lessonDay:x.day,lesson:x.lesson});localStorage.setItem("kochIskolaHomework",JSON.stringify(items));renderHomework();document.getElementById("lessonHwText").value="";renderLessonRegisterHistory();alert("A házi feladat elmentve.");}
 function renderLessonRegisterHistory(){if(!activeTeacherLesson)return;const x=activeTeacherLesson,hw=getHomework().filter(h=>h.className===x.className&&h.subject===x.subject),notes=getNotes().filter(n=>n.className===x.className&&(!n.subject||n.subject===x.subject));const hb=document.getElementById("lessonHomeworkHistory"),nb=document.getElementById("lessonNotesHistory");if(hb)hb.innerHTML=hw.length?"<h4>Korábbi házi feladatok</h4>"+hw.map(h=>"<div class='lesson-history-item'><b>"+escapeText(h.due)+"</b><p>"+escapeText(h.note)+"</p></div>").join(""):"<p class='small'>Még nincs házi feladat.</p>";if(nb)nb.innerHTML=notes.length?"<h4>Korábbi feljegyzések</h4>"+notes.slice().reverse().map(n=>"<div class='lesson-history-item'><b>"+escapeText(n.student)+" · "+escapeText(n.type)+"</b><p>"+escapeText(n.note)+"</p></div>").join(""):"<p class='small'>Még nincs feljegyzés.</p>";}
 </script>
