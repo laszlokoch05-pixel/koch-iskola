@@ -7,25 +7,44 @@
 <title>Koch Iskola – Digitális napló</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#eef3fa;color:#172b4d}
-header{background:#1456a0;color:white;padding:22px;text-align:center}
-header h1{margin:0}
-header p{margin:7px 0 0}
-.notice{background:#fff3cd;color:#725400;padding:12px;text-align:center;font-size:13px}
-main{max-width:900px;margin:25px auto;padding:15px}
-.panel{background:white;padding:22px;border-radius:14px;margin-bottom:18px;box-shadow:0 3px 12px #00000012}
-input,select{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd5e2;border-radius:8px;font-size:16px}
-button{background:#1764b0;color:white;border:0;padding:12px 18px;border-radius:8px;font-size:15px;cursor:pointer;margin:5px 3px}
-button:hover{background:#0d4783}
-.logout{background:#bd3434}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
-.card{background:#f1f6fc;padding:17px;border-radius:10px}
-.card h3{margin-top:0;color:#1456a0}
+:root{--navy:#102a56;--blue:#1767b2;--blue2:#0e4e91;--pale:#edf4fc;--line:#dce6f2;--muted:#66788f}
+body{margin:0;font-family:Inter,Arial,sans-serif;background:#f3f6fb;color:#1c2d45;line-height:1.45}
+header{background:linear-gradient(115deg,#102a56,#1767b2);color:white;padding:25px max(20px,calc((100% - 1120px)/2));text-align:left;box-shadow:0 5px 18px #102a5622}
+header h1{margin:0;font-size:25px;letter-spacing:1.5px;font-weight:800}
+header p{margin:5px 0 0;color:#d9eaff;font-size:14px}
+.notice{background:#fff6dd;color:#795800;padding:10px 16px;text-align:center;font-size:12px;border-bottom:1px solid #f0dfb2}
+main{max-width:1160px;margin:25px auto;padding:0 18px}
+#login{max-width:560px;margin:38px auto}
+.panel{background:#fff;padding:22px;border:1px solid #e3eaf3;border-radius:15px;margin-bottom:18px;box-shadow:0 4px 18px #18375b0b}
+.panel h2{color:var(--navy);font-size:21px;margin:0 0 14px;padding-bottom:11px;border-bottom:1px solid #edf1f6}
+.panel h3{color:#244d7c}
+input,select,textarea{width:100%;padding:12px 13px;margin:7px 0 12px;border:1px solid #cbd7e5;border-radius:9px;font-size:15px;background:#fff;color:#20344f}
+input:focus,select:focus,textarea:focus{outline:2px solid #a9d0fa;border-color:#438bd0}
+button{background:var(--blue);color:white;border:0;padding:11px 16px;border-radius:9px;font-size:14px;font-weight:650;cursor:pointer;margin:5px 3px;box-shadow:0 2px 5px #1767b21a}
+button:hover{background:var(--blue2)}
+.logout{background:#b83d4b}
+.logout:hover{background:#942d39}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.card{background:#f5f8fc;padding:16px;border:1px solid #e4ebf4;border-radius:12px}
+.card h3{margin-top:0;color:#174f8b}
 table{width:100%;border-collapse:collapse;margin-top:12px}
-td,th{padding:10px;border-bottom:1px solid #ddd;text-align:left}
+td,th{padding:10px;border-bottom:1px solid #e5ebf2;text-align:left}
 .hidden{display:none}
-.small{color:#66758a;font-size:13px}
-.timetable-toolbar{max-width:360px;margin:12px 0 20px}.timetable-week{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:14px 0}.timetable-day{background:#f4f7fc;border:1px solid #dce5f1;border-radius:12px;padding:13px;min-width:0}.timetable-day h4,.manage-day h4{margin:0 0 10px;color:#1456a0;font-size:17px}.timetable-lesson{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid #e1e8f1;border-radius:9px;padding:11px;margin:8px 0}.lesson-number{background:#e5effb;color:#1456a0;border-radius:7px;padding:5px 7px;font-size:12px;font-weight:bold;white-space:nowrap}.timetable-editor{margin:18px 0;padding:14px;background:#f4f7fc;border-radius:10px}.timetable-editor summary{cursor:pointer;color:#1456a0;font-weight:bold}.manage-day{margin:16px 0}.manage-day .card{margin:8px 0}@media(max-width:520px){.timetable-week{grid-template-columns:1fr}.timetable-day{padding:12px}}
+.small{color:var(--muted);font-size:13px}
+#dashboard>.panel:first-child{background:linear-gradient(110deg,#fff,#f2f7ff);border-left:4px solid var(--blue)}
+#dashboard>.panel:first-child h2{border:0;padding:0;margin-bottom:5px}
+.timetable-toolbar{max-width:360px;margin:12px 0 20px}
+.timetable-week{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:13px;margin:14px 0}
+.timetable-day{background:#f5f8fc;border:1px solid var(--line);border-radius:12px;padding:13px;min-width:0}
+.timetable-day h4,.manage-day h4{margin:0 0 10px;color:#174f8b;font-size:16px}
+.timetable-lesson{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid #e1e8f1;border-radius:9px;padding:11px;margin:8px 0}
+.lesson-number{background:#e5effb;color:#1456a0;border-radius:7px;padding:5px 7px;font-size:12px;font-weight:bold;white-space:nowrap}
+.timetable-editor{margin:18px 0;padding:14px;background:#f5f8fc;border:1px solid var(--line);border-radius:10px}
+.timetable-editor summary{cursor:pointer;color:#1456a0;font-weight:bold;padding:5px}
+.manage-day{margin:16px 0}
+.manage-day .card{margin:8px 0}
+hr{border:0;border-top:1px solid #e7edf4;margin:22px 0}
+@media(max-width:600px){main{margin:14px auto;padding:0 11px}.panel{padding:16px;border-radius:12px}header{padding:20px 16px}.timetable-week{grid-template-columns:1fr}.timetable-day{padding:12px}button{max-width:100%}}
 </style>
 
 </head>
@@ -48,7 +67,17 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 <option value="">Válassz felhasználót</option>
 <option value="deputy">Koch László | Igazgatóhelyettes</option>
 <option value="admin">Koch Szabó Dániel | Igazgató</option>
-<option value="teacher">Koch Szabó Lili | Tanár</option>
+<option value="teacher">Koch Szabó Lili | Tanár – Matematika</option>
+<option value="teacher_Farkas Andrea">Farkas Andrea | Tanár – Magyar nyelv és irodalom</option>
+<option value="teacher_Németh Péter">Németh Péter | Tanár – Történelem</option>
+<option value="teacher_Varga Eszter">Varga Eszter | Tanár – Angol nyelv</option>
+<option value="teacher_Szabó Márton">Szabó Márton | Tanár – Testnevelés</option>
+<option value="teacher_Balogh Katalin">Balogh Katalin | Tanár – Biológia és természettudomány</option>
+<option value="teacher_Molnár Gábor">Molnár Gábor | Tanár – Fizika és matematika</option>
+<option value="teacher_Tóth Réka">Tóth Réka | Tanár – Földrajz</option>
+<option value="teacher_Horváth Zoltán">Horváth Zoltán | Tanár – Digitális kultúra</option>
+<option value="teacher_Kiss Júlia">Kiss Júlia | Tanár – Kémia</option>
+<option value="teacher_Oláh Bence">Oláh Bence | Tanár – Német nyelv</option>
 <option value="secretary">Koch Szabó Bendegúz | Iskolatitkár</option>
 <option value="student">Koch Viktor | Tanuló – 1.B</option>
 <option value="student_luca">Papp Luca | Tanuló – 1.B</option>
@@ -81,6 +110,11 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 </div>
 
 <div id="teacher" class="hidden">
+<div class="panel" id="teacherTimetablePanel">
+<h2>Saját órarendem</h2>
+<p class="small">Itt kizárólag a belépett pedagógus órái jelennek meg, osztály és tantárgy szerint.</p>
+<div id="teacherTimetable"></div>
+</div>
 <div class="panel">
 <h2>Tanári felület</h2>
 <h3>Jegyek rögzítése (bemutató mód)</h3>
@@ -323,6 +357,14 @@ function renderTimetableViews(){
   }).join("")+"</div>";
  };
  const grid=document.getElementById("timetableGrid");if(grid)grid.innerHTML=renderWeek(chosen);
+ const teacherBox=document.getElementById("teacherTimetable");
+ if(teacherBox){
+  const mine=entries.filter(x=>x.teacher===(window.currentDemoUser||"")).sort((a,b)=>days.indexOf(a.day)-days.indexOf(b.day)||Number(a.lesson)-Number(b.lesson));
+  teacherBox.innerHTML=mine.length?"<div class='grid'>"+days.map(day=>{
+   const lessons=mine.filter(x=>x.day===day);
+   return lessons.length?"<section class='timetable-day'><h4>"+day+"</h4>"+lessons.map(x=>"<div class='timetable-lesson'><span class='lesson-number'>"+escapeText(x.lesson)+". óra</span><div><b>"+escapeText(x.subject)+"</b><div class='small'>"+escapeText(x.className)+" osztály</div></div></div>").join("")+"</section>":"";
+  }).join("")+"</div>":"<div class='card'><b>Jelenleg nincs órád az órarendben.</b><p class='small'>Ha az iskolavezetés hozzárendeli a nevedet egy órához, az itt fog megjelenni.</p></div>";
+ }
  const manage=document.getElementById("timetableManageList");
  if(manage){
   const filtered=entries.map((x,i)=>({...x,index:i})).filter(x=>x.className===chosen).sort((a,b)=>days.indexOf(a.day)-days.indexOf(b.day)||Number(a.lesson)-Number(b.lesson));
@@ -541,6 +583,16 @@ function login(){
   deputy:{name:"Koch László",role:"deputy"},
   admin:{name:"Koch Szabó Dániel",role:"admin"},
   teacher:{name:"Koch Szabó Lili",role:"teacher"},
+  teacher_Farkas Andrea:{name:"Farkas Andrea",role:"teacher"},
+  teacher_Németh Péter:{name:"Németh Péter",role:"teacher"},
+  teacher_Varga Eszter:{name:"Varga Eszter",role:"teacher"},
+  teacher_Szabó Márton:{name:"Szabó Márton",role:"teacher"},
+  teacher_Balogh Katalin:{name:"Balogh Katalin",role:"teacher"},
+  teacher_Molnár Gábor:{name:"Molnár Gábor",role:"teacher"},
+  teacher_Tóth Réka:{name:"Tóth Réka",role:"teacher"},
+  teacher_Horváth Zoltán:{name:"Horváth Zoltán",role:"teacher"},
+  teacher_Kiss Júlia:{name:"Kiss Júlia",role:"teacher"},
+  teacher_Oláh Bence:{name:"Oláh Bence",role:"teacher"},
   secretary:{name:"Koch Szabó Bendegúz",role:"secretary"},
   student:{name:"Koch Viktor",role:"student",studentName:"Koch Viktor",className:"1.B"},
   student_luca:{name:"Papp Luca",role:"student",studentName:"Papp Luca",className:"1.B"},
