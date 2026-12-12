@@ -609,7 +609,7 @@ function renderTimetableViews(){
   }
   teacherBox.innerHTML=mine.length
    ? "<div class='teacher-week-wrap'><div class='teacher-week-scroll'><table class='teacher-week-table'><thead><tr><th>Óra</th>"+days.map(day=>"<th>"+day+"</th>").join("")+"</tr></thead><tbody>"+Array.from({length:maxLesson},(_,i)=>{const lesson=i+1;return "<tr><th>"+lesson+". óra</th>"+days.map(day=>{const cell=mine.filter(x=>x.day===day&&Number(x.lesson)===lesson);return "<td>"+(cell.length?cell.map(x=>{const logged=isLogged(x);return "<button type='button' class='teacher-lesson-card "+(logged?"is-logged":"is-pending")+"' onclick='openTeacherLesson("+JSON.stringify(x.className)+","+JSON.stringify(x.day)+","+JSON.stringify(String(x.lesson))+","+JSON.stringify(x.subject)+","+JSON.stringify(x.room||((x.className||"")+" terem"))+")'><b>"+escapeText(x.subject)+"</b><span>"+escapeText(x.className)+" osztály</span><span>"+escapeText(x.room||((x.className||"")+" terem"))+"</span><small>"+(logged?"Naplózva ✓":"Naplózásra vár · Megnyitás ↗")+"</small></button>";}).join(""):"<span class='teacher-empty'>—</span>")+"</td>";}).join("")+"</tr>";}).join("")+"</tbody></table></div></div>"
-   : "<div class='card'><b>Jelenleg nincs órád az órarendben.</b><p class='small'>Ha az iskolavezetés hozzárendeli a nevedet egy órához, az itt fog megjelenni.</p></div>")+
+   : "<div class='card'><b>Jelenleg nincs órád az órarendben.</b><p class='small'>Ha az iskolavezetés hozzárendeli a nevedet egy órához, az itt fog megjelenni.</p></div>"+
    "<button type='button' class='logout' onclick='resetAllLessonLogging()'>Órarend újranaplózása</button>";
  }
  const principalBox=document.getElementById("principalTimetable");
@@ -626,7 +626,7 @@ function renderTimetableViews(){
   }
   principalBox.innerHTML=mine.length
    ? "<div class='teacher-week-wrap'><div class='teacher-week-scroll'><table class='teacher-week-table'><thead><tr><th>Óra</th>"+days.map(day=>"<th>"+day+"</th>").join("")+"</tr></thead><tbody>"+Array.from({length:maxLesson},(_,i)=>{const lesson=i+1;return "<tr><th>"+lesson+". óra</th>"+days.map(day=>{const cell=mine.filter(x=>x.day===day&&Number(x.lesson)===lesson);return "<td>"+(cell.length?cell.map(x=>{const logged=isLogged(x);return "<button type='button' class='teacher-lesson-card "+(logged?"is-logged":"is-pending")+"' onclick='openTeacherLesson("+JSON.stringify(x.className)+","+JSON.stringify(x.day)+","+JSON.stringify(String(x.lesson))+","+JSON.stringify(x.subject)+","+JSON.stringify(x.room||((x.className||"")+" terem"))+")'><b>"+escapeText(x.subject)+"</b><span>"+escapeText(x.className)+" osztály</span><span>"+escapeText(x.room||((x.className||"")+" terem"))+"</span><small>"+(logged?"Naplózva ✓":"Naplózásra vár · Megnyitás ↗")+"</small></button>";}).join(""):"<span class='teacher-empty'>—</span>")+"</td>";}).join("")+"</tr>";}).join("")+"</tbody></table></div></div>"
-   : "<div class='card'><b>Jelenleg nincs saját tanórád.</b></div>")+
+   : "<div class='card'><b>Jelenleg nincs saját tanórád.</b></div>"+
    "<button type='button' class='logout' onclick='resetAllLessonLogging()'>Órarend újranaplózása</button>";
  }
  const manage=document.getElementById("timetableManageList");
