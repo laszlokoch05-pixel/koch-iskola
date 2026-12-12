@@ -84,7 +84,14 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 <h3>Új jegy rögzítése (csak teszt)</h3>
 <select id="classSelect" onchange="updateStudentOptions()">
 <option value="">Válassz osztályt</option>
-<option>5.A</option><option>5.B</option><option>6.A</option><option>6.B</option><option>7.A</option><option>7.B</option><option>8.A</option><option>8.B</option>
+<option>1.A</option><option>1.B</option>
+<option>2.A</option><option>2.B</option>
+<option>3.A</option><option>3.B</option>
+<option>4.A</option><option>4.B</option>
+<option>5.A</option><option>5.B</option>
+<option>6.A</option><option>6.B</option>
+<option>7.A</option><option>7.B</option>
+<option>8.A</option><option>8.B</option>
 </select>
 <select id="studentName" disabled>
 <option value="">Először válassz osztályt</option>
@@ -137,11 +144,23 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 
 <script>
 const demoStudents={
- "5.A":["Kiss Anna","Nagy Bence","Tóth Emma"],"5.B":["Szabó Levente","Varga Lili","Kovács Máté"],
- "6.A":["Horváth Dóra","Molnár Ádám","Farkas Zsófi"],"6.B":["Balogh Milán","Papp Luca","Takács Noel"],
- "7.A":["Koch László","Kerekes Bálint","Oláh Hanna"],"7.B":["Simon Márk","Fekete Nóra","Lakatos Áron"],
- "8.A":["Bíró Eszter","Juhász Dániel","Somogyi Réka"],"8.B":["Veres Zoltán","Sipos Mira","Barta Péter"]
-};
+ "1.A":["Kiss Anna","Nagy Bence","Tóth Emma","Szabó Levente","Varga Lili","Kovács Máté","Horváth Dóra","Molnár Ádám","Farkas Zsófi","Balogh Milán"],
+ "1.B":["Papp Luca","Takács Noel","Simon Márk","Fekete Nóra","Lakatos Áron","Bíró Eszter","Juhász Dániel","Somogyi Réka","Veres Zoltán","Sipos Mira"],
+ "2.A":["Barta Péter","Kerekes Bálint","Oláh Hanna","Kiss Dominik","Németh Zoé","Rácz Marcell","Fodor Lilla","Gál Mór","Antal Sára","Boros Ákos"],
+ "2.B":["Lukács Gréta","Szalai Botond","Katona Jázmin","Fehér Kristóf","Major Flóra","Bálint Zétény","Király Nóra","Bognár Milán","Pál Zsombor","Vincze Lotti"],
+ "3.A":["Koch László","Kerekes Bálint","Oláh Hanna","Kiss Dóra","Nagy Patrik","Tóth Zsófia","Szűcs Ábel","László Mira","Kovács Noel","Farkas Luca"],
+ "3.B":["Varga Bence","Molnár Lili","Horváth Máté","Papp Emma","Balogh Áron","Simon Sára","Fekete Dániel","Bíró Nóra","Juhász Milán","Somogyi Anna"],
+ "4.A":["Veres Márk","Sipos Dóra","Barta Levente","Kerekes Lilla","Oláh Máté","Kiss Hanna","Nagy Zétény","Tóth Mira","Szabó Ádám","Varga Zoé"],
+ "4.B":["Kovács Bence","Horváth Lili","Molnár Noel","Farkas Emma","Balogh Dániel","Papp Sára","Takács Márk","Simon Luca","Fekete Ákos","Bíró Gréta"],
+ "5.A":["Juhász Dóra","Somogyi Bence","Veres Hanna","Sipos Ádám","Barta Lili","Kerekes Noel","Oláh Sára","Kiss Milán","Nagy Mira","Tóth Zsombor"],
+ "5.B":["Szabó Nóra","Varga Áron","Kovács Emma","Horváth Patrik","Molnár Zoé","Farkas Márk","Balogh Luca","Papp Dániel","Takács Lilla","Simon Bence"],
+ "6.A":["Fekete Hanna","Bíró Ádám","Juhász Lili","Somogyi Noel","Veres Sára","Sipos Milán","Barta Zoé","Kerekes Márk","Oláh Dóra","Kiss Áron"],
+ "6.B":["Nagy Emma","Tóth Bence","Szabó Mira","Varga Noel","Kovács Lilla","Horváth Dániel","Molnár Sára","Farkas Zétény","Balogh Nóra","Papp Ákos"],
+ "7.A":["Takács Hanna","Simon Ádám","Fekete Lili","Bíró Noel","Juhász Sára","Somogyi Milán","Veres Zoé","Sipos Márk","Barta Dóra","Kerekes Áron"],
+ "7.B":["Oláh Emma","Kiss Bence","Nagy Lilla","Tóth Dániel","Szabó Sára","Varga Márk","Kovács Zoé","Horváth Ákos","Molnár Hanna","Farkas Noel"],
+ "8.A":["Balogh Emma","Papp Bence","Takács Mira","Simon Noel","Fekete Sára","Bíró Márk","Juhász Zoé","Somogyi Ákos","Veres Lilla","Sipos Dániel"],
+ "8.B":["Barta Hanna","Kerekes Ádám","Oláh Lili","Kiss Noel","Nagy Sára","Tóth Márk","Szabó Zoé","Varga Dániel","Kovács Mira","Horváth Bence"]
+}
 function updateStudentOptions(){
  const className=document.getElementById("classSelect").value;
  const studentSelect=document.getElementById("studentName");
