@@ -75,8 +75,9 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 <div id="teacher" class="hidden">
 <div class="panel">
 <h2>Tanári felület</h2>
-<h3>Új jegy rögzítése (csak teszt)</h3>
-<select id="classSelect" onchange="updateStudentOptions()">
+<h3>Jegyek rögzítése (bemutató mód)</h3>
+<p>1. Válaszd ki az osztályt, majd nyisd meg az osztály névsorát.</p>
+<select id="classSelect">
 <option value="">Válassz osztályt</option>
 <option>1.A</option><option>1.B</option>
 <option>2.A</option><option>2.B</option>
@@ -87,8 +88,12 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 <option>7.A</option><option>7.B</option>
 <option>8.A</option><option>8.B</option>
 </select>
+<button type="button" onclick="openClassRoster()">Osztály névsorának megnyitása</button>
+<div id="classRoster" class="hidden"></div>
+<div id="gradeEntryPanel" class="hidden">
+<h3 id="selectedStudentTitle">Jegy rögzítése</h3>
 <select id="studentName" disabled>
-<option value="">Először válassz osztályt</option>
+<option value="">Válassz tanulót a névsorból</option>
 </select>
 <select id="subject">
 <option value="">Válassz tantárgyat</option>
@@ -116,7 +121,9 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 <option value="2">2 – Elégséges</option>
 <option value="1">1 – Elégtelen</option>
 </select>
-<button onclick="addGrade()">Jegy hozzáadása</button>
+<button type="button" onclick="addGrade()">Jegy mentése</button>
+<button type="button" onclick="backToRoster()">Vissza az osztály névsorához</button>
+</div>
 <div id="gradeList"></div>
 </div>
 </div>
@@ -173,11 +180,34 @@ const demoStudents={
  "8.B":["Barta Hanna","Kerekes Ádám","Oláh Lili","Kiss Noel","Nagy Sára","Tóth Márk","Szabó Zoé","Varga Dániel","Kovács Mira","Horváth Bence"]
 }
 function updateStudentOptions(){
+ const studentSelect=document.getElementById("studentName");
+ studentSelect.innerHTML='<option value="">Válassz tanulót a névsorból</option>';
+ studentSelect.disabled=true;
+ document.getElementById("classRoster").classList.add("hidden");
+ document.getElementById("gradeEntryPanel").classList.add("hidden");
+}
+function openClassRoster(){
+ const className=document.getElementById("classSelect").value;
+ const roster=document.getElementById("classRoster");
+ if(!className){alert("Először válassz osztályt!");return;}
+ document.getElementById("gradeEntryPanel").classList.add("hidden");
+ const students=demoStudents[className]||[];
+ roster.innerHTML="<h3>"+escapeText(className)+" osztály tanulói</h3><p class='small'>Válaszd ki azt a tanulót, akinek jegyet szeretnél rögzíteni.</p>"+students.map((name,index)=>"<div class='card'><b>"+(index+1)+". "+escapeText(name)+"</b><br><button type='button' onclick='selectGradeStudent("+JSON.stringify(name)+")'>Tanuló kiválasztása</button></div>").join("");
+ roster.classList.remove("hidden");
+}
+function selectGradeStudent(name){
  const className=document.getElementById("classSelect").value;
  const studentSelect=document.getElementById("studentName");
- studentSelect.innerHTML='<option value="">Válassz diákot</option>';
- (demoStudents[className]||[]).forEach(name=>{const option=document.createElement("option");option.value=name;option.textContent=name;studentSelect.appendChild(option);});
- studentSelect.disabled=!className;
+ studentSelect.innerHTML="";
+ const option=document.createElement("option");option.value=name;option.textContent=name;option.selected=true;studentSelect.appendChild(option);
+ studentSelect.disabled=false;
+ document.getElementById("selectedStudentTitle").textContent=className+" – "+name+" jegyei";
+ document.getElementById("classRoster").classList.add("hidden");
+ document.getElementById("gradeEntryPanel").classList.remove("hidden");
+}
+function backToRoster(){
+ document.getElementById("gradeEntryPanel").classList.add("hidden");
+ openClassRoster();
 }
 function getTimetable(){try{return JSON.parse(localStorage.getItem("kochIskolaTimetable")||"[]");}catch(e){return [];}}
 function renderTimetableViews(){
@@ -253,9 +283,9 @@ const grades=getDemoGrades();
 grades.push({className,student,subject,grade});
 localStorage.setItem("kochIskolaDemoGrades",JSON.stringify(grades));
 renderDemoGrades();
-document.getElementById("classSelect").value="";
-updateStudentOptions();
 document.getElementById("subject").value="";
+document.getElementById("gradeEntryPanel").classList.add("hidden");
+openClassRoster();
 }
 
 </script>
