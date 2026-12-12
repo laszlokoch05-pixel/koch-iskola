@@ -725,7 +725,7 @@ function renderSubstitutions(){
  const items=getSubstitutions().slice().sort((a,b)=>a.date.localeCompare(b.date)||Number(a.lesson)-Number(b.lesson));
  box.innerHTML=items.length?items.map(x=>"<div class='card'><b>"+escapeText(x.date)+" · "+escapeText(x.className)+" · "+escapeText(x.lesson)+". óra</b><p>"+escapeText(x.subject)+"</p><p class='small'>Eredeti tanár: "+escapeText(x.originalTeacher)+"<br>Helyettes: <b>"+escapeText(x.subTeacher)+"</b>"+(x.reason?"<br>Megjegyzés: "+escapeText(x.reason):"")+"</p><button class='logout' type='button' onclick='deleteSubstitution("+Number(x.id)+")'>Törlés</button></div>").join(""):"<p class='small'>Még nincs rögzített helyettesítés.</p>";
 }
-function isSchoolLeader(){return ["Koch Szabó Dániel","Koch László","Koch Viktor"].includes(window.currentDemoUser);}
+function isSchoolLeader(){const name=String(window.currentDemoUser||"").normalize("NFC").trim();return ["Koch Szabó Dániel","Koch László","Koch Viktor"].includes(name);}
 function canManageAllDiscipline(){return isSchoolLeader()||window.currentDemoUser==="Koch Szabó Bendegúz";}
 function getHomeroomClasses(){
  // Az osztályfőnök csak a saját osztályát kezelheti; az igazgató és helyettese minden osztályt.
@@ -1164,6 +1164,29 @@ function openPortalSection(keyword){
   document.querySelectorAll(".portal-tile").forEach(tile=>tile.setAttribute("aria-pressed",String(tile.textContent.toLocaleLowerCase("hu").includes("elektronikus napló"))));
   renderEvaluationGrades();renderGradeRequests();
   evaluationPanel.scrollIntoView({behavior:"smooth",block:"start"});
+  return;
+ }
+ // Vezetői bemutató szerepkörben minden főmenüpont elérhető.
+ if(id==="principal"&&isSchoolLeader()){
+  const headingText=p=>[...p.querySelectorAll("h2,h3")].map(x=>x.textContent.toLocaleLowerCase("hu")).join(" ");
+  const aliases={
+   "órarend":["órarend kezelése","saját órarendem"],
+   "házi feladat":["házi feladatok áttekintése"],
+   "e-ügyintézés":["szülői hiányzásigazolási kérelmek"],
+   "feljegyzések":["feljegyzések"],
+   "fókusz":["igazgatói bemutató"],
+   "napló":["értékelések"],
+   "hiányzások":["osztályfőnöki feladatok","hiányzásigazolási kérelmek"]
+  };
+  const terms=aliases[key]||[key];
+  let targets=panels.filter(p=>terms.some(term=>headingText(p).includes(term)));
+  if(!targets.length)targets=panels;
+  panels.forEach(p=>p.classList.add("portal-section-hidden"));
+  targets.forEach(p=>p.classList.remove("portal-section-hidden"));
+  document.getElementById("portalBackButton")?.classList.remove("hidden");
+  document.querySelectorAll(".portal-tile").forEach(tile=>tile.setAttribute("aria-pressed",String(tile.textContent.toLocaleLowerCase("hu").includes(key))));
+  renderEvaluationGrades();renderGradeRequests();renderHomeroomTools();renderDisciplineTools();refreshAdminOverview();renderAbsenceJustificationRequests();renderHomework();
+  targets[0]?.scrollIntoView({behavior:"smooth",block:"start"});
   return;
  }
  const heading=p=>[...p.querySelectorAll("h2,h3")].map(x=>x.textContent.toLocaleLowerCase("hu")).join(" ");
