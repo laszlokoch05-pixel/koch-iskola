@@ -1153,6 +1153,19 @@ function openPortalSection(keyword){
   else alert("Ehhez a szerepkörhöz nincs osztályfőnöki feladat.");
   return;
  }
+ // Az igazgató és az igazgatóhelyettes minden vezetői felülethez hozzáfér.
+ // Az elektronikus napló a teljes jegyáttekintést nyitja meg.
+ if(key==="elektronikus napló"&&id==="principal"){
+  panels.forEach(p=>p.classList.add("portal-section-hidden"));
+  const evaluationPanel=panels.find(p=>p.classList.contains("evaluations-panel"));
+  if(!evaluationPanel){alert("Az elektronikus napló nem található.");return;}
+  evaluationPanel.classList.remove("portal-section-hidden");
+  document.getElementById("portalBackButton")?.classList.remove("hidden");
+  document.querySelectorAll(".portal-tile").forEach(tile=>tile.setAttribute("aria-pressed",String(tile.textContent.toLocaleLowerCase("hu").includes("elektronikus napló"))));
+  renderEvaluationGrades();renderGradeRequests();
+  evaluationPanel.scrollIntoView({behavior:"smooth",block:"start"});
+  return;
+ }
  const heading=p=>[...p.querySelectorAll("h2,h3")].map(x=>x.textContent.toLocaleLowerCase("hu")).join(" ");
  const rules={
   "elektronikus napló":{
@@ -1175,12 +1188,10 @@ function openPortalSection(keyword){
   }
  };
  const wanted=rules[key]?.[id]||[];
- if(key==="elektronikus napló"&&id==="principal")renderPrincipalGrades();
  let matches=panels.filter(p=>wanted.some(term=>heading(p).includes(term)));
  if(key==="e-ügyintézés"&&id==="teacher")matches=panels.filter(p=>heading(p).includes("tanári felület"));
  if(key==="e-ügyintézés"&&id==="student")matches=panels.filter(p=>heading(p).includes("diákfelület"));
  if(key==="e-ügyintézés"&&id==="principal")matches=panels.filter(p=>heading(p).includes("szülői hiányzásigazolási kérelmek"));
- if(key==="elektronikus napló"&&id==="principal")matches=panels.filter(p=>heading(p).includes("elektronikus napló – összes rögzített jegy"));
  // Rejtsük el az összes panelt, majd a kiválasztott panelt és a szükséges szülőpaneljeit mutassuk.
  panels.forEach(p=>p.classList.add("portal-section-hidden"));
  const show=new Set();
