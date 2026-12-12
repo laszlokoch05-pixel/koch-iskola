@@ -633,14 +633,32 @@ function escapeText(value){
 }
 function openPortalSection(keyword){
  const roleIds=["student","teacher","parent","principal"];
- const active=roleIds.map(id=>document.getElementById(id)).find(el=>el&&!el.classList.contains("hidden"));
+ const activeId=roleIds.find(id=>{const el=document.getElementById(id);return el&&!el.classList.contains("hidden");});
+ const active=activeId&&document.getElementById(activeId);
  if(!active)return;
  const key=String(keyword||"").toLocaleLowerCase("hu");
- const headings=[...active.querySelectorAll("h2,h3")];
- const target=headings.find(el=>el.textContent.toLocaleLowerCase("hu").includes(key));
- if(!target){alert("Ehhez a menüponthoz ezen a felületen nincs külön panel.");return;}
- const details=target.closest("details");
- if(details)details.open=true;
+ const panels=[...active.querySelectorAll(":scope > details.accordion-panel")];
+ const rules={
+  "elektronikus napló":{
+   student:["diákfelület","jegyek"],teacher:["saját órarendem","tanári felület"],parent:["szülői felület","jegyek"],principal:["igazgatói bemutató","saját órarendem"]
+  },
+  "órarend":{
+   student:["heti órarend"],teacher:["saját órarendem"],parent:["heti órarend"],principal:["saját órarendem","órarend kezelése"]
+  },
+  "feljegyzések":{student:["feljegyzések"],teacher:["tanári felület"],parent:["feljegyzések"],principal:["feljegyzések"]},
+  "házi feladat":{student:["diákfelület"],teacher:["tanári felület"],parent:["szülői felület"],principal:["házi feladatok áttekintése"]},
+  "e-ügyintézés":{student:["diákfelület"],teacher:["tanári felület"],parent:["hiányzás igazolása"],principal:["szülői hiányzásigazolási kérelmek","jegytörlési kérelmek"]},
+  "fókusz":{student:["diákfelület"],teacher:["saját órarendem"],parent:["szülői felület"],principal:["igazgatói bemutató"]}
+ };
+ const selected=(rules[key]&&rules[key][activeId])||[];
+ const matches=panels.filter(panel=>{
+  const summary=panel.querySelector(":scope > summary")?.textContent.toLocaleLowerCase("hu")||"";
+  const content=panel.querySelector(":scope > .accordion-content")?.textContent.toLocaleLowerCase("hu")||"";
+  return selected.some(term=>summary.includes(term)||content.includes(term));
+ });
+ panels.forEach(panel=>{panel.open=matches.includes(panel);});
+ const target=matches[0];
+ if(!target)return;
  target.scrollIntoView({behavior:"smooth",block:"start"});
 }
 function startDemoRole(role,name,studentName,className,parentChild){
