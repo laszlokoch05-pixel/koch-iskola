@@ -1258,6 +1258,7 @@ function startDemoRole(role,name,studentName,className,parentChild){
  const disciplineTile=document.getElementById("disciplineTile");if(disciplineTile)disciplineTile.classList.toggle("hidden",!(canManageAllDiscipline()||getHomeroomClasses().length>0));
  const profileTile=document.getElementById("ownProfileTile");if(profileTile)profileTile.classList.toggle("hidden",!(role==="teacher"||role==="admin"||role==="deputy"));
  const adminTile=document.getElementById("adminCenterTile");if(adminTile)adminTile.classList.toggle("hidden",!(role==="admin"||role==="deputy")||!isSchoolLeader());
+ const evaluationsTile=document.getElementById("evaluationsTile");if(evaluationsTile)evaluationsTile.classList.toggle("hidden",!(role==="admin"||role==="deputy")||!isSchoolLeader());
  renderDisciplineTools();
  refreshAdminOverview();
 }
