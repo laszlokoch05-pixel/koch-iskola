@@ -25,6 +25,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px}
 td,th{padding:10px;border-bottom:1px solid #ddd;text-align:left}
 .hidden{display:none}
 .small{color:#66758a;font-size:13px}
+.timetable-toolbar{max-width:360px;margin:12px 0 20px}.timetable-week{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:14px 0}.timetable-day{background:#f4f7fc;border:1px solid #dce5f1;border-radius:12px;padding:13px;min-width:0}.timetable-day h4,.manage-day h4{margin:0 0 10px;color:#1456a0;font-size:17px}.timetable-lesson{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid #e1e8f1;border-radius:9px;padding:11px;margin:8px 0}.lesson-number{background:#e5effb;color:#1456a0;border-radius:7px;padding:5px 7px;font-size:12px;font-weight:bold;white-space:nowrap}.timetable-editor{margin:18px 0;padding:14px;background:#f4f7fc;border-radius:10px}.timetable-editor summary{cursor:pointer;color:#1456a0;font-weight:bold}.manage-day{margin:16px 0}.manage-day .card{margin:8px 0}@media(max-width:520px){.timetable-week{grid-template-columns:1fr}.timetable-day{padding:12px}}
 </style>
 
 </head>
@@ -177,13 +178,11 @@ Tesztfelület – nem hivatalos KRÉTA. Csak kitalált adatokkal használd!
 <div class="card"><h3>Horváth Zoltán</h3><p>Digitális kultúra</p></div>
 <div class="card"><h3>Kiss Júlia</h3><p>Kémia</p></div>
 <div class="card"><h3>Oláh Bence</h3><p>Német nyelv</p></div></div><div class="panel"><h2>Órarend kezelése</h2><p class="small">Az igazgató és az igazgatóhelyettes itt adhat hozzá, módosíthat vagy törölhet órákat a bemutató rendszerben.</p>
-<label for="ttClass">Melyik osztály órarendjét szeretnéd látni?</label><select id="ttClass" onchange="renderTimetableViews()"><option>1.A</option><option>1.B</option><option>2.A</option><option>2.B</option><option>3.A</option><option>3.B</option><option>4.A</option><option>4.B</option><option>5.A</option><option>5.B</option><option>6.A</option><option>6.B</option><option>7.A</option><option>7.B</option><option>8.A</option><option>8.B</option></select>
-<select id="ttDay"><option>Hétfő</option><option>Kedd</option><option>Szerda</option><option>Csütörtök</option><option>Péntek</option></select>
-<select id="ttLesson"><option value="1">1. óra</option><option value="2">2. óra</option><option value="3">3. óra</option><option value="4">4. óra</option><option value="5">5. óra</option><option value="6">6. óra</option><option value="7">7. óra</option><option value="8">8. óra</option></select>
-<select id="ttSubject"><option>Magyar nyelv és irodalom</option><option>Matematika</option><option>Történelem</option><option>Angol nyelv</option><option>Német nyelv</option><option>Biológia</option><option>Fizika</option><option>Kémia</option><option>Földrajz</option><option>Digitális kultúra</option><option>Testnevelés</option><option>Ének-zene</option></select>
-<select id="ttTeacher"><option>Koch Szabó Lili</option><option>Koch László</option><option>Koch Szabó Dániel</option><option>Farkas Andrea</option><option>Németh Péter</option><option>Varga Eszter</option><option>Szabó Márton</option><option>Balogh Katalin</option><option>Molnár Gábor</option><option>Tóth Réka</option><option>Horváth Zoltán</option><option>Kiss Júlia</option><option>Oláh Bence</option></select>
-<button onclick="addTimetableEntry()">Óra hozzáadása</button>
-<h3 id="timetableClassTitle">1.A osztály órarendje</h3><div id="timetableGrid"></div><h3>Az osztály óráinak kezelése</h3><div id="timetableManageList"></div></div></div>
+<div class="timetable-toolbar"><label for="ttClass"><b>1. Válassz osztályt</b></label><select id="ttClass" onchange="renderTimetableViews()"><option>1.A</option><option>1.B</option><option>2.A</option><option>2.B</option><option>3.A</option><option>3.B</option><option>4.A</option><option>4.B</option><option>5.A</option><option>5.B</option><option>6.A</option><option>6.B</option><option>7.A</option><option>7.B</option><option>8.A</option><option>8.B</option></select></div>
+<h3 id="timetableClassTitle">1.A osztály órarendje</h3><p class="small">Az órarend napokra bontva jelenik meg. Válaszd ki a napot, amelynek az óráit szeretnéd kezelni.</p>
+<div id="timetableGrid"></div>
+<details class="timetable-editor"><summary>Új óra hozzáadása / módosítása</summary><label for="ttDay">Nap</label><select id="ttDay"><option>Hétfő</option><option>Kedd</option><option>Szerda</option><option>Csütörtök</option><option>Péntek</option></select><label for="ttLesson">Óra</label><select id="ttLesson"><option value="1">1. óra</option><option value="2">2. óra</option><option value="3">3. óra</option><option value="4">4. óra</option><option value="5">5. óra</option><option value="6">6. óra</option><option value="7">7. óra</option><option value="8">8. óra</option></select><label for="ttSubject">Tantárgy</label><select id="ttSubject"><option>Magyar nyelv és irodalom</option><option>Matematika</option><option>Történelem</option><option>Angol nyelv</option><option>Német nyelv</option><option>Biológia</option><option>Fizika</option><option>Kémia</option><option>Földrajz</option><option>Digitális kultúra</option><option>Testnevelés</option><option>Ének-zene</option></select><label for="ttTeacher">Tanár</label><select id="ttTeacher"><option>Koch Szabó Lili</option><option>Koch László</option><option>Koch Szabó Dániel</option><option>Farkas Andrea</option><option>Németh Péter</option><option>Varga Eszter</option><option>Szabó Márton</option><option>Balogh Katalin</option><option>Molnár Gábor</option><option>Tóth Réka</option><option>Horváth Zoltán</option><option>Kiss Júlia</option><option>Oláh Bence</option></select><button onclick="addTimetableEntry()">Óra mentése</button></details>
+<h3>Az osztály óráinak kezelése</h3><div id="timetableManageList"></div></div></div>
 </div>
 </section>
 </main>
@@ -259,20 +258,24 @@ function renderTimetableViews(){
  const days=["Hétfő","Kedd","Szerda","Csütörtök","Péntek"];
  const chosen=document.getElementById("ttClass")?.value||"1.A";
  const title=document.getElementById("timetableClassTitle");if(title)title.textContent=chosen+" osztály órarendje";
- const grid=document.getElementById("timetableGrid");
- if(grid){
-  let html="<table><tr><th>Óra</th>"+days.map(d=>"<th>"+d+"</th>").join("")+"</tr>";
-  for(let lesson=1;lesson<=8;lesson++){
-   html+="<tr><th>"+lesson+". óra</th>";
-   for(const day of days){const item=entries.find(x=>x.className===chosen&&x.day===day&&Number(x.lesson)===lesson);html+="<td>"+(item?escapeText(item.subject)+"<br><span class='small'>"+escapeText(item.teacher)+"</span>":"—")+"</td>";}
-   html+="</tr>";
-  }
-  grid.innerHTML=html+"</table>";
- }
+ const renderWeek=(className)=>{
+  const rows=entries.filter(x=>x.className===className);
+  return "<div class='timetable-week'>"+days.map(day=>{
+   const lessons=rows.filter(x=>x.day===day).sort((a,b)=>Number(a.lesson)-Number(b.lesson));
+   return "<section class='timetable-day'><h4>"+day+"</h4>"+(lessons.length?lessons.map(x=>"<div class='timetable-lesson'><span class='lesson-number'>"+escapeText(x.lesson)+". óra</span><div><b>"+escapeText(x.subject)+"</b><div class='small'>"+escapeText(x.teacher)+"</div></div></div>").join(""):"<p class='small'>Nincs tanóra.</p>")+"</section>";
+  }).join("")+"</div>";
+ };
+ const grid=document.getElementById("timetableGrid");if(grid)grid.innerHTML=renderWeek(chosen);
  const manage=document.getElementById("timetableManageList");
- if(manage){const filtered=entries.map((x,i)=>({...x,index:i})).filter(x=>x.className===chosen).sort((a,b)=>days.indexOf(a.day)-days.indexOf(b.day)||Number(a.lesson)-Number(b.lesson));manage.innerHTML=filtered.length?filtered.map(x=>"<div class='card'><b>"+escapeText(x.day)+" – "+escapeText(x.lesson)+". óra</b><p>"+escapeText(x.subject)+" · "+escapeText(x.teacher)+"</p><button onclick='editTimetableEntry("+x.index+")'>Módosítás</button><button class='logout' onclick='deleteTimetableEntry("+x.index+")'>Törlés</button></div>").join(""):"<p class='small'>Ebben az osztályban még nincs rögzített óra.</p>";}
- const student=document.getElementById("studentTimetable");if(student){const rows=entries.filter(x=>x.className===(window.currentDemoClass||"1.B")).sort((a,b)=>days.indexOf(a.day)-days.indexOf(b.day)||Number(a.lesson)-Number(b.lesson));student.innerHTML=rows.length?"<table><tr><th>Nap</th><th>Óra</th><th>Tantárgy</th><th>Tanár</th></tr>"+rows.map(x=>"<tr><td>"+escapeText(x.day)+"</td><td>"+escapeText(x.lesson)+". óra</td><td>"+escapeText(x.subject)+"</td><td>"+escapeText(x.teacher)+"</td></tr>").join("")+"</table>":"<p class='small'>Az órarend még nincs feltöltve.</p>";}
- const parentTimetable=document.getElementById("parentTimetable");if(parentTimetable){const rows=entries.filter(x=>x.className===(window.currentDemoClass||"1.B")).sort((a,b)=>days.indexOf(a.day)-days.indexOf(b.day)||Number(a.lesson)-Number(b.lesson));parentTimetable.innerHTML=rows.length?"<table><tr><th>Nap</th><th>Óra</th><th>Tantárgy</th><th>Tanár</th></tr>"+rows.map(x=>"<tr><td>"+escapeText(x.day)+"</td><td>"+escapeText(x.lesson)+". óra</td><td>"+escapeText(x.subject)+"</td><td>"+escapeText(x.teacher)+"</td></tr>").join("")+"</table>":"<p class='small'>Az órarend még nincs feltöltve.</p>";}
+ if(manage){
+  const filtered=entries.map((x,i)=>({...x,index:i})).filter(x=>x.className===chosen).sort((a,b)=>days.indexOf(a.day)-days.indexOf(b.day)||Number(a.lesson)-Number(b.lesson));
+  manage.innerHTML=filtered.length?days.map(day=>{
+   const dayItems=filtered.filter(x=>x.day===day);
+   return dayItems.length?"<section class='manage-day'><h4>"+day+"</h4>"+dayItems.map(x=>"<div class='card'><b>"+escapeText(x.lesson)+". óra – "+escapeText(x.subject)+"</b><p class='small'>"+escapeText(x.teacher)+"</p><button onclick='editTimetableEntry("+x.index+")'>Módosítás</button><button class='logout' onclick='deleteTimetableEntry("+x.index+")'>Törlés</button></div>").join("")+"</section>":"";
+  }).join(""):"<p class='small'>Ebben az osztályban még nincs rögzített óra.</p>";
+ }
+ const student=document.getElementById("studentTimetable");if(student)student.innerHTML=renderWeek(window.currentDemoClass||"1.B");
+ const parentTimetable=document.getElementById("parentTimetable");if(parentTimetable)parentTimetable.innerHTML=renderWeek(window.currentDemoClass||"1.B");
 }
 function addTimetableEntry(){const className=document.getElementById("ttClass").value,day=document.getElementById("ttDay").value,lesson=document.getElementById("ttLesson").value,subject=document.getElementById("ttSubject").value,teacher=document.getElementById("ttTeacher").value;const entries=getTimetable();const existing=entries.findIndex(x=>x.className===className&&x.day===day&&x.lesson===lesson);const item={className,day,lesson,subject,teacher};if(existing>=0){if(!confirm("Ezen az időponton már van óra. Lecseréled?"))return;entries[existing]=item;}else entries.push(item);localStorage.setItem("kochIskolaTimetable",JSON.stringify(entries));renderTimetableViews();}
 function editTimetableEntry(i){const entries=getTimetable(),x=entries[i];if(!x)return;document.getElementById("ttClass").value=x.className;document.getElementById("ttDay").value=x.day;document.getElementById("ttLesson").value=x.lesson;document.getElementById("ttSubject").value=x.subject;document.getElementById("ttTeacher").value=x.teacher;entries.splice(i,1);localStorage.setItem("kochIskolaTimetable",JSON.stringify(entries));renderTimetableViews();}
