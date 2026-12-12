@@ -758,7 +758,16 @@ function renderDisciplineTools(){
  controls.innerHTML="<label>Osztály</label><select id='"+prefix+"Class' onchange='updateDisciplineStudents()'>"+classOptions+"</select><label>Tanuló</label><select id='"+prefix+"Student'></select><label>Beírás típusa</label><select id='"+prefix+"Type'>"+types.map(t=>"<option>"+escapeText(t)+"</option>").join("")+"</select><label>Dátum</label><input id='"+prefix+"Date' type='date'><label>Indoklás</label><textarea id='"+prefix+"Reason' rows='3' maxlength='500' placeholder='A beírás indoklása'></textarea><button type='button' onclick='addDisciplineEntry()'>Beírás mentése</button>";
  updateDisciplineStudents();
  const entries=getDisciplineEntries().filter(x=>leader||classes.includes(x.className)).sort((a,b)=>b.date.localeCompare(a.date));
- list.innerHTML=entries.length?entries.map(x=>"<div class='card'><b>"+escapeText(x.date)+" · "+escapeText(x.className)+" · "+escapeText(x.student)+"</b><p>"+escapeText(x.type)+"</p><p>"+escapeText(x.reason)+"</p><p class='small'>Rögzítette: "+escapeText(x.author)+"</p></div>").join(""):"<p class='small'>Még nincs rögzített fegyelmi beírás.</p>";
+ list.innerHTML=entries.length?entries.map(x=>"<div class='card'><b>"+escapeText(x.date)+" · "+escapeText(x.className)+" · "+escapeText(x.student)+"</b><p>"+escapeText(x.type)+"</p><p>"+escapeText(x.reason)+"</p><p class='small'>Rögzítette: "+escapeText(x.author)+"</p>"+(x.withdrawn?"<p class='small' style='color:#a33;font-weight:700'>Visszavonva · "+escapeText(x.withdrawnBy||"Iskolavezetés")+(x.withdrawnAt?" · "+new Date(x.withdrawnAt).toLocaleString("hu-HU"):"")+"</p>":(isSchoolLeader()?"<button class='logout' type='button' onclick='withdrawDisciplineEntry("+Number(x.id)+")'>Beírás visszavonása</button>":""))+"</div>").join(""):"<p class='small'>Még nincs rögzített fegyelmi beírás.</p>";
+}
+function withdrawDisciplineEntry(id){
+ if(!isSchoolLeader()){alert("Ezt csak az igazgató vagy az igazgatóhelyettes vonhatja vissza.");return;}
+ const entries=getDisciplineEntries(),entry=entries.find(x=>String(x.id)===String(id));
+ if(!entry||entry.withdrawn)return;
+ if(!confirm("Biztosan visszavonod ezt a fegyelmi beírást? A bejegyzés az előzményekben megmarad."))return;
+ entry.withdrawn=true;entry.withdrawnBy=window.currentDemoUser||"Iskolavezetés";entry.withdrawnAt=new Date().toISOString();
+ localStorage.setItem("kochIskolaDisciplineEntries",JSON.stringify(entries));
+ renderDisciplineTools();alert("A fegyelmi beírást visszavontad.");
 }
 function updateDisciplineStudents(){
  const active=getActivePortal(),prefix=active.id==="principal"?"principalDiscipline":"teacherDiscipline",cls=document.getElementById(prefix+"Class")?.value,sel=document.getElementById(prefix+"Student");
@@ -826,16 +835,32 @@ function decideAbsenceJustification(id,approved){
  const requests=getAbsenceJustificationRequests(),request=requests.find(r=>r.id===id&&r.status==="pending");if(!request)return;
  if(approved){
   const attendance=getAttendance(),existing=attendance.find(x=>x.student===request.student&&x.className===request.className&&x.date===request.date&&String(x.lesson)===String(request.lesson));
-  if(existing){existing.status="Igazolt hiányzás";existing.reason=request.reason;existing.author=(existing.author||"Pedagógus")+" · Szülői igazolás elfogadva";}
-  else attendance.push({id:Date.now()+Math.floor(Math.random()*1000),className:request.className,student:request.student,date:request.date,lesson:request.lesson,status:"Igazolt hiányzás",reason:request.reason,author:"Szülői igazolás – "+request.parent});
+  if(existing){existing.status="Igazolt hiányzás";existing.reason=request.reason;existing.justificationRequestId=request.id;existing.previousStatus=existing.previousStatus||existing.status;existing.author=(existing.author||"Pedagógus")+" · Szülői igazolás elfogadva";}
+  else attendance.push({id:Date.now()+Math.floor(Math.random()*1000),justificationRequestId:request.id,className:request.className,student:request.student,date:request.date,lesson:request.lesson,status:"Igazolt hiányzás",reason:request.reason,author:"Szülői igazolás – "+request.parent});
   localStorage.setItem("kochIskolaAttendance",JSON.stringify(attendance));request.status="approved";
  }else request.status="rejected";
  request.decidedBy=window.currentDemoUser||"Iskolavezetés";request.decidedAt=new Date().toISOString();saveAbsenceJustificationRequests(requests);renderAbsenceJustificationRequests();renderAttendance();
 }
+function revokeAbsenceJustification(id){
+ if(!isSchoolLeader()){alert("Az igazolást csak az igazgató vagy az igazgatóhelyettes vonhatja vissza.");return;}
+ const requests=getAbsenceJustificationRequests(),request=requests.find(r=>String(r.id)===String(id)&&r.status==="approved");
+ if(!request)return;
+ if(!confirm("Biztosan visszavonod ezt az elfogadott igazolást? A kapcsolódó hiányzás igazolatlanra változik."))return;
+ const attendance=getAttendance();
+ attendance.forEach(x=>{
+  const linked=String(x.justificationRequestId||"")===String(request.id);
+  const legacy=!x.justificationRequestId&&x.student===request.student&&x.className===request.className&&x.date===request.date&&String(x.lesson)===String(request.lesson)&&x.status==="Igazolt hiányzás"&&String(x.author||"").includes("Szülői igazolás");
+  if(linked||legacy){x.status="Igazolatlan hiányzás";x.author=(x.author||"")+" · Igazolás visszavonva";x.justificationRevokedAt=new Date().toISOString();}
+ });
+ localStorage.setItem("kochIskolaAttendance",JSON.stringify(attendance));
+ request.status="revoked";request.revokedBy=window.currentDemoUser||"Iskolavezetés";request.revokedAt=new Date().toISOString();
+ saveAbsenceJustificationRequests(requests);renderAbsenceJustificationRequests();renderAttendance();
+ alert("Az igazolást visszavontad.");
+}
 function renderAbsenceJustificationRequests(){
  const requests=getAbsenceJustificationRequests(),admin=document.getElementById("absenceJustificationRequests"),parent=document.getElementById("parentAbsenceRequests");
- const statusText=r=>r.status==="pending"?"Elbírálásra vár":r.status==="approved"?"Elfogadva":"Elutasítva";
- if(admin)admin.innerHTML=requests.length?requests.slice().reverse().map(r=>"<div class='card'><b>"+escapeText(r.date)+" · "+escapeText(r.className)+" · "+escapeText(r.student)+"</b><p>"+escapeText(r.lesson)+". óra – "+escapeText(r.reason)+"</p><p class='small'>Kérelmező: "+escapeText(r.parent)+" · "+statusText(r)+"</p>"+(r.status==="pending"?"<button type='button' onclick='decideAbsenceJustification("+r.id+",true)'>Elfogadás – igazolt hiányzás</button><button type='button' class='logout' onclick='decideAbsenceJustification("+r.id+",false)'>Elutasítás</button>":"")+"</div>").join(""):"<p class='small'>Nincs igazolási kérelem.</p>";
+ const statusText=r=>r.status==="pending"?"Elbírálásra vár":r.status==="approved"?"Elfogadva":r.status==="revoked"?"Visszavonva":"Elutasítva";
+ if(admin)admin.innerHTML=requests.length?requests.slice().reverse().map(r=>"<div class='card'><b>"+escapeText(r.date)+" · "+escapeText(r.className)+" · "+escapeText(r.student)+"</b><p>"+escapeText(r.lesson)+". óra – "+escapeText(r.reason)+"</p><p class='small'>Kérelmező: "+escapeText(r.parent)+" · "+statusText(r)+"</p>"+(r.status==="pending"?"<button type='button' onclick='decideAbsenceJustification("+r.id+",true)'>Elfogadás – igazolt hiányzás</button><button type='button' class='logout' onclick='decideAbsenceJustification("+r.id+",false)'>Elutasítás</button>":(r.status==="approved"&&isSchoolLeader()?"<button type='button' class='logout' onclick='revokeAbsenceJustification("+r.id+")'>Igazolás visszavonása</button>":(r.status==="revoked"?"<p class='small' style='color:#a33;font-weight:700'>Visszavonva · "+escapeText(r.revokedBy||"Iskolavezetés")+"</p>":"")))+"</div>").join(""):"<p class='small'>Nincs igazolási kérelem.</p>";
  if(parent){const mine=requests.filter(r=>r.student===(window.currentDemoChild||"Koch Viktor")&&r.className===(window.currentDemoClass||"1.B"));parent.innerHTML=mine.length?mine.slice().reverse().map(r=>"<div class='card'><b>"+escapeText(r.date)+" · "+escapeText(r.lesson)+". óra</b><p>"+escapeText(r.reason)+"</p><p class='small'>Állapot: "+statusText(r)+(r.decidedBy?" · Elbírálta: "+escapeText(r.decidedBy):"")+"</p></div>").join(""):"<p class='small'>Még nem küldtél igazolási kérelmet.</p>";}
 }
 function getHomework(){try{return JSON.parse(localStorage.getItem("kochIskolaHomework")||"[]");}catch(e){return [];}}
