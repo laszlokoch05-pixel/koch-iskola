@@ -1325,13 +1325,15 @@ function renderLessonGradeGrid(){
  const x=activeTeacherLesson,names=demoStudents[x.className]||[];
  const grades=getDemoGrades().filter(g=>g.className===x.className&&g.subject===x.subject).sort((a,b)=>new Date(a.createdAt||0)-new Date(b.createdAt||0));
  const box=document.getElementById("lessonGradeGrid");if(!box)return;
- const columns=grades,fmt=n=>Number(n).toFixed(2).replace(".",",");
- const head="<tr><th>#</th><th>Tanuló neve</th>"+columns.map((g,i)=>"<th title='"+escapeText((g.evaluationType||"Értékelés")+" · "+(g.evaluationTopic||""))+"'>"+String(i+1).padStart(2,"0")+"</th>").join("")+"<th>Átlag</th><th></th></tr>";
+ const keyOf=g=>(g.evaluationType||"Értékelés")+"|"+(g.evaluationTopic||"")+"|"+(g.createdAt?new Date(g.createdAt).toLocaleDateString("hu-HU"):"");
+ const grouped=new Map();grades.forEach(g=>{const k=keyOf(g);if(!grouped.has(k))grouped.set(k,{key:k,sample:g,items:[]});grouped.get(k).items.push(g);});
+ const columns=[...grouped.values()],fmt=n=>Number(n).toFixed(2).replace(".",",");
+ const head="<tr><th>#</th><th>Tanuló neve</th>"+columns.map((col,i)=>"<th title='"+escapeText((col.sample.evaluationType||"Értékelés")+" · "+(col.sample.evaluationTopic||""))+"'>"+String(i+1).padStart(2,"0")+"</th>").join("")+"<th>Átlag</th><th></th></tr>";
  const rows=names.map((name,i)=>{
-  const mine=columns.filter(g=>g.student===name),avg=mine.length?mine.reduce((s,g)=>s+Number(g.grade),0)/mine.length:null;
-  return "<tr><td>"+(i+1)+"</td><td>"+escapeText(name)+"</td>"+columns.map(g=>g.student===name?"<td><span class='lesson-grade-mark' title='"+escapeText((g.evaluationType||"Értékelés")+" · "+(g.evaluationTopic||"")+" · "+(g.createdAt?new Date(g.createdAt).toLocaleDateString("hu-HU"):""))+"'><b>"+escapeText(g.grade)+"</b></span></td>":"<td class='small'>—</td>").join("")+"<td><b>"+(avg===null?"—":fmt(avg))+"</b></td><td><button type='button' class='lesson-grade-add' onclick='showLessonGradeFormByIndex("+i+")' title='Új értékelés'>+</button></td></tr>";
+  const mine=grades.filter(g=>g.student===name),avg=mine.length?mine.reduce((s,g)=>s+Number(g.grade),0)/mine.length:null;
+  return "<tr><td>"+(i+1)+"</td><td>"+escapeText(name)+"</td>"+columns.map(col=>{const found=col.items.filter(g=>g.student===name);return "<td>"+(found.length?found.map(g=>"<span class='lesson-grade-mark' title='"+escapeText((g.evaluationType||"Értékelés")+" · "+(g.evaluationTopic||"")+" · "+(g.createdAt?new Date(g.createdAt).toLocaleDateString("hu-HU"):""))+"'><b>"+escapeText(g.grade)+"</b></span>").join(""):"<span class='small'>—</span>")+"</td>";}).join("")+"<td><b>"+(avg===null?"—":fmt(avg))+"</b></td><td><button type='button' class='lesson-grade-add' onclick='showLessonGradeFormByIndex("+i+")' title='Új értékelés'>+</button></td></tr>";
  }).join("");
- const footer=columns.map(g=>{const values=names.map(n=>g.student===n?Number(g.grade):null).filter(v=>v!==null);return "<td><b>"+(values.length?fmt(values.reduce((a,b)=>a+b,0)/values.length):"—")+"</b></td>";}).join("");
+ const footer=columns.map(col=>{const values=col.items.map(g=>Number(g.grade));return "<td><b>"+(values.length?fmt(values.reduce((a,b)=>a+b,0)/values.length):"—")+"</b></td>";}).join("");
  box.innerHTML="<table class='lesson-grade-table'><thead>"+head+"</thead><tbody>"+rows+"</tbody><tfoot><tr><th colspan='2'>Osztályátlag</th>"+footer+"<th></th><th></th></tr></tfoot></table>";
  const summary=document.getElementById("lessonGradeSummary"),values=grades.map(g=>Number(g.grade));
  if(summary){const avg=values.length?values.reduce((a,b)=>a+b,0)/values.length:0;summary.innerHTML="<b>"+escapeText(x.className)+" · "+escapeText(x.subject)+" osztályátlaga:</b> "+(values.length?fmt(avg):"—")+" <span class='small'>("+values.length+" értékelés)</span>";}
