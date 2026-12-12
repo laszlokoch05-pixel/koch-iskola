@@ -532,7 +532,8 @@ function renderSubstitutions(){
  box.innerHTML=items.length?items.map(x=>"<div class='card'><b>"+escapeText(x.date)+" · "+escapeText(x.className)+" · "+escapeText(x.lesson)+". óra</b><p>"+escapeText(x.subject)+"</p><p class='small'>Eredeti tanár: "+escapeText(x.originalTeacher)+"<br>Helyettes: <b>"+escapeText(x.subTeacher)+"</b>"+(x.reason?"<br>Megjegyzés: "+escapeText(x.reason):"")+"</p><button class='logout' type='button' onclick='deleteSubstitution("+Number(x.id)+")'>Törlés</button></div>").join(""):"<p class='small'>Még nincs rögzített helyettesítés.</p>";
 }
 function getHomeroomClasses(){
- const assignments={"Koch Viktor":[1],"Koch Szabó Dániel":[2],"Koch Szabó Lili":[3],"Koch Szabó Bendegúz":[5],"Koch László":[8]};
+ // Minden évfolyamhoz legyen kijelölt osztályfőnök; az eredeti beosztásokat megtartjuk.
+ const assignments={"Koch Viktor":[1],"Koch Szabó Dániel":[2],"Koch Szabó Lili":[3],"Farkas Andrea":[4],"Koch Szabó Bendegúz":[5],"Varga Eszter":[6],"Molnár Gábor":[7],"Koch László":[8]};
  const grades=assignments[window.currentDemoUser]||[];
  return Object.keys(demoStudents).filter(c=>grades.includes(Number(c.split(".")[0])));
 }
