@@ -639,28 +639,48 @@ function getActivePortal(){
  return {id:activeId,el:activeId?document.getElementById(activeId):null};
 }
 function getRolePanels(role){
- return [...role.querySelectorAll(":scope > .panel")];
+ return [...role.querySelectorAll(".panel")];
 }
 function openPortalSection(keyword){
- const {id,el}=getActivePortal();
- if(!el)return;
+ const {id,el}=getActivePortal();if(!el)return;
  const key=String(keyword||"").toLocaleLowerCase("hu");
  const panels=getRolePanels(el);
- const title=p=>p.querySelector(":scope > h2")?.textContent.toLocaleLowerCase("hu")||"";
+ const heading=p=>[...p.querySelectorAll("h2,h3")].map(x=>x.textContent.toLocaleLowerCase("hu")).join(" ");
  const rules={
-  "elektronikus napló":{student:["diákfelület"],teacher:["tanári felület"],parent:["szülői felület"],principal:["igazgatói bemutató"]},
-  "órarend":{student:["heti órarend"],teacher:["saját órarendem"],parent:["heti órarend"],principal:["saját órarendem","órarend kezelése"]},
-  "feljegyzések":{student:["feljegyzések"],teacher:["tanári felület"],parent:["feljegyzések"],principal:["feljegyzések"]},
-  "házi feladat":{student:["diákfelület"],teacher:["tanári felület"],parent:["szülői felület"],principal:["házi feladatok áttekintése"]},
-  "e-ügyintézés":{student:["diákfelület"],teacher:["tanári felület"],parent:["hiányzás igazolása"],principal:["szülői hiányzásigazolási kérelmek","jegytörlési kérelmek"]},
-  "fókusz":{student:["diákfelület"],teacher:["saját órarendem"],parent:["szülői felület"],principal:["igazgatói bemutató"]}
+  "elektronikus napló":{
+   student:["diákfelület"],teacher:["tanári felület"],parent:["szülői felület"],principal:["igazgatói bemutató"]
+  },
+  "órarend":{
+   student:["heti órarend"],teacher:["saját órarendem"],parent:["heti órarend"],principal:["saját órarendem","órarend kezelése"]
+  },
+  "feljegyzések":{
+   student:["feljegyzések"],teacher:["tanári felület"],parent:["feljegyzések"],principal:["feljegyzések"]
+  },
+  "házi feladat":{
+   student:["diákfelület"],teacher:["tanári felület"],parent:["szülői felület"],principal:["házi feladatok áttekintése"]
+  },
+  "e-ügyintézés":{
+   student:["diákfelület"],teacher:["tanári felület"],parent:["hiányzás igazolása"],principal:["szülői hiányzásigazolási kérelmek","jegytörlési kérelmek"]
+  },
+  "fókusz":{
+   student:["diákfelület"],teacher:["saját órarendem"],parent:["szülői felület"],principal:["igazgatói bemutató"]
+  }
  };
- const wanted=(rules[key]&&rules[key][id])||[];
- const matches=panels.filter(p=>wanted.some(term=>title(p).includes(term)));
- panels.forEach(p=>p.classList.toggle("portal-section-hidden",!matches.includes(p)));
- document.getElementById("portalBackButton")?.classList.remove("hidden");
+ const wanted=rules[key]?.[id]||[];
+ let matches=panels.filter(p=>wanted.some(term=>heading(p).includes(term)));
+ if(key==="e-ügyintézés"&&id==="teacher")matches=panels.filter(p=>heading(p).includes("tanári felület"));
+ if(key==="e-ügyintézés"&&id==="student")matches=panels.filter(p=>heading(p).includes("diákfelület"));
+ if(key==="e-ügyintézés"&&id==="principal")matches=panels.filter(p=>heading(p).includes("szülői hiányzásigazolási kérelmek")||heading(p).includes("jegytörlési kérelmek"));
+ if(key==="elektronikus napló"&&id==="principal")matches=panels.filter(p=>heading(p).includes("igazgatói bemutató"));
+ // Rejtsük el az összes panelt, majd a kiválasztott panelt és a szükséges szülőpaneljeit mutassuk.
+ panels.forEach(p=>p.classList.add("portal-section-hidden"));
+ const show=new Set();
+ matches.forEach(p=>{let node=p;while(node&&node!==el){if(node.classList?.contains("panel"))show.add(node);node=node.parentElement;}});
+ show.forEach(p=>p.classList.remove("portal-section-hidden"));
+ const back=document.getElementById("portalBackButton");if(back)back.classList.remove("hidden");
  document.querySelectorAll(".portal-tile").forEach(tile=>tile.setAttribute("aria-pressed",String(tile.textContent.toLocaleLowerCase("hu").includes(key))));
  if(matches[0])matches[0].scrollIntoView({behavior:"smooth",block:"start"});
+ else alert("Ehhez a menühöz ezen a szerepkörön még nincs külön funkció.");
 }
 function showPortalTiles(){
  const {el}=getActivePortal();if(!el)return;
