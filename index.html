@@ -215,7 +215,7 @@ function demoLogout(){
  ["student","teacher","parent","principal","demoPrincipal"].forEach(id=>document.getElementById(id)?.classList.add("hidden"));
 }
 function getDemoPins(){try{return JSON.parse(localStorage.getItem("kochDemoPins")||"{}");}catch(e){return {};}}
-function saveDemoPin(){
+async function saveDemoPin(){
  const username=document.getElementById("demoPinUsername").value.trim();
  const pin=document.getElementById("demoPinValue").value;
  const confirmPin=document.getElementById("demoPinConfirm").value;
@@ -223,8 +223,12 @@ function saveDemoPin(){
  if(!/^[A-Za-z0-9_]{2,24}$/.test(username)){message.textContent="Adj meg egy 2–24 karakteres tesztfiók-nevet.";return;}
  if(!/^\\d{8}$/.test(pin)){message.textContent="Pontosan 8 számjegyű próba-PIN-t adj meg.";return;}
  if(pin!==confirmPin){message.textContent="A két PIN-kód nem egyezik.";return;}
- const pins=getDemoPins();pins[username]=pin;
- try{localStorage.setItem("kochDemoPins",JSON.stringify(pins));}catch(e){message.textContent="Nem sikerült menteni ezen az eszközön.";return;}
+ const pins=getDemoPins();
+ try{
+  const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(pin));
+  pins[username]=Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,"0")).join("");
+  localStorage.setItem("kochDemoPins",JSON.stringify(pins));
+ }catch(e){message.textContent="Nem sikerült menteni ezen az eszközön.";return;}
  document.getElementById("demoPinValue").value="";document.getElementById("demoPinConfirm").value="";
  message.textContent="A próba-PIN elmentve.";renderDemoPins();
 }
