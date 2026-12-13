@@ -187,6 +187,52 @@ hr{border-color:#e4ebf4}.small{color:var(--muted)}
  #login #loginProfile{min-height:58px}
  #login #loginButton{width:100%;min-height:54px}
 }
+
+/* KOCH ISKOLA – egységes modern felületfrissítés (csak megjelenés) */
+:root{--navy:#102a56;--blue:#1767b2;--blue2:#0e4e91;--pale:#edf4fc;--line:#dce6f2;--muted:#66788f}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:radial-gradient(ellipse at 8% 0%,#dceeff 0,transparent 34%),linear-gradient(180deg,#f5f8fd 0%,#eaf1f9 100%);color:#1c2d45}
+header{position:relative;overflow:hidden;background:linear-gradient(118deg,#0c2348 0%,#164d83 58%,#1978bd 100%);border-radius:0 0 28px 28px;box-shadow:0 12px 32px #102a5626}
+header:after{content:"";position:absolute;width:240px;height:240px;right:5%;top:-165px;border:1px solid #ffffff30;border-radius:50%;box-shadow:0 0 0 28px #ffffff0c,0 0 0 58px #ffffff08;pointer-events:none}
+main{max-width:1200px}
+.panel{border:1px solid #dce7f4;border-radius:22px;background:rgba(255,255,255,.96);box-shadow:0 8px 26px rgba(16,42,86,.065);transition:box-shadow .18s ease,border-color .18s ease}
+.panel h2{letter-spacing:-.25px}
+.card,.timetable-day,.timetable-editor,.teacher-stat,.admin-metric{border:1px solid #dce7f4;border-radius:16px;box-shadow:0 4px 14px rgba(16,42,86,.045)}
+button{border-radius:12px;font-weight:750;letter-spacing:.05px;transition:transform .16s ease,filter .16s ease,box-shadow .16s ease}
+button:hover{transform:translateY(-1px);filter:brightness(1.045)}
+button:active{transform:translateY(0) scale(.985)}
+input,select,textarea{border-radius:12px;background:#fcfdff;border-color:#cbd9e9}
+input:focus,select:focus,textarea:focus{outline:0;border-color:#438bd0;box-shadow:0 0 0 4px rgba(67,139,208,.13)}
+.portal-tiles{gap:16px!important}
+.portal-tile{border-radius:18px!important;min-height:128px!important;box-shadow:0 8px 20px rgba(16,42,86,.12)!important}
+.portal-tile .tile-icon{font-size:36px!important}
+.portal-tile .tile-label{font-weight:800!important;letter-spacing:.05px}
+.dashboard-welcome{border-radius:22px!important;box-shadow:0 12px 28px #102a562b!important}
+.teacher-lesson-card{border-radius:12px!important;box-shadow:0 3px 10px #173b5b12}
+.teacher-lesson-card.is-pending{background:linear-gradient(135deg,#fff4f2,#fce8e7)!important}
+.teacher-lesson-card.is-logged{background:linear-gradient(135deg,#f0fbf4,#e0f3e7)!important}
+.teacher-week-wrap{border-radius:16px;box-shadow:0 5px 18px #102a560b}
+.teacher-week-table thead th{background:linear-gradient(120deg,#1767a8,#328fc2)}
+.lesson-register-top{background:linear-gradient(115deg,#12365f,#2476a8)}
+.lesson-register-nav{background:#173f69}
+.lesson-register-nav button{font-weight:700}
+.lesson-register-nav button.active,.lesson-register-nav button:hover{background:#2b6d9a}
+.lesson-register-main{background:#fbfdff}
+.lesson-modal-window,.lesson-register-window{border-radius:22px;box-shadow:0 24px 70px rgba(9,31,57,.25)}
+.lesson-modal-backdrop{backdrop-filter:blur(3px);background:rgba(10,28,52,.58)}
+.lesson-action{border-radius:15px}
+table{border-radius:14px}
+th{letter-spacing:.1px}
+.notice{border-radius:13px}
+hr{border-color:#e5edf6}
+@media(max-width:650px){
+ header{border-radius:0 0 20px 20px}
+ main{padding:0 11px}
+ .panel{border-radius:17px}
+ .portal-tiles{gap:11px!important}
+ .portal-tile{min-height:112px!important;border-radius:15px!important}
+ .dashboard-welcome{border-radius:18px!important}
+ .lesson-modal-window,.lesson-register-window{border-radius:16px}
+}
 </style>
 
 </head>
