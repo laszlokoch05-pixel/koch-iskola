@@ -233,6 +233,44 @@ hr{border-color:#e5edf6}
  .dashboard-welcome{border-radius:18px!important}
  .lesson-modal-window,.lesson-register-window{border-radius:16px}
 }
+
+/* Friss, ké kék-zöld arculat */
+:root{
+  --navy:#123b55;
+  --blue:#1976a8;
+  --blue2:#125d86;
+  --pale:#eaf5f8;
+  --line:#d4e7e6;
+  --muted:#607985;
+  --green:#26966f;
+  --green-dark:#187653;
+  --green-pale:#e8f6ef;
+}
+body{background:linear-gradient(145deg,#eef7fa 0%,#f3f8f5 55%,#eaf5f0 100%);color:#203b49}
+header{background:linear-gradient(112deg,#123b55 0%,#1976a8 58%,#26966f 100%)}
+button{background:var(--blue);box-shadow:0 2px 6px rgba(25,118,168,.16)}
+button:hover{background:var(--blue2)}
+button.success,.btn-success,.status-logged{background:var(--green)}
+.panel h2,.card h3,.timetable-day h4,.manage-day h4{color:var(--navy)}
+.panel{border-color:#dce9e9;box-shadow:0 5px 18px rgba(18,59,85,.07)}
+input:focus,select:focus,textarea:focus{outline:2px solid #a8ddc7;border-color:var(--green)}
+#dashboard>.panel:first-child{background:linear-gradient(110deg,#fff,#edf7f8 65%,#edf8f1);border-left-color:var(--green)}
+.lesson-register-top{background:linear-gradient(105deg,#155f88,#238d83)}
+.lesson-register-nav{background:#176b83}
+.lesson-register-nav button.active,.lesson-register-nav button:hover{background:#218b70}
+.lesson-grade-table thead,.lesson-rollcall thead{background:#e9f4f3;color:#225e64}
+.lesson-grade-mark{background:#e8f6ef}
+.lesson-grade-mark b{color:#187653}
+.teacher-week-table thead th{background:linear-gradient(100deg,#1976a8,#26966f)}
+.teacher-lesson-card{background:#e5f2f8;border-color:#b9d9e6;border-bottom-color:#26966f}
+.teacher-lesson-card.is-logged{background:#e2f3e8;border-color:#b9dfc5;border-bottom-color:#26966f}
+.timetable-day,.timetable-editor{background:#f0f7f6}
+.lesson-number{background:#e3f1f7;color:#155f88}
+.accordion-title{color:#176b83}
+.portal-tile:nth-child(even){background:#26966f!important}
+.portal-tile:nth-child(odd){background:#1976a8!important}
+.status-dot.logged{background:#26966f}
+
 </style>
 
 </head>
