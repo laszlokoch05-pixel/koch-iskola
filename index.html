@@ -351,7 +351,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #a8ddc7;border-color:v
 <div id="teacher" class="hidden">
 <div class="panel own-profile-panel"><h2>Saját fiókom</h2><p class="small">Itt csak a saját profilod adatait szerkesztheted. Jelszómódosítás nem érhető el.</p><div id="ownProfilePreview" class="card"></div><label for="ownProfileName">Megjelenített név</label><input id="ownProfileName" maxlength="60" placeholder="A neved"><label for="ownProfilePhoto">Profilkép webcíme (https://)</label><input id="ownProfilePhoto" type="url" placeholder="https://..."><button type="button" onclick="saveOwnProfile()">Saját profil mentése</button><p id="ownProfileMessage" class="small" aria-live="polite"></p></div>
 
-<div class="panel homeroom-panel"><h2>Osztályfőnöki óra és feladatok</h2><p class="small">A saját osztályod tanulóinak hiányzását itt tudod osztályfőnöki igazolással rögzíteni.</p><div id="teacherHomeroomControls"></div><div id="teacherHomeroomAttendanceList"></div></div><div class="panel discipline-panel"><h2>Fegyelmi beírások</h2><p class="small">Osztályfőnökként csak a saját osztályodnak rögzíthetsz osztályfőnöki beírást. Igazgatóként és igazgatóhelyettesként bármelyik osztály kezelhető. Bemutatóadatokhoz.</p><div id="teacherDisciplineControls"></div><div id="teacherDisciplineList"></div></div>
+<div class="panel homeroom-panel"><h2>Osztályfőnöki óra és feladatok</h2><p class="small">A saját osztályod tanulóinak hiányzását itt tudod osztályfőnöki igazolással rögzíteni.</p><div id="teacherHomeroomControls"></div><div id="teacherHomeroomAttendanceList"></div></div><div class="panel discipline-panel"><h2>Fegyelmi beírások</h2><p class="small">Szaktanárként bármelyik osztály tanulójának rögzíthetsz szaktanári dicséretet vagy figyelmeztetést. Az osztályfőnöki és igazgatói beírások külön jogosultsággal működnek.</p><div id="teacherDisciplineControls"></div><div id="teacherDisciplineList"></div></div>
 <div class="panel" id="teacherTimetablePanel">
 <h2>Saját órarendem</h2>
 <p class="small">Itt kizárólag a belépett pedagógus órái jelennek meg, osztály és tantárgy szerint.</p>
@@ -914,18 +914,19 @@ function getDisciplineEntries(){try{return JSON.parse(localStorage.getItem("koch
 function renderDisciplineTools(){
  const active=getActivePortal(),leader=canManageAllDiscipline(),prefix=active.id==="principal"?"principalDiscipline":"teacherDiscipline";
  const controls=document.getElementById(prefix+"Controls"),list=document.getElementById(prefix+"List");if(!controls||!list)return;
- const classes=getHomeroomClasses();
- if(!leader&&!classes.length){controls.innerHTML="<p class='small'>Ehhez a profilhoz nincs osztályfőnöki beosztás.</p>";list.innerHTML="";return;}
- const available=leader?Object.keys(demoStudents):classes;
+ const classes=getHomeroomClasses(),isTeacher=active.id==="teacher";
+ if(!leader&&!isTeacher&&!classes.length){controls.innerHTML="<p class='small'>Ehhez a profilhoz nincs jogosultság.</p>";list.innerHTML="";return;}
+ // A szaktanárok az iskola bármelyik osztályába rögzíthetnek szaktanári dicséretet vagy figyelmeztetést.
+ const available=(leader||isTeacher)?Object.keys(demoStudents):classes;
  const classOptions=available.map(c=>"<option value='"+escapeText(c)+"'>"+escapeText(c)+"</option>").join("");
- const types=leader?["Osztályfőnöki figyelmeztetés","Osztályfőnöki intő","Igazgatói figyelmeztetés","Igazgatói intő"]:["Osztályfőnöki figyelmeztetés","Osztályfőnöki intő"];
+ const types=leader?["Osztályfőnöki figyelmeztetés","Osztályfőnöki intő","Igazgatói figyelmeztetés","Igazgatói intő","Szaktanári dicséret","Szaktanári figyelmeztetés"]:isTeacher?["Szaktanári dicséret","Szaktanári figyelmeztetés",...(classes.length?["Osztályfőnöki figyelmeztetés","Osztályfőnöki intő"]:[])]:["Osztályfőnöki figyelmeztetés","Osztályfőnöki intő"];
  if(!controls.dataset.initialized){
   controls.innerHTML="<label>Osztály</label><select id='"+prefix+"Class' onchange='updateDisciplineStudents()'>"+classOptions+"</select><label>Tanuló</label><select id='"+prefix+"Student'></select><label>Beírás típusa</label><select id='"+prefix+"Type'>"+types.map(t=>"<option>"+escapeText(t)+"</option>").join("")+"</select><label>Dátum</label><input id='"+prefix+"Date' type='date'><label>Indoklás</label><textarea id='"+prefix+"Reason' rows='3' maxlength='500' placeholder='A beírás indoklása'></textarea><button type='button' onclick='addDisciplineEntry()'>Beírás mentése</button>";
   const dateInput=document.getElementById(prefix+"Date");if(dateInput)dateInput.value=new Date().toISOString().slice(0,10);
   controls.dataset.initialized="true";
   updateDisciplineStudents();
  }
- const entries=getDisciplineEntries().filter(x=>leader||classes.includes(x.className)).sort((a,b)=>b.date.localeCompare(a.date));
+ const entries=getDisciplineEntries().filter(x=>leader||classes.includes(x.className)||x.author===window.currentDemoUser).sort((a,b)=>b.date.localeCompare(a.date));
  list.innerHTML=entries.length?entries.map(x=>"<div class='card'><b>"+escapeText(x.date)+" · "+escapeText(x.className)+" · "+escapeText(x.student)+"</b><p>"+escapeText(x.type)+"</p><p>"+escapeText(x.reason)+"</p><p class='small'>Rögzítette: "+escapeText(x.author)+"</p>"+(x.withdrawn?"<p class='small' style='color:#a33;font-weight:700'>Visszavonva · "+escapeText(x.withdrawnBy||"Iskolavezetés")+(x.withdrawnAt?" · "+new Date(x.withdrawnAt).toLocaleString("hu-HU"):"")+"</p>":(isSchoolLeader()?"<button class='logout' type='button' onclick='withdrawDisciplineEntry("+Number(x.id)+")'>Beírás visszavonása</button>":""))+"</div>").join(""):"<p class='small'>Még nincs rögzített fegyelmi beírás.</p>";
 }
 function withdrawDisciplineEntry(id){
@@ -944,8 +945,10 @@ function updateDisciplineStudents(){
 function addDisciplineEntry(){
  const active=getActivePortal(),leader=canManageAllDiscipline(),prefix=active.id==="principal"?"principalDiscipline":"teacherDiscipline";
  const cls=document.getElementById(prefix+"Class")?.value,student=document.getElementById(prefix+"Student")?.value,type=document.getElementById(prefix+"Type")?.value,date=document.getElementById(prefix+"Date")?.value,reason=document.getElementById(prefix+"Reason")?.value.trim();
- const allowedTypes=leader?["Osztályfőnöki figyelmeztetés","Osztályfőnöki intő","Igazgatói figyelmeztetés","Igazgatói intő"]:["Osztályfőnöki figyelmeztetés","Osztályfőnöki intő"];
- if(!(leader?Object.keys(demoStudents):getHomeroomClasses()).includes(cls)){alert("Ehhez az osztályhoz nincs jogosultságod.");return;}
+ const teacher=active.id==="teacher",homeroomClasses=getHomeroomClasses();
+ const allowedTypes=leader?["Osztályfőnöki figyelmeztetés","Osztályfőnöki intő","Igazgatói figyelmeztetés","Igazgatói intő","Szaktanári dicséret","Szaktanári figyelmeztetés"]:teacher?["Szaktanári dicséret","Szaktanári figyelmeztetés",...(homeroomClasses.length?["Osztályfőnöki figyelmeztetés","Osztályfőnöki intő"]:[])]:["Osztályfőnöki figyelmeztetés","Osztályfőnöki intő"];
+ const allowedClasses=(leader||teacher)?Object.keys(demoStudents):homeroomClasses;
+ if(!allowedClasses.includes(cls)){alert("Ehhez az osztályhoz nincs jogosultságod.");return;}
  if(!allowedTypes.includes(type)){alert("Ehhez a beírástípushoz nincs jogosultságod.");return;}
  if(!student||!date||!reason){alert("Válassz tanulót és dátumot, és írd le az indoklást.");return;}
  if(!(demoStudents[cls]||[]).includes(student)){alert("A kiválasztott tanuló nem tartozik ehhez az osztályhoz.");return;}
@@ -1373,7 +1376,7 @@ function startDemoRole(role,name,studentName,className,parentChild){
  renderAbsenceJustificationRequests();
  renderHomeroomTools();
  const homeroomTile=document.getElementById("homeroomTile");if(homeroomTile)homeroomTile.classList.toggle("hidden",getHomeroomClasses().length===0);
- const disciplineTile=document.getElementById("disciplineTile");if(disciplineTile)disciplineTile.classList.toggle("hidden",!(canManageAllDiscipline()||getHomeroomClasses().length>0));
+ const disciplineTile=document.getElementById("disciplineTile");if(disciplineTile)disciplineTile.classList.toggle("hidden",!(role==="teacher"||canManageAllDiscipline()||getHomeroomClasses().length>0));
  const profileTile=document.getElementById("ownProfileTile");if(profileTile)profileTile.classList.toggle("hidden",!(role==="teacher"||role==="admin"||role==="deputy"));
  const adminTile=document.getElementById("adminCenterTile");if(adminTile)adminTile.classList.toggle("hidden",!(role==="admin"||role==="deputy")||!isSchoolLeader());
  const evaluationsTile=document.getElementById("evaluationsTile");if(evaluationsTile)evaluationsTile.classList.toggle("hidden",!(role==="admin"||role==="deputy")||!isSchoolLeader());
