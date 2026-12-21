@@ -1,4 +1,4 @@
-const CACHE_NAME = "koch-iskola-shell-v2";
+const CACHE_NAME = "koch-iskola-shell-v3";
 const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/koch-iskola.svg"];
 
 self.addEventListener("install", event => {
